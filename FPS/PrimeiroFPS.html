@@ -19,8 +19,6 @@ canvas { display: block; }
 .panel { padding: 12px 20px; background: rgba(5,12,20,.85); border: 1px solid #344858; text-align: center; min-width: 120px; }
 .panel small { display: block; color: #8da5b8; font-size: 10px; letter-spacing: 2px; margin-bottom: 5px; }
 .panel strong { font-size: 22px; color: #4ccaff; }
-#bottomHud { position: absolute; bottom: 20px; left: 20px; background: rgba(5,12,20,.85); border: 1px solid #344858; padding: 12px 18px; line-height: 1.7; }
-#bottomHud span { color: #4ccaff; }
 #chargeHud { position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); width: 150px; text-align: center; font-size: 10px; letter-spacing: 2px; color: #b9eaff; text-shadow: 0 1px 5px #000; opacity: 0; transition: opacity .12s; }
 #chargeTrack { height: 6px; margin-top: 7px; background: rgba(5,12,20,.8); border: 1px solid #547083; overflow: hidden; }
 #chargeFill { width: 0%; height: 100%; background: #ff9a35; box-shadow: 0 0 10px #ff8b25; }
@@ -67,37 +65,46 @@ button { margin-top: 10px; padding: 12px 38px; font-size: 20px; background: #ff5
 button:hover { background: #ff7a45; transform: scale(1.04) rotate(-1deg); }
 button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
 .controls { margin-top: 12px; color: #fff; font-size: 11px; line-height: 1.6; }
-.panel, #bottomHud, #hint { background: #fff; color: #151515; font-weight: bold; border: 3px solid #151515; border-radius: 14px; box-shadow: 4px 4px 0 #151515; }
+.panel, #hint { background: #fff; color: #151515; font-weight: bold; border: 3px solid #151515; border-radius: 14px; box-shadow: 4px 4px 0 #151515; }
 .panel small { color: #151515; }
 .panel strong { color: #ff5d47; font-size: 26px; }
-#bottomHud span { color: #6a4fc4; }
 #chargeHud { color: #fff; font-weight: bold; }
 #chargeTrack { height: 11px; background: #fff; border: 2px solid #151515; border-radius: 8px; }
+#padStatus { margin-top: 6px; padding-top: 6px; border-top: 2px dashed #151515; }
+.padFocus { outline: 4px solid #fff; outline-offset: 3px; }
+#hint { right: auto; bottom: auto; left: 50%; top: 66%; transform: translateX(-50%); white-space: nowrap; font-size: 18px; display: none; }
+.view { position: absolute; inset: 0; overflow: hidden; }
+.status { display: none; position: absolute; left: 14px; bottom: 12px; padding: 6px 14px; min-width: 0; }
+.split #view0 { bottom: 50%; }
+.split #view1 { top: 50%; }
+.split .status { display: block; }
+.split #topHud { top: 50%; transform: translate(-50%, -50%); z-index: 2; }
+.split #topHud .panel { padding: 3px 14px; min-width: 100px; }
+.split #topHud .mine { display: none; }
+.split #topHud strong { font-size: 20px; }
+.split::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 3px); height: 6px; background: #151515; }
+.split #ouch { font-size: 60px; }
+.split #message { font-size: 24px; top: 22%; }
 </style>
 </head>
 <body>
 <div id="hud">
-    <div id="damageFlash"></div>
-    <div id="ouch">AI!</div>
-    <div id="crosshair"></div>
-    <div id="chargeHud">FORÇA DO ARREMESSO<div id="chargeTrack"><div id="chargeFill"></div></div></div>
     <div id="topHud">
-        <div class="panel"><small>SUA VIDA</small><strong id="health">1</strong></div>
-        <div class="panel"><small>SEU TIME</small><strong id="teamCount">3</strong></div>
+        <div class="panel mine"><small>SUA VIDA</small><strong id="health">1</strong></div>
+        <div class="panel"><small id="blueLabel">SEU TIME</small><strong id="teamCount">3</strong></div>
         <div class="panel"><small id="roundLabel">RODADA 1</small><strong id="score">0 x 0</strong></div>
-        <div class="panel"><small>ADVERSÁRIOS</small><strong id="enemies">3</strong></div>
-        <div class="panel"><small>BOLAS</small><strong id="ballCount">0</strong></div>
+        <div class="panel"><small id="redLabel">ADVERSÁRIOS</small><strong id="enemies">3</strong></div>
+        <div class="panel mine"><small>BOLAS</small><strong id="ballCount">0</strong></div>
     </div>
-    <div id="bottomHud">
-        MOVIMENTO: <span>W A S D</span><br>
-        PULAR: <span>ESPAÇO</span><br>
-        PEGAR BOLA: <span>E</span><br>
-        ARREMESSAR: <span>SEGURE E SOLTE O CLIQUE ESQUERDO</span><br>
-        <span id="crouchHelp">AGACHAR: <span>SHIFT OU C</span><br></span>
-        AGARRAR: <span>CLIQUE DIREITO</span> &nbsp; SOM: <span>M</span>
+    <div class="view" id="view0">
+        <div id="damageFlash"></div>
+        <div id="ouch">AI!</div>
+        <div id="crosshair"></div>
+        <div id="chargeHud">FORÇA DO ARREMESSO<div id="chargeTrack"><div id="chargeFill"></div></div></div>
+        <div id="hint"></div>
+        <div id="message"></div>
+        <div class="status panel"></div>
     </div>
-    <div id="hint">ENCONTRE UMA BOLA!</div>
-    <div id="message"></div>
 </div>
 
 <div id="overlay">
@@ -106,9 +113,18 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
         <div class="subtitle">FIRST PERSON ARENA</div>
         <p id="menuDescription">Jogue em equipe: escolha quantos aliados e adversários participarão da partida. Vence a partida quem ganhar 2 de 3 rodadas!</p>
         <div class="configOptions" id="configOptions">
+            <div class="configField wide">
+                <label for="mode">MODO DE JOGO</label>
+                <select id="mode">
+                    <option value="single" selected>Um jogador</option>
+                    <option value="coop">2 jogadores: juntos (tela dividida)</option>
+                    <option value="versus">2 jogadores: um contra o outro</option>
+                </select>
+            </div>
             <div class="configField">
                 <label for="allyCount">BOTS ALIADOS</label>
                 <select id="allyCount">
+                    <option value="0">0 bots (só 2 jogadores)</option>
                     <option value="1">1 bot</option>
                     <option value="2" selected>2 bots</option>
                     <option value="3">3 bots</option>
@@ -119,6 +135,7 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
             <div class="configField">
                 <label for="enemyCount">BOTS ADVERSÁRIOS</label>
                 <select id="enemyCount">
+                    <option value="0">0 bots (só 2 jogadores)</option>
                     <option value="1">1 bot</option>
                     <option value="2">2 bots</option>
                     <option value="3" selected>3 bots</option>
@@ -144,11 +161,19 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
                     <option value="hard">Difícil</option>
                 </select>
             </div>
-            <div class="configField wide">
+            <div class="configField">
                 <label for="court">QUADRA</label>
                 <select id="court">
-                    <option value="classic" selected>Clássica</option>
+                    <option value="classic" selected>Ginásio (clássica)</option>
                     <option value="net">Rede Cega (pule para ver e atacar)</option>
+                </select>
+            </div>
+            <div class="configField">
+                <label for="padSpeed">MIRA DO CONTROLE</label>
+                <select id="padSpeed">
+                    <option value="0.65">Lenta</option>
+                    <option value="1" selected>Normal</option>
+                    <option value="1.5">Rápida</option>
                 </select>
             </div>
         </div>
@@ -158,7 +183,10 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
             WASD — MOVER · ESPAÇO — PULAR · MOUSE — OLHAR<br>
             E — PEGAR · CLIQUE ESQUERDO — ARREMESSAR<br>
             CLIQUE DIREITO — AGARRAR · M — SOM · ESC — PAUSAR<br>
-            REDE CEGA: SHIFT OU C — AGACHAR E ATACAR POR BAIXO
+            REDE CEGA: SHIFT OU C — AGACHAR E ATACAR POR BAIXO<br>
+            JOGADOR 2 NO TECLADO: SETAS MOVEM · I J K L OLHAM · ENTER PULA<br>
+            P PEGA · O ARREMESSA · U AGARRA · PONTO AGACHA
+            <div id="padStatus">CONTROLE: CONECTE E APERTE UM BOTÃO</div>
         </div>
     </div>
 </div>
@@ -167,11 +195,12 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
 // CONFIGURAÇÃO
+let hint, messageUI, chargeHud, chargeFill, damageUI, ouchUI, crosshairUI, statusUI;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2a2350);
 scene.fog = new THREE.Fog(0x2a2350, 24, 60);
 
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
 scene.add(camera);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -186,7 +215,8 @@ document.body.appendChild(renderer.domElement);
 const keys = {};
 const arena = { width: 24, depth: 18, centerLine: 0 };
 
-const player = {
+let player = {
+    isHuman: true, team: "blue", seat: 0,
     x: 0, z: 4.5, height: 1.7, speed: 7,
     health: 3, hasBall: false, alive: true, vx: 0, vz: 0, crouch: 0,
     jumpHeight: 0, jumpVelocity: 0, jumpCooldown: 0, grounded: true
@@ -206,9 +236,10 @@ let messageTimer = 0, chargeStartedAt = null, currentCharge = 0;
 let throwAnimation = null;
 const MAX_CHARGE_TIME = 1.5;
 
-const CATCH_WINDOW = 0.4;      // tempo em que o agarrão fica ativo
-const CATCH_COOLDOWN = 0.8;    // espera até poder tentar de novo
-const CATCH_RADIUS = 1.35;
+// tempo em que o agarrão fica ativo: quanto mais difícil, menor
+const CATCH_WINDOWS = { easy: 0.3, medium: 0.2, hard: 0.14 };
+const CATCH_COOLDOWN = 1.4;    // espera até poder tentar de novo
+const CATCH_RADIUS = 1.0;
 const BOT_PICKUP_DISTANCE = 1.1;
 
 // A dificuldade vale para os adversários; os aliados jogam sempre no médio.
@@ -230,7 +261,7 @@ let spectateTime = 0;
 const roofParts = [];              // teto e lâmpadas somem na visão de cima
 
 function getSkill(bot) {
-    return DIFFICULTIES[bot.team === "red" ? selectedDifficulty : "medium"];
+    return DIFFICULTIES[bot.team === "red" || isVersus() ? selectedDifficulty : "medium"];
 }
 
 // SONS (gerados pelo navegador, sem arquivos)
@@ -282,7 +313,11 @@ function swoosh(volume) {
 
 // sons mais baixos quando acontecem longe do jogador
 function nearness(position) {
-    return 1 / (1 + Math.hypot(position.x - player.x, position.z - player.z) * 0.18);
+    const distance = Math.min(...seats.map(seat => {
+        const human = seat === activeSeat ? player : seat.player;
+        return Math.hypot(position.x - human.x, position.z - human.z);
+    }));
+    return 1 / (1 + distance * 0.18);
 }
 
 const sounds = {
@@ -319,11 +354,22 @@ function addOutline(mesh, scaleX = 1.1, scaleY = scaleX, scaleZ = scaleX) {
 const ballGeometry = new THREE.SphereGeometry(0.22, 20, 16);
 const ballMaterial = toon(0xff8b25);
 
+const seamGeometry = new THREE.TorusGeometry(0.221, 0.009, 6, 40);
+const seamMaterial = new THREE.MeshBasicMaterial({ color: 0x5a2500 });
+
 function createBallMesh() {
-    return addOutline(new THREE.Mesh(ballGeometry, ballMaterial), 1.13);
+    const mesh = addOutline(new THREE.Mesh(ballGeometry, ballMaterial), 1.13);
+    const seams = new THREE.Group();
+    const first = new THREE.Mesh(seamGeometry, seamMaterial);
+    const second = new THREE.Mesh(seamGeometry, seamMaterial);
+    second.rotation.y = Math.PI / 2;
+    seams.add(first, second);
+    mesh.add(seams);
+    mesh.userData = { seams, spin: new THREE.Quaternion() };
+    return mesh;
 }
 
-const heldBallMesh = createBallMesh();
+let heldBallMesh = createBallMesh();
 heldBallMesh.position.set(0.78, -0.55, -1.35);
 heldBallMesh.scale.setScalar(1.55);
 heldBallMesh.renderOrder = 10;
@@ -338,6 +384,7 @@ mainLight.castShadow = true;
 scene.add(mainLight);
 
 // ARENA
+const pillars = [];
 function createArena() {
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(arena.width, arena.depth),
@@ -389,6 +436,7 @@ function createArena() {
             );
             pillar.position.set(x, 2.5, z);
             scene.add(pillar);
+            pillars.push(pillar);
         }
     }
 
@@ -526,19 +574,19 @@ function applySpectatorView() {
     if (t === 0) return;
 
     const eased = t * t * (3 - 2 * t);
-    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw)); // gira pelo caminho mais curto
+    const side = sideOf(player.team);
+    const facing = side > 0 ? 0 : Math.PI;
+    const turn = Math.atan2(Math.sin(yaw - facing), Math.cos(yaw - facing)); // caminho mais curto
 
-    camera.position.lerp(new THREE.Vector3(0, 16, 8.5), eased);
-    camera.rotation.y = THREE.MathUtils.lerp(turn, 0, eased);
+    camera.position.lerp(new THREE.Vector3(0, 16, 8.5 * side), eased);
+    camera.rotation.y = facing + THREE.MathUtils.lerp(turn, 0, eased);
     camera.rotation.x = THREE.MathUtils.lerp(pitch, -Math.atan2(16, 9), eased);
-    setSpectatorScreen(true);
 }
 
-function setSpectatorScreen(active) {
+function setSpectatorScreen(seat, active) {
     for (const part of roofParts) part.visible = !active;
     if (netMaterial) netMaterial.opacity = active ? 0.3 : 1;
-    document.getElementById("crosshair").style.display = active ? "none" : "";
-    document.getElementById("bottomHud").style.display = active ? "none" : "";
+    seat.ui.crosshairUI.style.display = active ? "none" : "";
 }
 
 // BOLAS
@@ -561,11 +609,183 @@ function spawnInitialBalls() {
 function removeBall(ball) {
     if (!ball || !ball.active) return;
     ball.active = false;
+    if (ball.projectile) ball.projectile.active = false;
     scene.remove(ball.mesh);
 }
 
-function pickupBall() {
-    if (!player.alive || player.hasBall || !locked || gameOver || countdown > 0) return;
+// TELA DIVIDIDA
+// As variáveis soltas (player, camera, yaw...) sempre representam o jogador "ativo".
+// Fora de withSeat, o ativo é o jogador 1.
+let selectedMode = "single";
+
+function isVersus() {
+    return selectedMode === "versus";
+}
+
+function sideOf(team) {
+    return team === "blue" ? 1 : -1;
+}
+
+function saveSeat(seat) {
+    Object.assign(seat, {
+        player, camera, heldBallMesh, yaw, pitch, bob, chargeStartedAt, currentCharge,
+        throwAnimation, catchTimer, catchCooldown, damageFlash, ouchTimer,
+        spectateTime, usingPad, messageTimer
+    });
+}
+
+function loadSeat(seat) {
+    ({
+        player, camera, heldBallMesh, yaw, pitch, bob, chargeStartedAt, currentCharge,
+        throwAnimation, catchTimer, catchCooldown, damageFlash, ouchTimer,
+        spectateTime, usingPad, messageTimer
+    } = seat);
+    ({ hint, messageUI, chargeHud, chargeFill, damageUI, ouchUI, crosshairUI, statusUI } = seat.ui);
+    activeSeat = seat;
+}
+
+function withSeat(seat, action) {
+    if (!seat) return undefined;
+    const previous = activeSeat;
+    if (seat === previous) return action();
+
+    saveSeat(previous);
+    loadSeat(seat);
+    try {
+        return action();
+    } finally {
+        saveSeat(seat);
+        loadSeat(previous);
+    }
+}
+
+function eachSeat(action) {
+    for (const seat of seats) withSeat(seat, () => action(seat));
+}
+
+function broadcast(text) {
+    eachSeat(() => showMessage(text));
+}
+
+function humansOf(team) {
+    return seats.filter(seat => (seat === activeSeat ? player : seat.player).team === team);
+}
+
+function playerOf(seat) {
+    return seat === activeSeat ? player : seat.player;
+}
+
+function getUI(view) {
+    const find = id => view.querySelector("#" + id);
+    return {
+        view, hint: find("hint"), messageUI: find("message"), chargeHud: find("chargeHud"),
+        chargeFill: find("chargeFill"), damageUI: find("damageFlash"), ouchUI: find("ouch"),
+        crosshairUI: find("crosshair"), statusUI: view.querySelector(".status")
+    };
+}
+
+function newSeatState() {
+    return {
+        yaw: 0, pitch: 0, bob: 0, chargeStartedAt: null, currentCharge: 0, throwAnimation: null,
+        catchTimer: 0, catchCooldown: 0, damageFlash: 0, ouchTimer: 0, spectateTime: 0,
+        usingPad: false, messageTimer: 0,
+        input: { forward: 0, side: 0, crouch: false }, padPrevious: [], padDevice: null, avatar: null
+    };
+}
+
+function createSecondSeat() {
+    const view = document.getElementById("view0").cloneNode(true);
+    view.id = "view1";
+    document.getElementById("hud").appendChild(view);
+
+    const secondCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 100);
+    scene.add(secondCamera);
+    const ball = createBallMesh();
+    ball.scale.setScalar(1.55);
+    ball.renderOrder = 10;
+    ball.visible = false;
+    secondCamera.add(ball);
+
+    return Object.assign(newSeatState(), {
+        player: { ...player, seat: 1 }, camera: secondCamera, heldBallMesh: ball, ui: getUI(view)
+    });
+}
+
+({ hint, messageUI, chargeHud, chargeFill, damageUI, ouchUI, crosshairUI, statusUI } = getUI(document.getElementById("view0")));
+const seats = [Object.assign(newSeatState(), { ui: getUI(document.getElementById("view0")) })];
+let activeSeat = seats[0];
+let secondSeat = null;
+
+function resizeViews() {
+    const split = seats.length > 1;
+    for (const seat of seats) {
+        const view = seat === activeSeat ? camera : seat.camera;
+        view.aspect = window.innerWidth / (window.innerHeight / (split ? 2 : 1));
+        view.fov = split ? 62 : 75;
+        view.updateProjectionMatrix();
+    }
+}
+
+// boneco de cada jogador, para o outro conseguir vê-lo
+function createAvatar(team, label) {
+    const avatar = createBot(0, 0, 0, team);
+    bots.pop();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    ctx.font = "bold 46px sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 8;
+    ctx.strokeText(label, 64, 48);
+    ctx.fillStyle = "#ffe14a";
+    ctx.fillText(label, 64, 48);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+    sprite.scale.set(0.9, 0.45, 1);
+    sprite.position.y = 2.65;
+    avatar.group.add(sprite);
+    return avatar;
+}
+
+function updateAvatar() {
+    const avatar = activeSeat.avatar;
+    if (!avatar) return;
+    avatar.group.position.set(player.x, player.jumpHeight, player.z);
+    avatar.group.rotation.y = yaw + Math.PI;
+    avatar.group.scale.y = 1 - player.crouch * 0.4;
+    avatar.heldBallMesh.visible = player.hasBall;
+    const mood = player.hasBall ? "angry" : "normal";
+    if (avatar.face.mood !== mood) setMood(avatar.face, mood);
+}
+
+// desenha a visão de cada jogador (o 1 em cima, o 2 embaixo)
+function renderViews() {
+    const width = window.innerWidth, height = window.innerHeight;
+    const split = seats.length > 1;
+    renderer.setScissorTest(split);
+
+    seats.forEach((viewer, index) => {
+        for (const seat of seats) {
+            const human = playerOf(seat);
+            const ball = seat === activeSeat ? heldBallMesh : seat.heldBallMesh;
+            ball.visible = seat === viewer && human.hasBall;
+            if (seat.avatar) seat.avatar.group.visible = seat !== viewer && human.alive;
+        }
+
+        const human = playerOf(viewer);
+        const time = viewer === activeSeat ? spectateTime : viewer.spectateTime;
+        setSpectatorScreen(viewer, !human.alive && time > SPECTATE_DELAY);
+
+        const bottom = split && index === 0 ? height / 2 : 0;
+        const viewHeight = split ? height / 2 : height;
+        renderer.setViewport(0, bottom, width, viewHeight);
+        renderer.setScissor(0, bottom, width, viewHeight);
+        renderer.render(scene, viewer === activeSeat ? camera : viewer.camera);
+    });
+}
+
+function findReachableBall() {
     let closest = null;
     let closestDistance = 1.7;
 
@@ -577,6 +797,41 @@ function pickupBall() {
             closest = ball;
         }
     }
+    // bola que ainda está rolando também pode ser pega
+    for (const projectile of projectiles) {
+        const { position, velocity } = projectile;
+        if (!projectile.active || !projectile.harmless || position.y > 0.6 || velocity.length() > 5) continue;
+        const distance = Math.hypot(position.x - player.x, position.z - player.z);
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            closest = { active: true, mesh: projectile.mesh, projectile };
+        }
+    }
+    return closest;
+}
+
+// aviso no centro da tela quando há uma bola ao alcance
+let usingPad = false;
+
+function updatePrompt() {
+    let text = "";
+
+    if (!player.alive) {
+        text = "MODO ESPECTADOR";
+    } else if (!player.hasBall && countdown <= 0 && findReachableBall()) {
+        text = usingPad ? "□ / X — PEGAR BOLA" : activeSeat === seats[0] ? "E — PEGAR BOLA" : "P — PEGAR BOLA";
+    }
+
+    hint.textContent = text;
+    hint.style.display = text && !gameOver ? "block" : "none";
+}
+
+document.addEventListener("keydown", () => usingPad = false);
+document.addEventListener("mousemove", () => usingPad = false);
+
+function pickupBall() {
+    if (!player.alive || player.hasBall || !locked || gameOver || countdown > 0) return;
+    const closest = findReachableBall();
 
     if (closest) {
         removeBall(closest);
@@ -590,6 +845,217 @@ function pickupBall() {
 }
 
 createNet();
+
+// GINÁSIO: visual da quadra clássica (mesmo tamanho, só decoração)
+const gymGroup = new THREE.Group();
+const crowd = [];
+let cheerTimer = 0, crowdClock = 0, boardTexture, boardContext;
+
+function canvasTexture(width, height, draw) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    draw(canvas.getContext("2d"), width, height);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+}
+
+function gymPlane(width, height, material, x, y, z, rotationY = 0) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotationY;
+    gymGroup.add(mesh);
+    return mesh;
+}
+
+function gymPaint(width, depth, color, x, z, y = 0.012) {
+    const mesh = gymPlane(width, depth, toon(color), x, y, z);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.receiveShadow = true;
+    return mesh;
+}
+
+function gymBox(width, height, depth, color, x, y, z) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), toon(color));
+    mesh.position.set(x, y, z);
+    gymGroup.add(mesh);
+    return mesh;
+}
+
+function createGym() {
+    // piso de tábuas
+    const wood = canvasTexture(512, 512, (ctx) => {
+        const tones = ["#d99a52", "#e3a95f", "#cf8f48", "#dda058"];
+        for (let row = 0; row < 16; row++) {
+            const offset = (row * 197) % 512;
+            for (let i = -2; i < 2; i++) {
+                const x = offset + i * 256;
+                ctx.fillStyle = tones[(row * 3 + i + 6) % tones.length];
+                ctx.fillRect(x, row * 32, 256, 32);
+                ctx.fillStyle = "#8a5526";
+                ctx.fillRect(x, row * 32, 2, 32);
+            }
+            ctx.fillStyle = "#9c642f";
+            ctx.fillRect(0, row * 32, 512, 2);
+        }
+    });
+    wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
+    wood.repeat.set(4, 3);
+    const floor = gymPlane(24, 18, toon(0xffffff, { map: wood }), 0, 0.006, 0);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+
+    // linhas pintadas e zonas dos times
+    gymPaint(20, 4, 0x4f9fe0, 0, 6, 0.01);
+    gymPaint(20, 4, 0xe8695c, 0, -6, 0.01);
+    for (const z of [-8, -4, 4, 8]) gymPaint(20.14, 0.14, 0xffffff, 0, z);
+    for (const x of [-10, 10]) gymPaint(0.14, 16, 0xffffff, x, 0);
+    gymPaint(20, 0.22, 0xffe14a, 0, 0);
+    const circle = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.88, 48), toon(0xffffff));
+    circle.rotation.x = -Math.PI / 2;
+    circle.position.y = 0.014;
+    gymGroup.add(circle);
+
+    // paredes: tijolinhos em cima, colchões de proteção embaixo
+    const bricks = canvasTexture(256, 256, (ctx) => {
+        ctx.fillStyle = "#f3dcae";
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = "#d9bd8b";
+        for (let row = 0; row < 8; row++) {
+            ctx.fillRect(0, row * 32, 256, 3);
+            for (let x = (row % 2) * 32; x < 256; x += 64) ctx.fillRect(x, row * 32, 3, 32);
+        }
+    });
+    bricks.wrapS = bricks.wrapT = THREE.RepeatWrapping;
+
+    for (const [length, x, z, rotation] of [
+        [23.5, 0, -8.74, 0], [23.5, 0, 8.74, Math.PI],
+        [17.5, -11.74, 0, Math.PI / 2], [17.5, 11.74, 0, -Math.PI / 2]
+    ]) {
+        const texture = bricks.clone();
+        texture.repeat.set(length / 4, 1.5);
+        gymPlane(length, 6, toon(0xffffff, { map: texture }), x, 3, z, rotation);
+
+        // colchões e faixa
+        const inX = x - Math.sign(x) * 0.01, inZ = z - Math.sign(z) * 0.01;
+        const pads = Math.round(length / 1.6);
+        for (let i = 0; i < pads; i++) {
+            const offset = -length / 2 + (i + 0.5) * length / pads;
+            gymPlane(length / pads - 0.08, 1.5, toon(i % 2 ? 0x2a6fbd : 0x3384d6),
+                inX + (rotation % Math.PI ? 0 : offset), 0.8, inZ + (rotation % Math.PI ? offset : 0), rotation);
+        }
+        gymPlane(length, 0.18, toon(0xff5d47), inX, 1.66, inZ, rotation);
+    }
+
+    // arquibancadas nas laterais, com torcida
+    const skin = [0xffc49c, 0xc98a5e, 0x8d5a3b, 0xf2b28a];
+    const shirts = [0x168fe0, 0xd84a4a, 0xffc93c, 0x5bbf6a, 0x8572c9, 0xffffff];
+    const bodyGeometry = new THREE.CapsuleGeometry(0.2, 0.2, 4, 10);
+    const headGeometry = new THREE.SphereGeometry(0.22, 14, 10);
+    const eyeDot = new THREE.SphereGeometry(0.035, 8, 6);
+
+    for (const side of [-1, 1]) {
+        const blueFirst = side > 0;
+        gymBox(0.85, 0.18, 17.4, 0x9a6433, side * 11.3, 2.55, 0);
+        gymBox(0.08, 0.1, 17.4, 0xff5d47, side * 10.9, 3.05, 0);
+
+        for (let z = -8; z <= 8; z += 0.8) {
+            const i = Math.round((z + 8) / 0.8) + (blueFirst ? 3 : 0);
+            const person = new THREE.Group();
+            const body = new THREE.Mesh(bodyGeometry, toon(shirts[(i * 5) % shirts.length]));
+            body.position.y = 0.3;
+            const head = new THREE.Mesh(headGeometry, toon(skin[(i * 3) % skin.length]));
+            head.position.y = 0.82;
+            person.add(addOutline(body, 1.1), addOutline(head, 1.09));
+            for (const eye of [-0.08, 0.08]) {
+                const dot = new THREE.Mesh(eyeDot, faceBlackDot);
+                dot.position.set(eye, 0.86, 0.2);
+                person.add(dot);
+            }
+            person.position.set(side * 11.3, 2.64, z);
+            person.rotation.y = -side * Math.PI / 2;
+            gymGroup.add(person);
+            crowd.push({ person, phase: i * 1.7 });
+        }
+
+        // janelas altas
+        for (const z of [-5.2, -1.8, 1.8, 5.2]) {
+            gymPlane(2.3, 1.3, toon(0x333333), side * 11.72, 4.85, z, -side * Math.PI / 2);
+            gymPlane(2.1, 1.1, new THREE.MeshBasicMaterial({ color: 0xaee3ff }), side * 11.71, 4.85, z, -side * Math.PI / 2);
+            gymPlane(0.08, 1.1, toon(0x333333), side * 11.7, 4.85, z, -side * Math.PI / 2);
+        }
+    }
+
+    // placar e cesta nas duas paredes de fundo
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 192;
+    boardContext = canvas.getContext("2d");
+    boardTexture = new THREE.CanvasTexture(canvas);
+    boardTexture.colorSpace = THREE.SRGBColorSpace;
+
+    for (const side of [-1, 1]) {
+        const rotation = side > 0 ? Math.PI : 0;
+        gymPlane(5.2, 2.05, toon(0x151515), 0, 4.35, side * 8.72, rotation);
+        gymPlane(4.9, 1.84, new THREE.MeshBasicMaterial({ map: boardTexture }), 0, 4.35, side * 8.71, rotation);
+
+        for (const x of [-7, 7]) {
+            gymBox(1.8, 1.1, 0.08, 0xffffff, x, 3.7, side * 8.66);
+            gymBox(0.7, 0.45, 0.02, 0xff5d47, x, 3.55, side * 8.6);
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 8, 24), toon(0xff7a1a));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.set(x, 3.25, side * 8.28);
+            gymGroup.add(rim);
+        }
+    }
+
+    // teto claro com vigas
+    const ceiling = gymPlane(24, 18, toon(0x7fa6c9, { side: THREE.DoubleSide }), 0, 5.97, 0);
+    ceiling.rotation.x = Math.PI / 2;
+    roofParts.push(ceiling);
+    for (const z of [-7.5, -3, 3, 7.5]) {
+        roofParts.push(gymBox(23.5, 0.18, 0.18, 0x44556b, 0, 5.82, z));
+    }
+
+    scene.add(gymGroup);
+}
+
+function updateGymBoard() {
+    if (!boardContext) return;
+    const ctx = boardContext;
+    ctx.fillStyle = "#1c2440";
+    ctx.fillRect(0, 0, 512, 192);
+    ctx.textAlign = "center";
+    ctx.font = 'bold 36px "Comic Sans MS", sans-serif';
+    ctx.fillStyle = "#4fb4ff";
+    ctx.fillText("AZUL", 110, 55);
+    ctx.fillStyle = "#ff6b5e";
+    ctx.fillText("VERMELHO", 390, 55);
+    ctx.fillStyle = "#ffe14a";
+    ctx.font = 'bold 110px "Comic Sans MS", sans-serif';
+    ctx.fillText(blueWins, 110, 160);
+    ctx.fillText(redWins, 390, 160);
+    ctx.fillText("x", 256, 145);
+    boardTexture.needsUpdate = true;
+}
+
+// a torcida balança e pula quando alguém é eliminado
+function updateCrowd(delta) {
+    if (!gymGroup.visible) return;
+    crowdClock += delta;
+    cheerTimer = Math.max(0, cheerTimer - delta);
+    for (const fan of crowd) {
+        const jump = cheerTimer > 0
+            ? Math.abs(Math.sin(crowdClock * 9 + fan.phase)) * 0.3
+            : Math.sin(crowdClock * 2 + fan.phase) * 0.025;
+        fan.person.position.y = 2.64 + jump;
+    }
+}
+
+const faceBlackDot = new THREE.MeshBasicMaterial({ color: 0x111111 });
+createGym();
 
 // ROSTOS
 const faceWhite = toon(0xffffff);
@@ -753,8 +1219,6 @@ function updateEffects(delta) {
     }
     effects = effects.filter(effect => effect.time < effect.life);
 
-    ouchTimer = Math.max(0, ouchTimer - delta);
-    document.getElementById("ouch").style.opacity = Math.min(1, ouchTimer * 3);
 }
 
 // explosão de desenho animado: clarão, fumaça, estrelas e pedaços coloridos
@@ -787,6 +1251,7 @@ function explode(bot) {
     burst(18, new THREE.OctahedronGeometry(0.13), [0xffd34d, 0xff8b25], 6, 0.9, 1.2, 6);   // estrelas
     burst(16, new THREE.BoxGeometry(0.16, 0.16, 0.16), [teamColor, 0xffffff, 0x2d3a4d], 5, 1.2, 1.2, 7);
 
+    rumble(0.8, 450);
     popWord("BUM!", "#ff8b25", bot.x, 2.8 + bot.jumpY, bot.z, 2.8);
     sounds.boom(nearness(bot));
 }
@@ -798,11 +1263,11 @@ function animateBallShape(projectile, delta) {
     const speed = projectile.velocity.length();
 
     if (projectile.squash > 0) {
-        const amount = projectile.squash / 0.16;
+        const amount = projectile.squash / 0.12;
         mesh.quaternion.identity();
-        mesh.scale.set(1 + 0.4 * amount, 1 - 0.4 * amount, 1 + 0.4 * amount);
+        mesh.scale.set(1 + 0.22 * amount, 1 - 0.22 * amount, 1 + 0.22 * amount);
     } else {
-        const stretch = 1 + Math.min(speed / 60, 0.45);
+        const stretch = 1 + Math.min(speed / 130, 0.18);
         mesh.lookAt(mesh.position.clone().add(projectile.velocity));
         mesh.scale.set(1 / Math.sqrt(stretch), 1 / Math.sqrt(stretch), stretch);
     }
@@ -1004,7 +1469,7 @@ function throwBall(charge = 0) {
     projectiles.push({
         low, mesh, position: start, previousPosition: start.clone(),
         velocity: direction.multiplyScalar(low ? 14 + charge * 10 : throwSpeed),
-        owner: "blue", active: true, strong: charge > 0.6, age: 0, bounced: false, dodge: new Map()
+        owner: player.team, thrower: player, active: true, strong: charge > 0.6, age: 0, bounced: false, dodge: new Map()
     });
     sounds.throwBall();
 
@@ -1044,7 +1509,7 @@ function releaseBotBall(bot) {
     const horizontalSpeed = skill.speeds[Math.floor(Math.random() * skill.speeds.length)];
 
     // antecipa o movimento do alvo
-    const victim = target.type === "player" ? player : target.bot;
+    const victim = target.type === "player" ? target.human : target.bot;
     const travelTime = Math.hypot(target.x - start.x, target.z - start.z) / horizontalSpeed;
     const lead = skill.lead * travelTime;
 
@@ -1077,6 +1542,7 @@ function releaseBotBall(bot) {
     }
 
     const low = Boolean(bot.throwAnimation && bot.throwAnimation.low);
+    if (!low) compensateDrag(start, velocity, targetX, targetZ);
     if (low) {
         start.y = LOW_BALL_HEIGHT;
         velocity.set(dx, 0, dz).setLength(Math.max(14, horizontalSpeed));
@@ -1183,20 +1649,15 @@ function getBotBounds(bot) {
 function getNearestOpponent(bot) {
     const targets = [];
 
-    if (bot.team === "red") {
-        if (player.alive && player.health > 0) {
-            targets.push({ x: player.x, z: player.z, type: "player" });
+    for (const seat of seats) {
+        const human = playerOf(seat);
+        if (human.alive && human.team !== bot.team) {
+            targets.push({ x: human.x, z: human.z, type: "player", human });
         }
-        for (const ally of bots) {
-            if (ally.alive && ally.team === "blue") {
-                targets.push({ x: ally.x, z: ally.z, type: "bot", bot: ally });
-            }
-        }
-    } else {
-        for (const enemy of bots) {
-            if (enemy.alive && enemy.team === "red") {
-                targets.push({ x: enemy.x, z: enemy.z, type: "bot", bot: enemy });
-            }
+    }
+    for (const other of bots) {
+        if (other.alive && other.team !== bot.team) {
+            targets.push({ x: other.x, z: other.z, type: "bot", bot: other });
         }
     }
 
@@ -1234,9 +1695,9 @@ function moveBotTowardPlayer(bot, delta) {
     moveBot(bot, Math.sin(angle), Math.cos(angle), delta);
 }
 
-function moveBotAway(bot, delta) {
-    const dx = bot.x - player.x;
-    const dz = bot.z - player.z;
+function moveBotAway(bot, delta, threat) {
+    const dx = bot.x - threat.x;
+    const dz = bot.z - threat.z;
     const distance = Math.hypot(dx, dz) || 1;
 
     const awayX = dx / distance;
@@ -1301,11 +1762,9 @@ function getBotDodgeDirection(bot) {
     for (const projectile of projectiles) {
         if (!projectile.active) continue;
 
-        const isOpponentProjectile = bot.team === "red"
-            ? projectile.owner === "blue"
-            : projectile.owner === "red";
+        const isOpponentProjectile = projectile.owner !== bot.team;
 
-        if (!isOpponentProjectile) continue;
+        if (projectile.harmless || !isOpponentProjectile) continue;
 
         // cada bot decide uma vez, por bola, se consegue reagir a ela
         const skill = getSkill(bot);
@@ -1404,15 +1863,12 @@ function updateBots(delta) {
 
         // NOVO: BOT VERMELHO FOGE QUANDO O JOGADOR ESTÁ COM A BOLA.
         // A fuga só acontece quando o jogador está suficientemente perto.
-        if (
-            bot.team === "red" &&
-            !isNetCourt() &&
-            player.alive &&
-            player.hasBall &&
-            distanceToTarget < 7.5
-        ) {
+        const threat = !isNetCourt() && target && target.type === "player" &&
+            target.human.hasBall && distanceToTarget < 7.5 ? target.human : null;
+
+        if (threat) {
             bot.scaredTimer = 0.2;
-            moveBotAway(bot, delta);
+            moveBotAway(bot, delta, threat);
             continue;
         }
 
@@ -1507,27 +1963,32 @@ function resolveBotCollisions() {
 
     const playerBotDistance = 1.05;
 
-    for (const bot of bots) {
-        if (!bot.alive || bot.team !== "blue") continue;
+    for (const seat of seats) {
+        const human = playerOf(seat);
+        if (!human.alive) continue;
 
-        let dx = bot.x - player.x;
-        let dz = bot.z - player.z;
-        let distance = Math.hypot(dx, dz);
+        for (const bot of bots) {
+            if (!bot.alive || bot.team !== human.team) continue;
 
-        if (distance < playerBotDistance) {
-            if (distance < 0.0001) {
-                dx = bot.x < 0 ? -1 : 1;
-                dz = 0;
-                distance = 1;
+            let dx = bot.x - human.x;
+            let dz = bot.z - human.z;
+            let distance = Math.hypot(dx, dz);
+
+            if (distance < playerBotDistance) {
+                if (distance < 0.0001) {
+                    dx = bot.x < 0 ? -1 : 1;
+                    dz = 0;
+                    distance = 1;
+                }
+
+                const push = playerBotDistance - distance;
+                bot.x += (dx / distance) * push;
+                bot.z += (dz / distance) * push;
+
+                const bounds = getBotBounds(bot);
+                bot.x = THREE.MathUtils.clamp(bot.x, -10.5, 10.5);
+                bot.z = THREE.MathUtils.clamp(bot.z, bounds.minZ, bounds.maxZ);
             }
-
-            const push = playerBotDistance - distance;
-            bot.x += (dx / distance) * push;
-            bot.z += (dz / distance) * push;
-
-            const bounds = getBotBounds(bot);
-            bot.x = THREE.MathUtils.clamp(bot.x, -10.5, 10.5);
-            bot.z = THREE.MathUtils.clamp(bot.z, bounds.minZ, bounds.maxZ);
         }
     }
 
@@ -1559,10 +2020,6 @@ function settleProjectileAsBall(projectile) {
     });
 }
 
-function destroyProjectile(projectile) {
-    settleProjectileAsBall(projectile);
-}
-
 function distancePointToSegment(point, start, end) {
     const segment = new THREE.Vector3().subVectors(end, start);
     const lengthSquared = segment.lengthSq();
@@ -1586,7 +2043,267 @@ function lowHit(projectile, x, z, jumpHeight) {
     ) < 0.6;
 }
 
+// FÍSICA DAS BOLAS
+const BALL_RADIUS = 0.22;
+const BALL_BOUNCINESS = 0.8;
+const GRAVITY = 9.8;
+const AIR_DRAG = 0.02;          // resistência do ar: cresce com o quadrado da velocidade
+const FLOOR_BOUNCE = 0.7;       // quanto da velocidade vertical volta no quique
+const ROLL_FRICTION = 1.3;      // perda de velocidade rolando, em m/s a cada segundo
+const PHYSICS_STEPS = 4;        // cálculos por quadro
+
+function stepFlight(velocity, position, delta) {
+    velocity.y -= GRAVITY * delta;
+    velocity.multiplyScalar(1 / (1 + AIR_DRAG * velocity.length() * delta));
+    position.addScaledVector(velocity, delta);
+}
+
+// os bots compensam o ar: simulam o voo e corrigem a altura da mira
+function compensateDrag(start, velocity, targetX, targetZ, targetY = 1.25) {
+    const distance = Math.hypot(targetX - start.x, targetZ - start.z);
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const position = start.clone();
+        const speed = velocity.clone();
+        let time = 0;
+        while (Math.hypot(position.x - start.x, position.z - start.z) < distance && time < 3) {
+            stepFlight(speed, position, 1 / 120);
+            time += 1 / 120;
+        }
+        velocity.y += (targetY - position.y) / Math.max(time, 0.2);
+    }
+}
+
+// gira as costuras conforme a bola anda
+function spinBall(projectile, delta) {
+    const mesh = projectile.mesh;
+    const { seams, spin } = mesh.userData;
+    const axis = new THREE.Vector3(projectile.velocity.z, 0, -projectile.velocity.x);
+    const speed = axis.length();
+
+    if (speed > 0.05) {
+        // no chão gira junto com a rolagem; no ar, mais devagar
+        const rate = speed / BALL_RADIUS * (projectile.rolling ? 1 : 0.25);
+        spin.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.divideScalar(speed), rate * delta));
+    }
+    seams.quaternion.copy(mesh.quaternion).invert().multiply(spin);
+}
+
+// bola solta: tem física, mas não elimina ninguém
+function looseBall(position, velocity, mesh = createBallMesh()) {
+    mesh.castShadow = true;
+    mesh.position.copy(position);
+    scene.add(mesh);
+
+    const projectile = {
+        mesh, position: position.clone(), previousPosition: position.clone(), velocity,
+        owner: null, harmless: true, active: true, low: false, strong: false,
+        age: 0, bounced: true, dodge: new Map()
+    };
+    projectiles.push(projectile);
+    return projectile;
+}
+
+// depois de acertar alguém, a bola ricocheteia e continua caindo
+function deflect(projectile, x, z, jumpHeight = 0) {
+    // procura o ponto do trajeto em que a bola encostou no corpo
+    const point = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    for (let i = 0; i <= 10; i++) {
+        point.lerpVectors(projectile.previousPosition, projectile.position, i / 10);
+        if (Math.hypot(point.x - x, point.z - z) < 0.6) break;
+    }
+
+    const height = THREE.MathUtils.clamp(point.y, 0.5 + jumpHeight, 1.9 + jumpHeight);
+    normal.set(point.x - x, point.y - height, point.z - z);
+    if (normal.lengthSq() < 0.0001) normal.copy(projectile.velocity).negate();
+    normal.normalize();
+
+    // de raspão a bola segue quase reto; em cheio ela volta
+    const approach = projectile.velocity.dot(normal);
+    if (approach < 0) projectile.velocity.addScaledVector(normal, -1.35 * approach);
+    projectile.velocity.multiplyScalar(0.45);
+    projectile.velocity.y += 1.5;
+
+    projectile.harmless = true;
+    projectile.strong = false;
+    projectile.low = false;
+    projectile.bounced = true;
+}
+
+// uma bola parada que leva uma pancada volta a se mexer
+function wakeBall(ball) {
+    ball.active = false;
+    return looseBall(new THREE.Vector3(ball.x, 0.25, ball.z), new THREE.Vector3(), ball.mesh);
+}
+
+// instante (0 a 1) do quadro em que duas bolas se encostam, ou null
+function contactTime(a0, a1, b0, b1) {
+    const start = new THREE.Vector3().subVectors(a0, b0);
+    const move = new THREE.Vector3().subVectors(a1, b1).sub(start);
+    const c = start.lengthSq() - (BALL_RADIUS * 2) ** 2;
+    if (c <= 0) return 1;
+
+    const a = move.lengthSq();
+    const b = 2 * start.dot(move);
+    const discriminant = b * b - 4 * a * c;
+    if (a === 0 || discriminant < 0) return null;
+
+    const t = (-b - Math.sqrt(discriminant)) / (2 * a);
+    return t >= 0 && t <= 1 ? t : null;
+}
+
+function collidePair(a, b, t) {
+    // volta as duas para o ponto do toque (evita que uma atravesse a outra)
+    a.position.lerpVectors(a.previousPosition, a.position, t);
+    b.position.lerpVectors(b.previousPosition, b.position, t);
+
+    const normal = new THREE.Vector3().subVectors(a.position, b.position);
+    const distance = normal.length();
+    if (distance < 0.0001) normal.set(1, 0, 0);
+    else normal.divideScalar(distance);
+
+    const approach = new THREE.Vector3().subVectors(a.velocity, b.velocity).dot(normal);
+    if (approach < 0) {
+        const impulse = -(1 + BALL_BOUNCINESS) * approach / 2;
+        a.velocity.addScaledVector(normal, impulse);
+        b.velocity.addScaledVector(normal, -impulse);
+        if (approach < -3) sounds.bounce(nearness(a.position));
+    }
+
+    const overlap = BALL_RADIUS * 2 - distance;
+    if (overlap > 0) {
+        a.position.addScaledVector(normal, overlap / 2);
+        b.position.addScaledVector(normal, -overlap / 2);
+    }
+
+    for (const ball of [a, b]) {
+        ball.position.y = Math.max(BALL_RADIUS, ball.position.y);
+        ball.low = false;
+        ball.bounced = true;
+        ball.mesh.position.copy(ball.position);
+    }
+}
+
+function resolveBallCollisions() {
+    // bola em movimento contra bola em movimento
+    for (let i = 0; i < projectiles.length; i++) {
+        for (let j = i + 1; j < projectiles.length; j++) {
+            const a = projectiles[i], b = projectiles[j];
+            if (!a.active || !b.active) continue;
+            const t = contactTime(a.previousPosition, a.position, b.previousPosition, b.position);
+            if (t !== null) collidePair(a, b, t);
+        }
+    }
+
+    // bola em movimento contra bola parada
+    for (let i = 0; i < projectiles.length; i++) {
+        const moving = projectiles[i];
+        if (!moving.active) continue;
+
+        for (const ball of balls) {
+            if (!ball.active) continue;
+            const spot = new THREE.Vector3(ball.x, 0.25, ball.z);
+            const t = contactTime(moving.previousPosition, moving.position, spot, spot);
+            if (t !== null) collidePair(moving, wakeBall(ball), t);
+        }
+    }
+
+    // bolas paradas não ficam uma dentro da outra
+    for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i], b = balls[j];
+            if (!a.active || !b.active) continue;
+
+            let dx = b.x - a.x, dz = b.z - a.z;
+            let distance = Math.hypot(dx, dz);
+            if (distance >= BALL_RADIUS * 2) continue;
+            if (distance < 0.0001) { dx = 1; dz = 0; distance = 1; }
+
+            const push = (BALL_RADIUS * 2 - Math.hypot(b.x - a.x, b.z - a.z)) / 2;
+            a.x -= dx / distance * push;
+            a.z -= dz / distance * push;
+            b.x += dx / distance * push;
+            b.z += dz / distance * push;
+            a.mesh.position.set(a.x, 0.25, a.z);
+            b.mesh.position.set(b.x, 0.25, b.z);
+        }
+    }
+
+    balls = balls.filter(ball => ball.active);
+}
+
+function touches(projectile, x, z, height) {
+    return distancePointToSegment(
+        new THREE.Vector3(x, height, z), projectile.previousPosition, projectile.position
+    );
+}
+
+// uma bola só acerta o time contrário: primeiro os jogadores, depois os bots
+function checkHits(projectile) {
+    if (projectile.harmless) return;
+
+    const targetTeam = projectile.owner === "blue" ? "red" : "blue";
+    const thrower = projectile.thrower && projectile.thrower.isHuman ? seats[projectile.thrower.seat] : null;
+
+    for (const seat of humansOf(targetTeam)) {
+        const done = withSeat(seat, () => {
+            if (!player.alive) return false;
+            if (tryCatch(projectile)) return true;
+
+            const distance = touches(projectile, player.x, player.z, 1.25 - player.crouch * 0.6 + player.jumpHeight);
+            if (!(projectile.low ? lowHit(projectile, player.x, player.z, player.jumpHeight) : distance < 0.72)) {
+                return false;
+            }
+            deflect(projectile, player.x, player.z, player.jumpHeight);
+            hitPlayer();
+            withSeat(thrower, () => showMessage("ACERTOU!"));
+            return true;
+        });
+        if (done) return;
+    }
+
+    for (const bot of bots) {
+        if (!bot.alive || bot.team !== targetTeam) continue;
+
+        const hit = projectile.low
+            ? lowHit(projectile, bot.x, bot.z, bot.jumpY)
+            : touches(projectile, bot.x, bot.z, 1.1 + bot.jumpY) < 0.78 ||
+              touches(projectile, bot.x, bot.z, 1.9 + bot.jumpY) < 0.62;
+        if (!hit) continue;
+
+        deflect(projectile, bot.x, bot.z, bot.jumpY);
+        eliminateBot(bot);
+        withSeat(thrower, () => showMessage("ACERTOU!"));
+        for (const seat of humansOf(targetTeam)) {
+            withSeat(seat, () => showMessage("ALIADO ELIMINADO!"));
+        }
+        return;
+    }
+}
+
+function teamAlive(team) {
+    return bots.some(bot => bot.alive && bot.team === team) ||
+        seats.some(seat => playerOf(seat).team === team && playerOf(seat).alive);
+}
+
+function checkRound() {
+    if (!teamAlive("red")) finishGame(true);
+    else if (!teamAlive("blue")) finishGame(false);
+}
+
 function updateProjectiles(delta) {
+    for (let step = 0; step < PHYSICS_STEPS; step++) {
+        stepProjectiles(delta / PHYSICS_STEPS);
+    }
+
+    for (const projectile of projectiles) {
+        animateBallShape(projectile, delta);
+        spinBall(projectile, delta);
+    }
+}
+
+function stepProjectiles(delta) {
     for (const projectile of projectiles) {
         if (!projectile.active) continue;
 
@@ -1596,142 +2313,79 @@ function updateProjectiles(delta) {
             // rasteira: não cai, só vai perdendo força
             projectile.velocity.multiplyScalar(Math.exp(-0.45 * delta));
             if (projectile.velocity.length() < 6 || projectile.bounced) projectile.low = false;
+            projectile.position.addScaledVector(projectile.velocity, delta);
         } else {
-            projectile.velocity.y -= 9.8 * delta;
+            stepFlight(projectile.velocity, projectile.position, delta);
         }
-        projectile.position.addScaledVector(projectile.velocity, delta);
         projectile.mesh.position.copy(projectile.position);
         bounceOnNet(projectile);
 
-        if (projectile.position.y < 0.22) {
-            projectile.position.y = 0.22;
-            if (projectile.velocity.y < -2) {
-                projectile.squash = 0.16;
-                if (!projectile.bounced) {
-                    popWord("TOIM!", "#2fa8ff", projectile.position.x, 0.9, projectile.position.z, 1.1, !isNetCourt());
+        if (projectile.position.y <= BALL_RADIUS) {
+            projectile.position.y = BALL_RADIUS;
+            const impact = -projectile.velocity.y;
+
+            if (impact > 1) {
+                // quique: volta parte da altura e perde um pouco de velocidade no atrito
+                if (impact > 2) {
+                    projectile.squash = 0.12;
+                    sounds.bounce(nearness(projectile.position) * Math.min(1, impact / 8));
+                    if (!projectile.bounced && !projectile.harmless) {
+                        popWord("TOIM!", "#2fa8ff", projectile.position.x, 0.9, projectile.position.z, 1.1, !isNetCourt());
+                    }
                 }
-            }
-            projectile.bounced = true;
-            if (projectile.velocity.y < -2) sounds.bounce(nearness(projectile.position));
-            projectile.velocity.y *= -0.35;
-            projectile.velocity.x *= 0.75;
-            projectile.velocity.z *= 0.75;
-
-            if (Math.abs(projectile.velocity.y) < 1) {
+                projectile.bounced = true;
+                projectile.velocity.y = impact * FLOOR_BOUNCE;
+                projectile.velocity.x *= 0.85;
+                projectile.velocity.z *= 0.85;
+                projectile.rolling = false;
+            } else {
+                // rolando: perde velocidade aos poucos e deixa de eliminar
                 projectile.velocity.y = 0;
+                projectile.rolling = true;
+                projectile.harmless = true;
+                projectile.strong = false;
+                projectile.bounced = true;
+
+                const speed = Math.hypot(projectile.velocity.x, projectile.velocity.z);
+                const next = Math.max(0, speed - ROLL_FRICTION * delta);
+                if (next < 0.3) {
+                    settleProjectileAsBall(projectile);
+                    continue;
+                }
+                projectile.velocity.x *= next / speed;
+                projectile.velocity.z *= next / speed;
             }
-        }
-
-        if (projectile.position.y <= 0.23 && projectile.velocity.y === 0) {
-            const groundFriction = Math.exp(-3.2 * delta);
-            projectile.velocity.x *= groundFriction;
-            projectile.velocity.z *= groundFriction;
-
-            const horizontalSpeed = Math.hypot(
-                projectile.velocity.x,
-                projectile.velocity.z
-            );
-
-            if (horizontalSpeed < 0.55) {
-                settleProjectileAsBall(projectile);
-                continue;
-            }
+        } else {
+            projectile.rolling = false;
         }
 
         if (Math.abs(projectile.position.x) > 11.5) {
             projectile.position.x = THREE.MathUtils.clamp(projectile.position.x, -11.5, 11.5);
-            projectile.velocity.x *= -0.7;
-            projectile.bounced = true;
-            sounds.bounce(nearness(projectile.position));
+            if (projectile.velocity.x * projectile.position.x > 0) {
+                if (Math.abs(projectile.velocity.x) > 2) sounds.bounce(nearness(projectile.position));
+                projectile.velocity.x *= -0.65;
+                projectile.velocity.z *= 0.92;
+                projectile.velocity.y *= 0.92;
+                projectile.bounced = true;
+            }
             projectile.mesh.position.x = projectile.position.x;
         }
 
         if (Math.abs(projectile.position.z) > 8.5) {
             projectile.position.z = THREE.MathUtils.clamp(projectile.position.z, -8.5, 8.5);
-            projectile.velocity.z *= -0.7;
-            projectile.bounced = true;
-            sounds.bounce(nearness(projectile.position));
+            if (projectile.velocity.z * projectile.position.z > 0) {
+                if (Math.abs(projectile.velocity.z) > 2) sounds.bounce(nearness(projectile.position));
+                projectile.velocity.z *= -0.65;
+                projectile.velocity.x *= 0.92;
+                projectile.velocity.y *= 0.92;
+                projectile.bounced = true;
+            }
             projectile.mesh.position.z = projectile.position.z;
         }
 
-        if (projectile.owner === "blue") {
-            for (const bot of bots) {
-                if (!bot.alive || bot.team !== "red") continue;
-
-                const botPosition = new THREE.Vector3(bot.x, 1.1 + bot.jumpY, bot.z);
-                const distance = distancePointToSegment(
-                    botPosition,
-                    projectile.previousPosition,
-                    projectile.position
-                );
-
-                const headDistance = distancePointToSegment(
-                    new THREE.Vector3(bot.x, 1.9 + bot.jumpY, bot.z),
-                    projectile.previousPosition,
-                    projectile.position
-                );
-
-                if (projectile.low ? lowHit(projectile, bot.x, bot.z, bot.jumpY) : distance < 0.78 || headDistance < 0.62) {
-                    eliminateBot(bot);
-                    destroyProjectile(projectile);
-                    showMessage("ACERTOU!");
-                    break;
-                }
-            }
-        } else if (projectile.owner === "red") {
-            if (tryCatch(projectile)) continue;
-
-            let hitSomething = false;
-
-            if (player.alive && player.health > 0) {
-                const playerPosition = new THREE.Vector3(
-                    player.x, 1.25 - player.crouch * 0.6 + player.jumpHeight, player.z
-                );
-
-                const distance = distancePointToSegment(
-                    playerPosition,
-                    projectile.previousPosition,
-                    projectile.position
-                );
-
-                if (projectile.low ? lowHit(projectile, player.x, player.z, player.jumpHeight) : distance < 0.72) {
-                    hitPlayer();
-                    hitSomething = true;
-                }
-            }
-
-            if (!hitSomething) {
-                for (const ally of bots) {
-                    if (!ally.alive || ally.team !== "blue") continue;
-
-                    const allyPosition = new THREE.Vector3(ally.x, 1.1 + ally.jumpY, ally.z);
-                    const distance = distancePointToSegment(
-                        allyPosition,
-                        projectile.previousPosition,
-                        projectile.position
-                    );
-
-                    const headDistance = distancePointToSegment(
-                        new THREE.Vector3(ally.x, 1.9 + ally.jumpY, ally.z),
-                        projectile.previousPosition,
-                        projectile.position
-                    );
-
-                    if (projectile.low ? lowHit(projectile, ally.x, ally.z, ally.jumpY) : distance < 0.78 || headDistance < 0.62) {
-                        eliminateBot(ally);
-                        showMessage("ALIADO ELIMINADO!");
-                        hitSomething = true;
-                        break;
-                    }
-                }
-            }
-
-            if (hitSomething) destroyProjectile(projectile);
-        }
+        checkHits(projectile);
 
         if (!projectile.active) continue;
-
-        animateBallShape(projectile, delta);
 
         if (projectile.position.y > 8) {
             projectile.position.y = 8;
@@ -1740,6 +2394,7 @@ function updateProjectiles(delta) {
         }
     }
 
+    resolveBallCollisions();
     projectiles = projectiles.filter(p => p.active);
 }
 
@@ -1751,19 +2406,7 @@ function dropBotBall(bot) {
 
     const position = new THREE.Vector3();
     bot.heldBallMesh.getWorldPosition(position);
-
-    const droppedMesh = createBallMesh();
-    droppedMesh.position.set(position.x, 0.25, position.z);
-    droppedMesh.castShadow = true;
-    scene.add(droppedMesh);
-
-    balls.push({
-        mesh: droppedMesh,
-        x: position.x,
-        z: position.z,
-        active: true,
-        thrown: false
-    });
+    looseBall(position, new THREE.Vector3(Math.random() * 2 - 1, 1.5, Math.random() * 2 - 1));
 
     bot.hasBall = false;
     bot.heldBallMesh.visible = false;
@@ -1776,6 +2419,7 @@ function eliminateBot(bot, exploded = false) {
     dropBotBall(bot);
 
     bot.alive = false;
+    cheerTimer = 1.5;
     bot.throwAnimation = null;
     setMood(bot.face, "dead");
     bot.group.scale.y = 1;
@@ -1789,14 +2433,7 @@ function eliminateBot(bot, exploded = false) {
     }
     updateHUD();
 
-    const enemiesAlive = bots.some(b => b.alive && b.team === "red");
-    const alliesAlive = bots.some(b => b.alive && b.team === "blue");
-
-    if (!enemiesAlive) {
-        finishGame(true);
-    } else if (!player.alive && !alliesAlive) {
-        finishGame(false);
-    }
+    checkRound();
 }
 
 // bot atingido cai para trás e depois some
@@ -1814,7 +2451,25 @@ function updateFalling(delta) {
 }
 
 function reviveAlly() {
-    const bot = bots.find(b => !b.alive && b.team === "blue");
+    // primeiro o parceiro humano eliminado, depois um bot
+    const partner = humansOf(player.team).find(seat => seat !== activeSeat && !playerOf(seat).alive);
+    if (partner) {
+        withSeat(partner, () => {
+            player.alive = true;
+            player.health = parseInt(document.getElementById("lives").value, 10) || 1;
+            player.x = 0;
+            player.z = 7.5 * sideOf(player.team);
+            yaw = player.team === "blue" ? 0 : Math.PI;
+            pitch = 0;
+            spectateTime = 0;
+            updateCamera();
+            updateHUD();
+            showMessage("VOCÊ VOLTOU!");
+        });
+        return true;
+    }
+
+    const bot = bots.find(b => !b.alive && b.team === player.team);
     if (!bot) return false;
 
     falling = falling.filter(item => item.bot !== bot);
@@ -1827,9 +2482,9 @@ function reviveAlly() {
     bot.openingBall = false;
     bot.throwAnimation = null;
     bot.x = player.x > 0 ? -5 : 5;
-    bot.z = 7.5;
+    bot.z = 7.5 * sideOf(bot.team);
     bot.group.position.set(bot.x, bot.jumpY, bot.z);
-    bot.group.rotation.set(0, Math.PI, 0);
+    bot.group.rotation.set(0, bot.team === "blue" ? Math.PI : 0, 0);
     bot.rightArm.rotation.set(0, 0, 0.3);
     bot.heldBallMesh.visible = false;
     bot.heldBallMesh.position.set(0.68, 1.2, 0.18);
@@ -1846,7 +2501,7 @@ function startCatch() {
     }
     if (catchCooldown > 0) return;
 
-    catchTimer = CATCH_WINDOW;
+    catchTimer = CATCH_WINDOWS[selectedDifficulty];
     catchCooldown = CATCH_COOLDOWN;
 }
 
@@ -1863,7 +2518,7 @@ function tryCatch(projectile) {
     // precisa estar olhando para a bola que vem
     const speed = Math.hypot(projectile.velocity.x, projectile.velocity.z) || 1;
     const facing = (Math.sin(yaw) * projectile.velocity.x + Math.cos(yaw) * projectile.velocity.z) / speed;
-    if (facing < 0.5) return false;
+    if (facing < 0.85) return false;
 
     projectile.active = false;
     scene.remove(projectile.mesh);
@@ -1883,7 +2538,9 @@ function tryCatch(projectile) {
     const revived = reviveAlly();
     showMessage(revived ? "AGARROU! UM ALIADO VOLTOU!" : "AGARROU!");
     updateHUD();
-    if (projectile.thrower) eliminateBot(projectile.thrower, true);
+    const thrower = projectile.thrower;
+    if (thrower && thrower.isHuman) explodePlayer(seats[thrower.seat]);
+    else if (thrower) eliminateBot(thrower, true);
     return true;
 }
 
@@ -1893,8 +2550,38 @@ function dropPlayerBall() {
     throwAnimation = null;
     if (!player.hasBall) return;
 
-    createBall(player.x, player.z);
+    looseBall(
+        new THREE.Vector3(player.x, 1.2 + player.jumpHeight, player.z),
+        new THREE.Vector3(Math.random() * 2 - 1, 1.5, Math.random() * 2 - 1)
+    );
     player.hasBall = false;
+}
+
+function killPlayer() {
+    cheerTimer = 1.5;
+    player.alive = false;
+    player.health = 0;
+    player.jumpHeight = 0;
+    player.grounded = true;
+    dropPlayerBall();
+    showMessage(teamAlive(player.team)
+        ? "VOCÊ FOI ELIMINADO! SEU TIME CONTINUA!"
+        : "VOCÊ FOI ELIMINADO!");
+}
+
+// jogador cujo arremesso foi agarrado
+function explodePlayer(seat) {
+    withSeat(seat, () => {
+        if (!player.alive) return;
+        explode({
+            x: player.x, z: player.z, jumpY: player.jumpHeight,
+            team: player.team, group: activeSeat.avatar.group
+        });
+        damageFlash = 1;
+        killPlayer();
+        updateHUD();
+    });
+    checkRound();
 }
 
 function hitPlayer() {
@@ -1903,19 +2590,16 @@ function hitPlayer() {
     player.health--;
     damageFlash = 1;
     ouchTimer = 0.8;
+    rumble(1, 300);
     sounds.hit();
     showMessage("VOCÊ FOI ATINGIDO!");
 
     if (player.health <= 0) {
-        player.alive = false;
-        player.jumpHeight = 0;
-        player.grounded = true;
-        dropPlayerBall();
-        showMessage("VOCÊ FOI ELIMINADO! SEUS ALIADOS CONTINUAM!");
-        const alliesAlive = bots.some(b => b.alive && b.team === "blue");
-        if (!alliesAlive) finishGame(false);
+        killPlayer();
+        popWord("POW!", "#ff4b3e", player.x, 2.4, player.z);
     }
     updateHUD();
+    checkRound();
 }
 
 // PULO DO JOGADOR
@@ -1959,28 +2643,40 @@ function updatePlayer(delta) {
     let forward = 0, side = 0;
     const previousX = player.x, previousZ = player.z;
 
-    if (keys["w"] || keys["W"]) forward += 1;
-    if (keys["s"] || keys["S"]) forward -= 1;
-    if (keys["a"] || keys["A"]) side -= 1;
-    if (keys["d"] || keys["D"]) side += 1;
+    const second = activeSeat !== seats[0];
+    const [up, down, left, right] = second
+        ? ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
+        : ["w", "s", "a", "d"];
+    const isDown = key => keys[key] || keys[key.toUpperCase()];
 
+    if (isDown(up)) forward += 1;
+    if (isDown(down)) forward -= 1;
+    if (isDown(left)) side -= 1;
+    if (isDown(right)) side += 1;
+
+    forward += activeSeat.input.forward;
+    side += activeSeat.input.side;
     const length = Math.hypot(forward, side);
 
     if (length > 0) {
-        forward /= length;
-        side /= length;
+        if (length > 1) {
+            forward /= length;
+            side /= length;
+        }
 
         const dx = -Math.sin(yaw) * forward + Math.cos(yaw) * side;
         const dz = -Math.cos(yaw) * forward - Math.sin(yaw) * side;
         const speed = player.speed * (1 - player.crouch * 0.5) * delta;
 
         const nextX = THREE.MathUtils.clamp(player.x + dx * speed, -10.7, 10.7);
-        const nextZ = THREE.MathUtils.clamp(player.z + dz * speed, 0.8, 8);
+        const nextZ = player.team === "blue"
+            ? THREE.MathUtils.clamp(player.z + dz * speed, 0.8, 8)
+            : THREE.MathUtils.clamp(player.z + dz * speed, -8, -0.8);
         const collisionDistance = 1.05;
 
         function overlapsBlueAlly(x, z) {
             return bots.some(bot => {
-                if (!bot.alive || bot.team !== "blue") return false;
+                if (!bot.alive || bot.team !== player.team) return false;
                 return Math.hypot(x - bot.x, z - bot.z) < collisionDistance;
             });
         }
@@ -2000,7 +2696,7 @@ function updatePlayer(delta) {
     player.vx = (player.x - previousX) / (delta || 1);
     player.vz = (player.z - previousZ) / (delta || 1);
 
-    const crouching = isNetCourt() && player.grounded && (keys.shift || keys.c);
+    const crouching = isNetCourt() && player.grounded && ((second ? keys["."] : keys.shift || keys.c) || activeSeat.input.crouch);
     player.crouch = THREE.MathUtils.damp(player.crouch, crouching ? 1 : 0, 14, delta);
 
     updateJump(delta);
@@ -2012,10 +2708,6 @@ const healthUI = document.getElementById("health");
 const enemiesUI = document.getElementById("enemies");
 const teamCountUI = document.getElementById("teamCount");
 const ballCountUI = document.getElementById("ballCount");
-const hint = document.getElementById("hint");
-const messageUI = document.getElementById("message");
-const chargeHud = document.getElementById("chargeHud");
-const chargeFill = document.getElementById("chargeFill");
 const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const menuDescription = document.getElementById("menuDescription");
@@ -2025,17 +2717,25 @@ const allyCountSelect = document.getElementById("allyCount");
 const enemyCountSelect = document.getElementById("enemyCount");
 
 function updateScore() {
+    updateGymBoard();
     // depois do fim da rodada, o rótulo continua mostrando a que acabou de ser jogada
     const round = blueWins + redWins + (gameOver ? 0 : 1);
     document.getElementById("roundLabel").textContent = `RODADA ${round}`;
     document.getElementById("score").textContent = `${blueWins} x ${redWins}`;
 }
 
+function countAlive(team) {
+    return bots.filter(bot => bot.alive && bot.team === team).length +
+        seats.filter(seat => playerOf(seat).team === team && playerOf(seat).alive).length;
+}
+
 function updateHUD() {
-    healthUI.textContent = player.health;
-    enemiesUI.textContent = bots.filter(bot => bot.alive && bot.team === "red").length;
-    teamCountUI.textContent = bots.filter(bot => bot.alive && bot.team === "blue").length + (player.alive ? 1 : 0);
-    ballCountUI.textContent = player.hasBall ? "1" : "0";
+    const first = playerOf(seats[0]);
+    healthUI.textContent = first.health;
+    enemiesUI.textContent = countAlive("red");
+    teamCountUI.textContent = countAlive("blue");
+    ballCountUI.textContent = first.hasBall ? "1" : "0";
+    statusUI.textContent = `P${player.seat + 1} · ${player.team === "blue" ? "AZUL" : "VERMELHO"} · VIDA ${player.health} · BOLA ${player.hasBall ? 1 : 0}`;
     heldBallMesh.visible = player.hasBall;
 
     if (!player.hasBall) {
@@ -2044,12 +2744,6 @@ function updateHUD() {
         chargeHud.style.opacity = 0;
         chargeFill.style.width = "0%";
     }
-
-    hint.textContent = !player.alive
-        ? "MODO ESPECTADOR — TORÇA PELO SEU TIME!"
-        : player.hasBall
-            ? "SEGURE PARA CARREGAR O ARREMESSO!"
-            : "E: PEGAR BOLA  |  CLIQUE DIREITO: AGARRAR";
 }
 
 function showMessage(text) {
@@ -2061,6 +2755,7 @@ function showMessage(text) {
 function finishGame(won) {
     if (gameOver) return;
     gameOver = true;
+    for (const projectile of projectiles) projectile.harmless = true;
     gameStarted = false;
 
     if (won) blueWins++; else redWins++;
@@ -2068,15 +2763,13 @@ function finishGame(won) {
     updateScore();
 
     const score = `Placar: AZUL ${blueWins} x ${redWins} VERMELHO`;
-    if (matchOver) {
-        menuDescription.textContent = won
-            ? `VITÓRIA! Seu time venceu a melhor de 3. ${score}`
-            : `FIM DE JOGO! O time vermelho venceu a melhor de 3. ${score}`;
-    } else {
-        menuDescription.textContent = won
-            ? `Seu time venceu a rodada! ${score}`
-            : `O time vermelho venceu a rodada. ${score}`;
-    }
+    const names = isVersus()
+        ? ["Jogador 1 (azul)", "Jogador 2 (vermelho)"]
+        : ["Seu time", "O time vermelho"];
+    const winner = won ? names[0] : names[1];
+    menuDescription.textContent = matchOver
+        ? `${winner} venceu a melhor de 3! ${score}`
+        : `${winner} venceu a rodada. ${score}`;
 
     startButton.textContent = matchOver ? "JOGAR NOVAMENTE" : "PRÓXIMA RODADA";
     // times e dificuldade só podem mudar entre uma melhor de 3 e outra
@@ -2085,13 +2778,43 @@ function finishGame(won) {
 
     // espera a queda do último eliminado antes de abrir o menu
     endTimeout = setTimeout(() => {
-        if (won) sounds.win(); else sounds.lose();
+        if (won || isVersus()) sounds.win(); else sounds.lose();
         overlay.classList.remove("hidden");
         if (document.pointerLockElement) document.exitPointerLock();
     }, 1100);
 }
 
 // CONTROLES
+// jogador 2 no teclado
+const P2_ACTIONS = { Enter: jump, KeyP: pickupBall, KeyU: startCatch, KeyO: startCharge };
+
+document.addEventListener("keydown", event => {
+    if (seats.length < 2 || !locked) return;
+    const action = P2_ACTIONS[event.code];
+    if (!action) return;
+    event.preventDefault();
+    if (!event.repeat) withSeat(seats[1], () => { usingPad = false; action(); });
+});
+
+document.addEventListener("keyup", event => {
+    if (seats.length > 1 && event.code === "KeyO") withSeat(seats[1], releaseThrow);
+});
+
+function updateSecondKeyboardLook(delta) {
+    const turn = (keys.j || keys.J ? 1 : 0) - (keys.l || keys.L ? 1 : 0);
+    const tilt = (keys.i || keys.I ? 1 : 0) - (keys.k || keys.K ? 1 : 0);
+    yaw += turn * 2.6 * delta;
+    pitch = THREE.MathUtils.clamp(pitch + tilt * 1.6 * delta, -1.2, 1.2);
+}
+
+renderer.domElement.addEventListener("click", () => {
+    // se a partida começou pelo controle, um clique passa o mouse para o jogador 1
+    if (seats.length > 1 && locked && padMode && !document.pointerLockElement) {
+        padMode = false;
+        renderer.domElement.requestPointerLock();
+    }
+});
+
 document.addEventListener("keydown", event => {
     keys[event.key] = true;
     if (event.key === "Shift") keys.shift = true;
@@ -2105,7 +2828,7 @@ document.addEventListener("keydown", event => {
     if (event.key.toLowerCase() === "e") pickupBall();
     if (event.key.toLowerCase() === "m" && !event.repeat) {
         muted = !muted;
-        showMessage(muted ? "SOM DESLIGADO" : "SOM LIGADO");
+        broadcast(muted ? "SOM DESLIGADO" : "SOM LIGADO");
     }
 });
 
@@ -2130,15 +2853,23 @@ document.addEventListener("mousedown", event => {
         startCatch();
         return;
     }
-    if (event.button !== 0 || !locked || !player.hasBall || gameOver || countdown > 0 || throwAnimation) return;
+    if (event.button === 0) startCharge();
+});
+
+function startCharge() {
+    if (!locked || !player.hasBall || gameOver || countdown > 0 || throwAnimation) return;
 
     chargeStartedAt = performance.now();
     currentCharge = 0;
     chargeHud.style.opacity = 1;
-});
+}
 
 document.addEventListener("mouseup", event => {
-    if (event.button !== 0 || chargeStartedAt === null) return;
+    if (event.button === 0) releaseThrow();
+});
+
+function releaseThrow() {
+    if (chargeStartedAt === null) return;
 
     currentCharge = Math.min(
         (performance.now() - chargeStartedAt) / (MAX_CHARGE_TIME * 1000),
@@ -2163,18 +2894,24 @@ document.addEventListener("mouseup", event => {
 
     currentCharge = 0;
     chargeFill.style.width = "0%";
-});
+}
 
 document.addEventListener("contextmenu", event => event.preventDefault());
 
 document.addEventListener("pointerlockchange", () => {
-    locked = document.pointerLockElement === renderer.domElement;
+    setLocked(document.pointerLockElement === renderer.domElement);
+});
+
+function setLocked(value) {
+    locked = value;
 
     if (!locked && gameStarted && !gameOver) {
-        chargeStartedAt = null;
-        currentCharge = 0;
-        chargeHud.style.opacity = 0;
-        chargeFill.style.width = "0%";
+        eachSeat(() => {
+            chargeStartedAt = null;
+            currentCharge = 0;
+            chargeHud.style.opacity = 0;
+            chargeFill.style.width = "0%";
+        });
 
         overlay.classList.remove("hidden");
         configOptions.classList.add("hidden");
@@ -2184,34 +2921,50 @@ document.addEventListener("pointerlockchange", () => {
     } else if (locked) {
         overlay.classList.add("hidden");
     }
-});
+}
 
 // REINICIAR
 function resetGame() {
-    selectedAllyCount = THREE.MathUtils.clamp(parseInt(allyCountSelect.value, 10) || 2, 1, 5);
-    selectedEnemyCount = THREE.MathUtils.clamp(parseInt(enemyCountSelect.value, 10) || 3, 1, 5);
+    selectedMode = document.getElementById("mode").value;
+    const split = selectedMode !== "single";
+
+    // 0 bots só faz sentido quando há dois jogadores
+    const readCount = (select, min) => {
+        const value = parseInt(select.value, 10);
+        return THREE.MathUtils.clamp(Number.isNaN(value) ? 2 : value, min, 5);
+    };
+    selectedAllyCount = readCount(allyCountSelect, split ? 0 : 1);
+    selectedEnemyCount = readCount(enemyCountSelect, selectedMode === "versus" ? 0 : 1);
+
+    for (const seat of seats) {
+        if (seat.avatar) scene.remove(seat.avatar.group);
+        seat.avatar = null;
+    }
+    if (split && seats.length < 2) {
+        secondSeat = secondSeat || createSecondSeat();
+        secondSeat.ui.view.style.display = "";
+        seats.push(secondSeat);
+    } else if (!split && seats.length > 1) {
+        seats.pop();
+        secondSeat.ui.view.style.display = "none";
+    }
+    document.getElementById("hud").classList.toggle("split", split);
+    document.getElementById("blueLabel").textContent = selectedMode === "versus" ? "TIME AZUL" : "SEU TIME";
+    document.getElementById("redLabel").textContent = selectedMode === "versus" ? "TIME VERMELHO" : "ADVERSÁRIOS";
+    resizeViews();
 
     selectedDifficulty = document.getElementById("difficulty").value;
     selectedCourt = document.getElementById("court").value;
     netGroup.visible = isNetCourt();
-    document.getElementById("crouchHelp").style.display = isNetCourt() ? "" : "none";
+    gymGroup.visible = !isNetCourt();
+    for (const pillar of pillars) pillar.visible = isNetCourt();
+    cheerTimer = 0;
     clearTimeout(endTimeout);
     falling = [];
     effects.forEach(removeEffect);
     effects = [];
-    ouchTimer = 0;
-    document.getElementById("ouch").style.opacity = 0;
     countdown = 3;
-    spectateTime = 0;
-    setSpectatorScreen(false);
     rushTimer = 0;
-    catchTimer = 0;
-    catchCooldown = 0;
-    damageFlash = 0;
-    messageTimer = 0;
-    messageUI.style.opacity = 0;
-    document.getElementById("damageFlash").style.opacity = 0;
-
     for (const ball of balls) scene.remove(ball.mesh);
     for (const projectile of projectiles) scene.remove(projectile.mesh);
     for (const bot of bots) scene.remove(bot.group);
@@ -2220,33 +2973,7 @@ function resetGame() {
     projectiles = [];
     bots = [];
 
-    player.x = 0;
-    player.z = 6;
-    player.health = parseInt(document.getElementById("lives").value, 10) || 1;
-    player.hasBall = false;
-    player.alive = true;
-    player.jumpHeight = 0;
-    player.jumpVelocity = 0;
-    player.jumpCooldown = 0;
-    player.grounded = true;
-    player.crouch = 0;
-
-    chargeStartedAt = null;
-    currentCharge = 0;
-    throwAnimation = null;
-
-    heldBallMesh.position.set(0.78, -0.55, -1.35);
-    heldBallMesh.rotation.set(0, 0, 0);
-
-    chargeHud.style.opacity = 0;
-    chargeFill.style.width = "0%";
-
-    yaw = 0;
-    pitch = 0;
-    bob = 0;
     gameOver = false;
-
-    updateCamera();
 
     if (matchOver) {
         blueWins = 0;
@@ -2256,12 +2983,42 @@ function resetGame() {
 
     spawnInitialBalls();
     createBots();
-    updateHUD();
+
+    eachSeat(seat => {
+        player.team = selectedMode === "versus" && seat !== seats[0] ? "red" : "blue";
+        const side = sideOf(player.team);
+        Object.assign(player, {
+            x: selectedMode === "coop" ? (player.seat === 0 ? -1.7 : 1.7) : 0,
+            z: 6 * side, hasBall: false, alive: true, vx: 0, vz: 0,
+            health: parseInt(document.getElementById("lives").value, 10) || 1,
+            jumpHeight: 0, jumpVelocity: 0, jumpCooldown: 0, grounded: true, crouch: 0
+        });
+        yaw = side > 0 ? 0 : Math.PI;
+        pitch = bob = currentCharge = catchTimer = catchCooldown = 0;
+        damageFlash = ouchTimer = spectateTime = messageTimer = 0;
+        chargeStartedAt = throwAnimation = null;
+        heldBallMesh.position.set(0.78, -0.55, -1.35);
+        heldBallMesh.rotation.set(0, 0, 0);
+        chargeHud.style.opacity = 0;
+        chargeFill.style.width = "0%";
+        messageUI.style.opacity = 0;
+        damageUI.style.opacity = 0;
+        ouchUI.style.opacity = 0;
+        setSpectatorScreen(seat, false);
+        updateCamera();
+        if (split) seat.avatar = createAvatar(player.team, `P${player.seat + 1}`);
+    });
+    eachSeat(() => updateHUD());
     updateScore();
 }
 
 // INICIAR PARTIDA
 startButton.addEventListener("click", () => {
+    padMode = false;
+    beginGame();
+});
+
+function beginGame() {
     initAudio();
     if (gameOver || !hasStartedOnce) {
         resetGame();
@@ -2269,7 +3026,176 @@ startButton.addEventListener("click", () => {
     }
 
     gameStarted = true;
-    renderer.domElement.requestPointerLock();
+
+    // o navegador só trava o mouse com clique; no controle isso não é necessário
+    if (padMode) {
+        document.activeElement.blur();
+        setLocked(true);
+    } else {
+        renderer.domElement.requestPointerLock();
+    }
+}
+
+// CONTROLE (PS5, Xbox e outros no padrão do navegador)
+const PAD_DEADZONE = 0.18;
+let padMode = false, menuPrevious = [], padStickHeld = false;
+
+function getPads() {
+    const list = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+    return list.filter(p => p && p.connected);
+}
+
+function getPad() {
+    return getPads()[0] || null;
+}
+
+// com um controle só na tela dividida, ele é do jogador 2
+function padForSeat(index, pads = getPads()) {
+    if (seats.length < 2) return pads[0];
+    if (pads.length < 2) return index === 1 ? pads[0] : undefined;
+    return pads[index];
+}
+
+function stick(x, y) {
+    const length = Math.hypot(x, y);
+    if (length < PAD_DEADZONE) return [0, 0];
+    const scale = Math.min(1, (length - PAD_DEADZONE) / (1 - PAD_DEADZONE)) / length;
+    return [x * scale, y * scale];
+}
+
+function rumble(strength, duration) {
+    const device = padForSeat(player.seat);
+    if (!device || !device.vibrationActuator) return;
+    device.vibrationActuator.playEffect("dual-rumble", {
+        duration, strongMagnitude: strength, weakMagnitude: strength
+    }).catch(() => {});
+}
+
+function pauseWithPad() {
+    if (document.pointerLockElement) document.exitPointerLock();
+    else setLocked(false);
+}
+
+function menuItems() {
+    return [...document.querySelectorAll("#menu select, #menu button")]
+        .filter(item => item.offsetParent !== null);
+}
+
+function navigateMenu(pressed, x, y) {
+    const items = menuItems();
+    const moving = Math.abs(x) > 0.6 || Math.abs(y) > 0.6;
+    const nudge = moving && !padStickHeld;
+    padStickHeld = moving;
+
+    const up = pressed(12) || (nudge && y < -0.6);
+    const down = pressed(13) || (nudge && y > 0.6);
+    const left = pressed(14) || (nudge && x < -0.6);
+    const right = pressed(15) || (nudge && x > 0.6);
+    const confirm = pressed(0), startPressed = pressed(9);
+    if (!(up || down || left || right || confirm || startPressed)) return;
+
+    // começa com o botão de iniciar selecionado
+    let index = items.findIndex(item => item.classList.contains("padFocus"));
+    if (index < 0) index = items.length - 1;
+    if (up) index = (index - 1 + items.length) % items.length;
+    if (down) index = (index + 1) % items.length;
+
+    document.querySelectorAll(".padFocus").forEach(item => item.classList.remove("padFocus"));
+    const item = items[index];
+    item.classList.add("padFocus");
+    item.scrollIntoView({ block: "nearest" });
+
+    if (item.tagName === "SELECT") {
+        const step = right || confirm ? 1 : left ? -1 : 0;
+        if (step) item.selectedIndex = (item.selectedIndex + step + item.options.length) % item.options.length;
+    }
+
+    if (startPressed || (confirm && item === startButton)) {
+        padMode = true;
+        beginGame();
+    }
+}
+
+function readButtons(device) {
+    return device.buttons.map(b => b.pressed || b.value > 0.4);
+}
+
+function updateGamepad(delta) {
+    const pads = getPads();
+    for (const seat of seats) Object.assign(seat.input, { forward: 0, side: 0, crouch: false });
+
+    if (!pads.length) {
+        if (padMode && locked && !gameOver) pauseWithPad();
+        menuPrevious = [];
+        for (const seat of seats) seat.padPrevious = [];
+        return;
+    }
+
+    if (!overlay.classList.contains("hidden")) {
+        // qualquer controle navega no menu
+        const down = [];
+        let x = 0, y = 0;
+        for (const device of pads) {
+            readButtons(device).forEach((value, i) => down[i] = down[i] || value);
+            const [sx, sy] = stick(device.axes[0] || 0, device.axes[1] || 0);
+            x = x || sx;
+            y = y || sy;
+        }
+        const previous = menuPrevious;
+        menuPrevious = down;
+        for (const seat of seats) seat.padPrevious = down;
+        navigateMenu(i => Boolean(down[i] && !previous[i]), x, y);
+        return;
+    }
+
+    menuPrevious = [];
+    seats.forEach((seat, index) => {
+        const device = padForSeat(index, pads);
+        if (!device) return;
+
+        const down = readButtons(device);
+        menuPrevious = menuPrevious.length ? menuPrevious.map((v, i) => v || down[i]) : down;
+        if (locked && !gameOver) withSeat(seat, () => playWithPad(device, down, delta));
+        seat.padPrevious = down;
+    });
+}
+
+function playWithPad(device, down, delta) {
+    const previous = activeSeat.padPrevious;
+    const pressed = i => Boolean(down[i] && !previous[i]);
+    const released = i => Boolean(!down[i] && previous[i]);
+
+    if (pressed(9)) {
+        pauseWithPad();
+        return;
+    }
+    if (down.some(Boolean) || device.axes.some(v => Math.abs(v) > 0.5)) usingPad = true;
+
+    const [lx, ly] = stick(device.axes[0] || 0, device.axes[1] || 0);
+    const [rx, ry] = stick(device.axes[2] || 0, device.axes[3] || 0);
+    Object.assign(activeSeat.input, { forward: -ly, side: lx, crouch: Boolean(down[1]) });
+
+    const speed = parseFloat(document.getElementById("padSpeed").value) || 1;
+    yaw -= rx * Math.abs(rx) * 3.2 * speed * delta;
+    pitch -= ry * Math.abs(ry) * 2.2 * speed * delta;
+    pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
+
+    if (pressed(0)) jump();
+    if (pressed(2)) pickupBall();
+    if (pressed(4) || pressed(6)) startCatch();
+    if (pressed(5) || pressed(7)) startCharge();
+    if ((released(5) || released(7)) && !down[5] && !down[7]) releaseThrow();
+}
+
+function updatePadStatus() {
+    document.getElementById("padStatus").innerHTML = getPad()
+        ? "CONTROLE CONECTADO! RT/R2 ARREMESSA · LT/L2 AGARRA<br>A/✕ PULA · X/□ PEGA · B/○ AGACHA · START/OPTIONS PAUSA"
+        : "CONTROLE: CONECTE E APERTE UM BOTÃO";
+}
+window.addEventListener("gamepadconnected", updatePadStatus);
+window.addEventListener("gamepaddisconnected", updatePadStatus);
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && padMode && locked && !gameOver) setLocked(false);
 });
 
 // CONTAGEM REGRESSIVA
@@ -2281,7 +3207,7 @@ function updateCountdown(delta) {
         lastCount = number;
         sounds.beep();
     }
-    showMessage(String(number));
+    broadcast(String(number));
     countdown -= delta;
 
     if (countdown <= 0) {
@@ -2289,7 +3215,7 @@ function updateCountdown(delta) {
         lastCount = 0;
         rushTimer = 2.5;
         sounds.whistle();
-        showMessage(isNetCourt() ? "VAI! PULE E ATAQUE!" : "VAI!");
+        broadcast(isNetCourt() ? "VAI! PULE E ATAQUE!" : "VAI!");
     }
 }
 
@@ -2300,57 +3226,74 @@ function animate(time) {
     const delta = Math.min((time - lastTime) / 1000 || 0, 0.04);
     lastTime = time;
 
+    updateGamepad(delta);
+
     if (locked && gameStarted && !gameOver) {
-        if (chargeStartedAt !== null) {
-            currentCharge = Math.min(
-                (performance.now() - chargeStartedAt) / (MAX_CHARGE_TIME * 1000),
-                1
-            );
-            chargeFill.style.width = `${currentCharge * 100}%`;
-        }
+        eachSeat(() => {
+            if (chargeStartedAt !== null) {
+                currentCharge = Math.min(
+                    (performance.now() - chargeStartedAt) / (MAX_CHARGE_TIME * 1000),
+                    1
+                );
+                chargeFill.style.width = `${currentCharge * 100}%`;
+            }
+        });
+        if (seats.length > 1) withSeat(seats[1], () => updateSecondKeyboardLook(delta));
 
         if (countdown > 0) {
             updateCountdown(delta);
-            updateCamera();
+            eachSeat(() => updateCamera());
         } else {
             rushTimer = Math.max(0, rushTimer - delta);
-            catchTimer = Math.max(0, catchTimer - delta);
-            catchCooldown = Math.max(0, catchCooldown - delta);
 
-            updateHeldBallAnimation(delta);
-            updateThrowAnimation(delta);
+            eachSeat(() => {
+                catchTimer = Math.max(0, catchTimer - delta);
+                catchCooldown = Math.max(0, catchCooldown - delta);
+                updateHeldBallAnimation(delta);
+                updateThrowAnimation(delta);
+                updatePlayer(delta);
+            });
             updateBotThrowAnimations(delta);
-            updatePlayer(delta);
             updateBots(delta);
             resolveBotCollisions();
             updateFaces(delta);
             updateProjectiles(delta);
         }
 
-        if (messageTimer > 0 && countdown <= 0) {
-            messageTimer -= delta;
-            if (messageTimer <= 0) messageUI.style.opacity = 0;
-        }
+        eachSeat(() => {
+            updateAvatar();
+            if (messageTimer > 0 && countdown <= 0) {
+                messageTimer -= delta;
+                if (messageTimer <= 0) messageUI.style.opacity = 0;
+            }
+        });
     }
 
     // continuam mesmo depois do fim da partida
     if (locked || gameOver) {
         updateFalling(delta);
+        updateCrowd(delta);
         updateEffects(delta);
-        damageFlash = Math.max(0, damageFlash - delta * 2);
-        document.getElementById("damageFlash").style.opacity = damageFlash;
+        if (gameOver) updateProjectiles(delta);
+        eachSeat(() => {
+            damageFlash = Math.max(0, damageFlash - delta * 2);
+            damageUI.style.opacity = damageFlash;
+            ouchTimer = Math.max(0, ouchTimer - delta);
+            ouchUI.style.opacity = Math.min(1, ouchTimer * 3);
+        });
     }
 
-    renderer.render(scene, camera);
+    eachSeat(() => updatePrompt());
+    renderViews();
 }
 
+saveSeat(activeSeat);
 resetGame();
 requestAnimationFrame(animate);
 
 // REDIMENSIONAMENTO
 window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    resizeViews();
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
