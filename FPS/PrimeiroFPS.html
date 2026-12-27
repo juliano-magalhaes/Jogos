@@ -166,6 +166,7 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
                 <select id="court">
                     <option value="classic" selected>Ginásio (clássica)</option>
                     <option value="net">Rede Cega (pule para ver e atacar)</option>
+                    <option value="hill">Pirâmide Maluca (o meio sobe e afunda)</option>
                 </select>
             </div>
             <div class="configField">
@@ -385,6 +386,7 @@ scene.add(mainLight);
 
 // ARENA
 const pillars = [];
+const flatParts = [];
 function createArena() {
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(arena.width, arena.depth),
@@ -393,6 +395,7 @@ function createArena() {
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
+    flatParts.push(floor);
 
     function line(x1, z1, x2, z2, color = 0xffffff) {
         const points = [
@@ -400,7 +403,9 @@ function createArena() {
             new THREE.Vector3(x2, 0.025, z2)
         ];
         const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        scene.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color })));
+        const stripe = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color }));
+        scene.add(stripe);
+        flatParts.push(stripe);
     }
 
     line(-10, 0, 10, 0, 0xffffff);
@@ -486,9 +491,9 @@ function createNet() {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#2d3a4d";
+    ctx.fillStyle = "#1f4f8f";
     ctx.fillRect(0, 0, 64, 64);
-    ctx.strokeStyle = "#7587a6";
+    ctx.strokeStyle = "#5ea6e8";
     ctx.lineWidth = 6;
     ctx.strokeRect(0, 0, 64, 64);
 
@@ -503,6 +508,11 @@ function createNet() {
     cloth.position.y = NET_BOTTOM + height / 2;
     netGroup.add(cloth);
 
+    // faixa vermelha no meio, combinando com as paredes
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(23.5, 0.16, 0.04), toon(0xff5d47));
+    stripe.position.y = NET_BOTTOM + height * 0.62;
+    netGroup.add(stripe);
+
     // faixas branca em cima e embaixo, como na rede de vôlei
     for (const y of [NET_BOTTOM + 0.04, NET_TOP]) {
         const band = new THREE.Mesh(new THREE.BoxGeometry(23.5, 0.12, 0.08), toon(0xffffff));
@@ -514,6 +524,14 @@ function createNet() {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, NET_TOP + 0.3, 16), toon(0xff5d47));
         post.position.set(x, (NET_TOP + 0.3) / 2, 0);
         netGroup.add(addOutline(post, 1.25, 1.01, 1.25));
+
+        // protetor acolchoado no poste, como num ginásio
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.6, 16), toon(0x3384d6));
+        pad.position.set(x, 0.8, 0);
+        netGroup.add(addOutline(pad, 1.08, 1.01, 1.08));
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), toon(0xffe14a));
+        tip.position.set(x, NET_TOP + 0.4, 0);
+        netGroup.add(addOutline(tip, 1.12));
     }
 
     netGroup.visible = false;
@@ -558,7 +576,7 @@ function lobVelocity(start, targetX, targetZ, margin = 0.5, minTime = 0.9) {
 function updateCamera() {
     camera.position.set(
         player.x,
-        player.height - player.crouch * CROUCH_DROP + player.jumpHeight + (player.grounded ? Math.sin(bob) * 0.035 : 0),
+        groundAt(player.x, player.z) + player.height - player.crouch * CROUCH_DROP + player.jumpHeight + (player.grounded ? Math.sin(bob) * 0.035 : 0),
         player.z
     );
     camera.rotation.order = "YXZ";
@@ -751,7 +769,7 @@ function createAvatar(team, label) {
 function updateAvatar() {
     const avatar = activeSeat.avatar;
     if (!avatar) return;
-    avatar.group.position.set(player.x, player.jumpHeight, player.z);
+    avatar.group.position.set(player.x, groundAt(player.x, player.z) + player.jumpHeight, player.z);
     avatar.group.rotation.y = yaw + Math.PI;
     avatar.group.scale.y = 1 - player.crouch * 0.4;
     avatar.heldBallMesh.visible = player.hasBall;
@@ -800,7 +818,7 @@ function findReachableBall() {
     // bola que ainda está rolando também pode ser pega
     for (const projectile of projectiles) {
         const { position, velocity } = projectile;
-        if (!projectile.active || !projectile.harmless || position.y > 0.6 || velocity.length() > 5) continue;
+        if (!projectile.active || !projectile.harmless || position.y - groundAt(position.x, position.z) > 0.6 || velocity.length() > 5) continue;
         const distance = Math.hypot(position.x - player.x, position.z - player.z);
         if (distance < closestDistance) {
             closestDistance = distance;
@@ -874,6 +892,7 @@ function gymPaint(width, depth, color, x, z, y = 0.012) {
     const mesh = gymPlane(width, depth, toon(color), x, y, z);
     mesh.rotation.x = -Math.PI / 2;
     mesh.receiveShadow = true;
+    flatParts.push(mesh);
     return mesh;
 }
 
@@ -906,6 +925,7 @@ function createGym() {
     const floor = gymPlane(24, 18, toon(0xffffff, { map: wood }), 0, 0.006, 0);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
+    flatParts.push(floor);
 
     // linhas pintadas e zonas dos times
     gymPaint(20, 4, 0x4f9fe0, 0, 6, 0.01);
@@ -917,6 +937,7 @@ function createGym() {
     circle.rotation.x = -Math.PI / 2;
     circle.position.y = 0.014;
     gymGroup.add(circle);
+    flatParts.push(circle);
 
     // paredes: tijolinhos em cima, colchões de proteção embaixo
     const bricks = canvasTexture(256, 256, (ctx) => {
@@ -977,7 +998,7 @@ function createGym() {
             person.position.set(side * 11.3, 2.64, z);
             person.rotation.y = -side * Math.PI / 2;
             gymGroup.add(person);
-            crowd.push({ person, phase: i * 1.7 });
+            crowd.push({ person, phase: i * 1.7, center: Math.abs(z) < 0.5 });
         }
 
         // janelas altas
@@ -1056,6 +1077,277 @@ function updateCrowd(delta) {
 
 const faceBlackDot = new THREE.MeshBasicMaterial({ color: 0x111111 });
 createGym();
+
+// QUADRA "PIRÂMIDE MALUCA": o meio sobe em pirâmide e depois afunda
+const HILL_HALF_X = 8;
+const HILL_HALF_Z = 5;
+const HILL_TOP = 2.2;
+const HILL_BOTTOM = -1.6;
+// [duração, altura no fim, aviso ao começar]
+const HILL_CYCLE = [
+    [4, 0],
+    [2.5, HILL_TOP, "O MEIO VAI SUBIR!"],
+    [8, HILL_TOP],
+    [2.5, 0],
+    [3, 0],
+    [2.5, HILL_BOTTOM, "O MEIO VAI AFUNDAR!"],
+    [8, HILL_BOTTOM],
+    [2.5, 0]
+];
+let hillHeight = 0, hillStage = 0, hillTime = 0;
+let hillMesh, hillEdges;
+
+function isHillCourt() {
+    return selectedCourt === "hill";
+}
+
+function groundAt(x, z) {
+    if (!isHillCourt() || hillHeight === 0) return 0;
+    const distance = Math.max(Math.abs(x) / HILL_HALF_X, Math.abs(z) / HILL_HALF_Z);
+    if (distance >= 1) return 0;
+    // o buraco tem o fundo plano, onde as bolas se juntam
+    return hillHeight * (hillHeight > 0 ? 1 - distance : Math.min(1, (1 - distance) * 1.4));
+}
+
+function slopeAt(x, z) {
+    const step = 0.05;
+    return {
+        x: (groundAt(x + step, z) - groundAt(x - step, z)) / (2 * step),
+        z: (groundAt(x, z + step) - groundAt(x, z - step)) / (2 * step)
+    };
+}
+
+// força que a ladeira faz numa bola (a parte "5/7" é de uma bola que rola)
+function slopePush(x, z) {
+    const slope = slopeAt(x, z);
+    const factor = GRAVITY * 5 / 7 / (1 + slope.x * slope.x + slope.z * slope.z);
+    return { x: -slope.x * factor, z: -slope.z * factor, slope };
+}
+
+function createHill() {
+    const texture = canvasTexture(1024, 768, (ctx) => {
+        const px = x => (x + 12) / 24 * 1024, pz = z => (z + 9) / 18 * 768;
+        const rect = (color, x1, z1, x2, z2) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(px(x1), pz(z1), px(x2) - px(x1), pz(z2) - pz(z1));
+        };
+        rect("#dfa05a", -12, -9, 12, 9);
+        for (let row = 0; row < 36; row++) {
+            rect("#c2853f", -12, -9 + row * 0.5, 12, -9 + row * 0.5 + 0.03);
+            for (let x = -12 + (row * 1.7) % 3; x < 12; x += 3) {
+                rect("#b0742f", x, -9 + row * 0.5, x + 0.05, -8.5 + row * 0.5);
+            }
+        }
+        rect("#4f9fe0", -10, 5.2, 10, 8);
+        rect("#e8695c", -10, -8, 10, -5.2);
+
+        // as quatro faces da pirâmide, cada uma de uma cor para enxergar o relevo
+        const corners = [[-8, -5], [8, -5], [8, 5], [-8, 5]];
+        ["#c98ae0", "#8a63c4", "#a774d6", "#74519f"].forEach((color, i) => {
+            const a = corners[i], b = corners[(i + 1) % 4];
+            ctx.beginPath();
+            ctx.moveTo(px(a[0]), pz(a[1]));
+            ctx.lineTo(px(b[0]), pz(b[1]));
+            ctx.lineTo(px(0), pz(0));
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        });
+        // anéis de "altura"
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        for (const size of [0.3, 0.65]) {
+            ctx.strokeRect(px(-8 * size), pz(-5 * size), px(8 * size) - px(-8 * size), pz(5 * size) - pz(-5 * size));
+        }
+        for (const z of [-8, 8]) rect("#ffffff", -10, z - 0.07, 10, z + 0.07);
+        for (const x of [-10, 10]) rect("#ffffff", x - 0.07, -8, x + 0.07, 8);
+        rect("#ffe14a", -10, -0.11, 10, 0.11);
+    });
+
+    const geometry = new THREE.PlaneGeometry(24, 18, 96, 72);
+    geometry.rotateX(-Math.PI / 2);
+    hillMesh = new THREE.Mesh(geometry, toon(0xffffff, { map: texture }));
+    hillMesh.receiveShadow = true;
+    hillMesh.frustumCulled = false;
+    scene.add(hillMesh);
+
+    // contorno preto nas quinas, estilo desenho
+    hillEdges = new THREE.Group();
+    const material = toon(0x1c1430);
+    const corners = [[-8, -5], [8, -5], [8, 5], [-8, 5]];
+    const bar = new THREE.CylinderGeometry(0.035, 0.035, 1, 6);
+    for (let i = 0; i < 4; i++) {
+        for (const [from, to] of [[corners[i], corners[(i + 1) % 4]], [corners[i], [0, 0]]]) {
+            const mesh = new THREE.Mesh(bar, material);
+            mesh.userData = { from, to };
+            hillEdges.add(mesh);
+        }
+    }
+    scene.add(hillEdges);
+    shapeHill();
+}
+
+function shapeHill() {
+    const position = hillMesh.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+        position.setY(i, groundAt(position.getX(i), position.getZ(i)));
+    }
+    position.needsUpdate = true;
+    hillMesh.geometry.computeVertexNormals();
+
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const mesh of hillEdges.children) {
+        const { from, to } = mesh.userData;
+        const a = new THREE.Vector3(from[0], 0, from[1]);
+        const b = new THREE.Vector3(to[0], to[0] || to[1] ? 0 : (hillHeight > 0 ? hillHeight : 0), to[1]);
+        // no buraco a quina desce até o fundo plano e para
+        if (hillHeight < 0 && !to[0] && !to[1]) b.set(from[0] * 2 / 7, hillHeight, from[1] * 2 / 7);
+        const direction = b.clone().sub(a);
+        mesh.position.copy(a).add(b).multiplyScalar(0.5);
+        mesh.position.y += 0.02;
+        mesh.scale.y = direction.length();
+        mesh.quaternion.setFromUnitVectors(up, direction.normalize());
+    }
+}
+
+function resetHill() {
+    hillHeight = 0;
+    hillStage = 0;
+    hillTime = 0;
+    hillMesh.visible = hillEdges.visible = isHillCourt();
+    // isHillCourt já vale para a quadra escolhida
+    shapeHill();
+    for (const part of flatParts) part.visible = !isHillCourt();
+}
+
+function updateHill(delta) {
+    if (!isHillCourt()) return;
+
+    hillTime += delta;
+    if (hillTime >= HILL_CYCLE[hillStage][0]) {
+        hillTime -= HILL_CYCLE[hillStage][0];
+        hillStage = (hillStage + 1) % HILL_CYCLE.length;
+        const warning = HILL_CYCLE[hillStage][2];
+        if (warning) {
+            broadcast(warning);
+            eachSeat(() => messageTimer = 1.6);
+            sounds.whistle();
+        }
+    }
+
+    const [duration, target] = HILL_CYCLE[hillStage];
+    const from = HILL_CYCLE[(hillStage + HILL_CYCLE.length - 1) % HILL_CYCLE.length][1];
+    const height = THREE.MathUtils.lerp(from, target, THREE.MathUtils.smoothstep(hillTime / duration, 0, 1));
+    if (height !== hillHeight) {
+        hillHeight = height;
+        shapeHill();
+    }
+}
+
+// bots e bolas paradas acompanham o chão
+function followGround() {
+    if (!isHillCourt()) return;
+
+    for (const bot of bots) {
+        if (!bot.alive) continue;
+        bot.jumpY = groundAt(bot.x, bot.z);
+        bot.group.position.y = bot.jumpY;
+    }
+
+    for (const ball of balls) {
+        if (!ball.active || ball.thrown) continue;
+        ball.mesh.position.y = groundAt(ball.x, ball.z) + BALL_RADIUS;
+
+        // numa ladeira íngreme a bola parada começa a rolar
+        const push = slopePush(ball.x, ball.z);
+        if (Math.hypot(push.x, push.z) > ROLL_FRICTION + 0.15) {
+            const rolling = wakeBall(ball);
+            // bola em cima da linha do meio cai para um dos lados
+            if (Math.abs(ball.z) < 0.1) rolling.velocity.z = Math.random() < 0.5 ? -0.5 : 0.5;
+            rolling.rolling = true;
+        }
+    }
+    balls = balls.filter(ball => ball.active);
+}
+
+// quique e rolagem num chão inclinado
+function touchTerrain(projectile, delta) {
+    const { position, velocity } = projectile;
+    const floor = groundAt(position.x, position.z) + BALL_RADIUS;
+    const gap = position.y - floor;
+
+    // rolando ladeira abaixo a bola continua colada no chão
+    if (gap > (projectile.rolling ? 0.08 : 0)) {
+        projectile.rolling = false;
+        return;
+    }
+    position.y = floor;
+
+    const push = slopePush(position.x, position.z);
+    const normal = new THREE.Vector3(-push.slope.x, 1, -push.slope.z).normalize();
+    const into = velocity.dot(normal);
+    const impact = -into;
+
+    if (impact > 1) {
+        velocity.addScaledVector(normal, -(1 + FLOOR_BOUNCE) * into);
+        if (impact > 2) {
+            velocity.multiplyScalar(0.9);
+            projectile.squash = 0.12;
+            sounds.bounce(nearness(position) * Math.min(1, impact / 8));
+            if (!projectile.bounced && !projectile.harmless) {
+                popWord("TOIM!", "#2fa8ff", position.x, floor + 0.65, position.z, 1.1);
+            }
+        }
+        projectile.bounced = true;
+        projectile.rolling = false;
+    } else {
+        projectile.rolling = true;
+        projectile.harmless = true;
+        projectile.strong = false;
+        projectile.bounced = true;
+
+        velocity.x += push.x * delta;
+        velocity.z += push.z * delta;
+        const speed = Math.hypot(velocity.x, velocity.z);
+        const next = Math.max(0, speed - ROLL_FRICTION * delta);
+        if (next < 0.3 && Math.hypot(push.x, push.z) <= ROLL_FRICTION + 0.15) {
+            settleProjectileAsBall(projectile);
+            return;
+        }
+        if (speed > 0) {
+            velocity.x *= next / speed;
+            velocity.z *= next / speed;
+        }
+        velocity.y = velocity.x * push.slope.x + velocity.z * push.slope.z;
+    }
+    projectile.mesh.position.copy(position);
+}
+
+// se a pirâmide está no caminho, o bot joga a bola mais alta
+function arcOverHill(start, targetX, targetZ, targetY, speed, velocity) {
+    const distance = Math.hypot(targetX - start.x, targetZ - start.z);
+
+    for (let attempt = 0; attempt < 7; attempt++) {
+        const time = Math.max(0.1, distance / (speed * Math.pow(0.82, attempt)));
+        velocity.set(
+            (targetX - start.x) / time,
+            (targetY - start.y + 4.9 * time * time) / time,
+            (targetZ - start.z) / time
+        );
+        compensateDrag(start, velocity, targetX, targetZ, targetY);
+
+        const position = start.clone(), moving = velocity.clone();
+        let blocked = false;
+        for (let t = 0; t < 3 && !blocked; t += 1 / 60) {
+            stepFlight(moving, position, 1 / 60);
+            if (Math.hypot(position.x - start.x, position.z - start.z) > distance - 0.8) break;
+            blocked = position.y < groundAt(position.x, position.z) + BALL_RADIUS;
+        }
+        if (!blocked) return;
+    }
+}
+
+createHill();
 
 // ROSTOS
 const faceWhite = toon(0xffffff);
@@ -1236,7 +1528,7 @@ function explode(bot) {
             addEffect(piece, life, (t) => {
                 const time = t * life;
                 piece.position.copy(center).addScaledVector(velocity, time);
-                piece.position.y = Math.max(0.1, piece.position.y - gravity * time * time);
+                piece.position.y = Math.max(groundAt(piece.position.x, piece.position.z) + 0.1, piece.position.y - gravity * time * time);
                 piece.rotation.set(spin * time, spin * time, 0);
                 piece.scale.setScalar(size * (1 - t * 0.5));
                 piece.material.opacity = 1 - t * t;
@@ -1528,7 +1820,8 @@ function releaseBotBall(bot) {
         dz / (horizontalDistance || 1)
     );
 
-    const verticalSpeed = (1.25 - start.y + 4.9 * flightTime * flightTime) / flightTime;
+    const targetY = 1.25 + groundAt(targetX, targetZ);
+    const verticalSpeed = (targetY - start.y + 4.9 * flightTime * flightTime) / flightTime;
     const velocity = new THREE.Vector3(
         direction.x * horizontalSpeed, verticalSpeed,
         direction.z * horizontalSpeed
@@ -1542,7 +1835,8 @@ function releaseBotBall(bot) {
     }
 
     const low = Boolean(bot.throwAnimation && bot.throwAnimation.low);
-    if (!low) compensateDrag(start, velocity, targetX, targetZ);
+    if (isHillCourt()) arcOverHill(start, targetX, targetZ, targetY, horizontalSpeed, velocity);
+    else if (!low) compensateDrag(start, velocity, targetX, targetZ);
     if (low) {
         start.y = LOW_BALL_HEIGHT;
         velocity.set(dx, 0, dz).setLength(Math.max(14, horizontalSpeed));
@@ -1794,7 +2088,7 @@ function getBotDodgeDirection(bot) {
             ? projectile.position.y
             : projectile.position.y + projectile.velocity.y * time - 4.9 * time * time;
 
-        if (distance > 1.7 || predictedY < 0.15 || predictedY > 2.4) continue;
+        if (distance > 1.7 || predictedY - bot.jumpY * (isHillCourt() ? 1 : 0) < 0.15 || predictedY - bot.jumpY * (isHillCourt() ? 1 : 0) > 2.4) continue;
 
         if (time < bestTime) {
             bestTime = time;
@@ -1885,7 +2179,9 @@ function updateBots(delta) {
 
             if (!onOwnSide) continue;
 
-            const distance = Math.hypot(ball.x - bot.x, ball.z - bot.z);
+            // bola encostada na parede conta como alcançável (o bot para antes dela)
+            const reachX = THREE.MathUtils.clamp(ball.x, -10.5, 10.5);
+            const distance = Math.hypot(reachX - bot.x, ball.z - bot.z);
 
             if (distance < nearestDistance) {
                 nearestDistance = distance;
@@ -2007,7 +2303,7 @@ function settleProjectileAsBall(projectile) {
     projectile.mesh.quaternion.identity();
     projectile.mesh.position.set(
         projectile.position.x,
-        0.25,
+        groundAt(projectile.position.x, projectile.position.z) + BALL_RADIUS,
         projectile.position.z
     );
 
@@ -2134,7 +2430,7 @@ function deflect(projectile, x, z, jumpHeight = 0) {
 // uma bola parada que leva uma pancada volta a se mexer
 function wakeBall(ball) {
     ball.active = false;
-    return looseBall(new THREE.Vector3(ball.x, 0.25, ball.z), new THREE.Vector3(), ball.mesh);
+    return looseBall(new THREE.Vector3(ball.x, groundAt(ball.x, ball.z) + BALL_RADIUS, ball.z), new THREE.Vector3(), ball.mesh);
 }
 
 // instante (0 a 1) do quadro em que duas bolas se encostam, ou null
@@ -2178,7 +2474,7 @@ function collidePair(a, b, t) {
     }
 
     for (const ball of [a, b]) {
-        ball.position.y = Math.max(BALL_RADIUS, ball.position.y);
+        ball.position.y = Math.max(groundAt(ball.position.x, ball.position.z) + BALL_RADIUS, ball.position.y);
         ball.low = false;
         ball.bounced = true;
         ball.mesh.position.copy(ball.position);
@@ -2203,7 +2499,7 @@ function resolveBallCollisions() {
 
         for (const ball of balls) {
             if (!ball.active) continue;
-            const spot = new THREE.Vector3(ball.x, 0.25, ball.z);
+            const spot = new THREE.Vector3(ball.x, groundAt(ball.x, ball.z) + BALL_RADIUS, ball.z);
             const t = contactTime(moving.previousPosition, moving.position, spot, spot);
             if (t !== null) collidePair(moving, wakeBall(ball), t);
         }
@@ -2225,8 +2521,8 @@ function resolveBallCollisions() {
             a.z -= dz / distance * push;
             b.x += dx / distance * push;
             b.z += dz / distance * push;
-            a.mesh.position.set(a.x, 0.25, a.z);
-            b.mesh.position.set(b.x, 0.25, b.z);
+            a.mesh.position.set(a.x, groundAt(a.x, a.z) + BALL_RADIUS, a.z);
+            b.mesh.position.set(b.x, groundAt(b.x, b.z) + BALL_RADIUS, b.z);
         }
     }
 
@@ -2251,11 +2547,12 @@ function checkHits(projectile) {
             if (!player.alive) return false;
             if (tryCatch(projectile)) return true;
 
-            const distance = touches(projectile, player.x, player.z, 1.25 - player.crouch * 0.6 + player.jumpHeight);
+            const ground = groundAt(player.x, player.z);
+            const distance = touches(projectile, player.x, player.z, 1.25 - player.crouch * 0.6 + player.jumpHeight + ground);
             if (!(projectile.low ? lowHit(projectile, player.x, player.z, player.jumpHeight) : distance < 0.72)) {
                 return false;
             }
-            deflect(projectile, player.x, player.z, player.jumpHeight);
+            deflect(projectile, player.x, player.z, player.jumpHeight + ground);
             hitPlayer();
             withSeat(thrower, () => showMessage("ACERTOU!"));
             return true;
@@ -2320,7 +2617,10 @@ function stepProjectiles(delta) {
         projectile.mesh.position.copy(projectile.position);
         bounceOnNet(projectile);
 
-        if (projectile.position.y <= BALL_RADIUS) {
+        if (isHillCourt()) {
+            touchTerrain(projectile, delta);
+            if (!projectile.active) continue;
+        } else if (projectile.position.y <= BALL_RADIUS) {
             projectile.position.y = BALL_RADIUS;
             const impact = -projectile.velocity.y;
 
@@ -2443,7 +2743,7 @@ function updateFalling(delta) {
         const t = Math.min(item.time / 0.55, 1);
         item.bot.group.rotation.x = -Math.PI / 2 * t * t;
         // se foi atingido no ar, cai até o chão
-        item.bot.jumpY = Math.max(0, item.bot.jumpY - 9 * item.time * delta);
+        item.bot.jumpY = Math.max(groundAt(item.bot.x, item.bot.z), item.bot.jumpY - 9 * item.time * delta);
         item.bot.group.position.y = item.bot.jumpY + 0.3 * t;
         if (item.time >= 1.4) scene.remove(item.bot.group);
     }
@@ -2551,7 +2851,7 @@ function dropPlayerBall() {
     if (!player.hasBall) return;
 
     looseBall(
-        new THREE.Vector3(player.x, 1.2 + player.jumpHeight, player.z),
+        new THREE.Vector3(player.x, groundAt(player.x, player.z) + 1.2 + player.jumpHeight, player.z),
         new THREE.Vector3(Math.random() * 2 - 1, 1.5, Math.random() * 2 - 1)
     );
     player.hasBall = false;
@@ -2574,7 +2874,7 @@ function explodePlayer(seat) {
     withSeat(seat, () => {
         if (!player.alive) return;
         explode({
-            x: player.x, z: player.z, jumpY: player.jumpHeight,
+            x: player.x, z: player.z, jumpY: player.jumpHeight + groundAt(player.x, player.z),
             team: player.team, group: activeSeat.avatar.group
         });
         damageFlash = 1;
@@ -2596,7 +2896,7 @@ function hitPlayer() {
 
     if (player.health <= 0) {
         killPlayer();
-        popWord("POW!", "#ff4b3e", player.x, 2.4, player.z);
+        popWord("POW!", "#ff4b3e", player.x, 2.4 + groundAt(player.x, player.z), player.z);
     }
     updateHUD();
     checkRound();
@@ -2956,8 +3256,9 @@ function resetGame() {
     selectedDifficulty = document.getElementById("difficulty").value;
     selectedCourt = document.getElementById("court").value;
     netGroup.visible = isNetCourt();
-    gymGroup.visible = !isNetCourt();
-    for (const pillar of pillars) pillar.visible = isNetCourt();
+    for (const pillar of pillars) pillar.visible = false;
+    for (const fan of crowd) fan.person.visible = !(fan.center && isNetCourt());
+    resetHill();
     cheerTimer = 0;
     clearTimeout(endTimeout);
     falling = [];
@@ -3253,9 +3554,11 @@ function animate(time) {
                 updateThrowAnimation(delta);
                 updatePlayer(delta);
             });
+            updateHill(delta);
             updateBotThrowAnimations(delta);
             updateBots(delta);
             resolveBotCollisions();
+            followGround();
             updateFaces(delta);
             updateProjectiles(delta);
         }
