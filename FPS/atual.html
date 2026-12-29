@@ -232,7 +232,10 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 @media (orientation: portrait) {
     .touch #rotate { display: flex; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; padding: 30px; background: #8572c9; text-align: center; font-size: 26px; font-weight: bold; text-shadow: 3px 3px 0 #151515; }
 }
-#holdTimer { display: none; position: absolute; left: 50%; top: calc(50% - 66px); transform: translateX(-50%); padding: 3px 12px; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 12px; box-shadow: 3px 3px 0 #151515; font-weight: bold; font-size: 18px; }
+#holdTimer { display: none; position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 1px 9px; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 10px; box-shadow: 2px 2px 0 #151515; font-weight: bold; font-size: 13px; white-space: nowrap; }
+.split #view0 #holdTimer { bottom: 76px; }
+.split #view1 #holdTimer { bottom: 44px; }
+.touch #holdTimer { bottom: 46px; }
 #holdTimer.urgent { background: #ff5d47; color: #fff; animation: pulse .35s ease-in-out infinite alternate; }
 @keyframes hurry { to { scale: 1.15; } }
 #holdTimer.urgent { animation-name: hurry; }
@@ -5948,6 +5951,9 @@ function guestBalls(state, delta) {
         shot.previousPosition.copy(shot.position);
         shot.position.set(x, y, z);
         shot.velocity.set(vx, vy, vz);
+        // o desenho da bola segue a posição e continua andando até chegar o próximo pacote
+        shot.age = state === net.drawn ? Math.min((shot.age || 0) + delta, 0.08) : 0;
+        shot.mesh.position.copy(shot.position).addScaledVector(shot.velocity, rolling ? 0 : shot.age);
         Object.assign(shot, { harmless, owner, strong, bounced, rolling, squash, low });
     }
     for (const [id, shot] of net.shots) {
@@ -5957,6 +5963,7 @@ function guestBalls(state, delta) {
         }
     }
     projectiles = [...net.shots.values()];
+    net.drawn = state;
 }
 
 function guestFrame(delta) {
