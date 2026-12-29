@@ -236,6 +236,14 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 #holdTimer.urgent { background: #ff5d47; color: #fff; animation: pulse .35s ease-in-out infinite alternate; }
 @keyframes hurry { to { scale: 1.15; } }
 #holdTimer.urgent { animation-name: hurry; }
+#online { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 2px 0 6px; }
+#configOptions.hidden ~ #online { display: none; }
+#online b { font-size: 12px; letter-spacing: 2px; text-shadow: 2px 2px 0 #151515; }
+.full #menu #online button { font-size: 13px; padding: 4px 12px; margin: 0; letter-spacing: 1px; animation: none; }
+#online input { width: 110px; padding: 4px 8px; font: bold 14px Arial, sans-serif; letter-spacing: 3px; text-align: center; text-transform: uppercase; border: 3px solid #151515; border-radius: 10px; user-select: text; -webkit-user-select: text; }
+#netStatus { flex-basis: 100%; font-size: 14px; font-weight: bold; color: #ffe14a; text-shadow: 2px 2px 0 #151515; user-select: text; -webkit-user-select: text; }
+#netStatus:empty { display: none; }
+@media (max-height: 720px) { .full .subtitle { display: none; } .full h1 { font-size: 44px; } .full .stage { height: 62px; } .full #menuDescription { margin: 0; } }
 </style>
 </head>
 <body>
@@ -362,6 +370,13 @@ details.controls summary { cursor: pointer; font-weight: bold; }
                     <option value="1.5">Rápida</option>
                 </select>
             </div>
+        </div>
+        <div id="online">
+            <b>ONLINE (TESTE)</b>
+            <button type="button" id="netCreate">CRIAR SALA</button>
+            <input id="netCode" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
+            <button type="button" id="netJoin">ENTRAR</button>
+            <div id="netStatus"></div>
         </div>
         <div class="configNote" id="configNote">Você joga no time azul. Escolha de 1 a 5 bots para cada equipe.</div>
         <button id="startButton">INICIAR PARTIDA</button>
@@ -1124,7 +1139,7 @@ let activeSeat = seats[0];
 let secondSeat = null;
 
 function resizeViews() {
-    const split = seats.length > 1;
+    const split = isSplit();
     for (const seat of seats) {
         const view = seat === activeSeat ? camera : seat.camera;
         view.aspect = window.innerWidth / (window.innerHeight / (split ? 2 : 1));
@@ -1185,10 +1200,11 @@ function updateAvatar(delta) {
 // desenha a visão de cada jogador (o 1 em cima, o 2 embaixo)
 function renderViews() {
     const width = window.innerWidth, height = window.innerHeight;
-    const split = seats.length > 1;
+    const split = isSplit();
     renderer.setScissorTest(split);
 
     seats.forEach((viewer, index) => {
+        if (net && viewer !== mySeat()) return;
         for (const seat of seats) {
             const human = playerOf(seat);
             const ball = seat === activeSeat ? heldBallMesh : seat.heldBallMesh;
@@ -1245,7 +1261,7 @@ function updatePrompt() {
     if (!player.alive) {
         text = "MODO ESPECTADOR";
     } else if (!player.hasBall && countdown <= 0 && findReachableBall()) {
-        text = touchMode ? "BOLA NO ALCANCE" : usingPad ? "□ / X — PEGAR BOLA" : activeSeat === seats[0] ? "E — PEGAR BOLA" : "P — PEGAR BOLA";
+        text = touchMode ? "BOLA NO ALCANCE" : usingPad ? "□ / X — PEGAR BOLA" : net || activeSeat === seats[0] ? "E — PEGAR BOLA" : "P — PEGAR BOLA";
     }
 
     hint.textContent = text;
@@ -1953,6 +1969,7 @@ function addEffect(object, life, animate) {
 }
 
 function popWord(word, color, x, y, z, size = 1.7, onTop = true) {
+    netEvent("word", word, color, x, y, z, size, onTop);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
         map: getWordTexture(word, color), depthTest: onTop, fog: false
     }));
@@ -1992,6 +2009,8 @@ function updateEffects(delta) {
 
 // explosão de desenho animado: clarão, fumaça, estrelas e pedaços coloridos
 function explode(bot) {
+    netEvent("boom", bots.indexOf(bots.find(b => b.group === bot.group)), { x: bot.x, z: bot.z, jumpY: bot.jumpY, team: bot.team });
+    netQuiet++;
     const center = new THREE.Vector3(bot.x, 1.3 + bot.jumpY, bot.z);
     scene.remove(bot.group);
 
@@ -2023,6 +2042,7 @@ function explode(bot) {
     rumble(0.8, 450);
     popWord("BUM!", "#ff8b25", bot.x, 2.8 + bot.jumpY, bot.z, 2.8);
     sounds.boom(nearness(bot));
+    netQuiet--;
 }
 
 // bola estica no ar e amassa ao quicar
@@ -4093,6 +4113,7 @@ function ballIncoming() {
 
 // o mesmo botão pega do chão e agarra no ar
 function grabAction() {
+    if (isGuest()) { if (locked) netSend({ t: "act", a: "grab" }); return; }
     if (!player.alive) return;
     if (player.hasBall) feint();                                     // com a bola na mão: finta
     else if (!ballIncoming() && findReachableBall()) pickupBall();
@@ -4270,6 +4291,7 @@ function hitPlayer() {
 
 // PULO DO JOGADOR
 function jump() {
+    if (isGuest()) { if (locked) netSend({ t: "act", a: "jump" }); return; }
     if (!locked || gameOver || !gameStarted || countdown > 0 || !player.alive) return;
     if (!player.grounded || player.jumpCooldown > 0) return;
     if (player.tired) return;
@@ -4341,7 +4363,8 @@ function updatePlayer(delta) {
     const [up, down, left, right] = second
         ? ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
         : ["w", "s", "a", "d"];
-    const isDown = key => keys[key] || keys[key.toUpperCase()];
+    const remote = second && Boolean(net);
+    const isDown = key => !remote && (keys[key] || keys[key.toUpperCase()]);
 
     if (isDown(up)) forward += 1;
     if (isDown(down)) forward -= 1;
@@ -4353,8 +4376,8 @@ function updatePlayer(delta) {
     const length = Math.hypot(forward, side);
 
     // corrida: Shift (tela dividida: esquerdo é o jogador 1, direito o jogador 2) ou L3
-    const sprintKey = second ? keys.shiftRight : keys.shiftLeft || (seats.length < 2 && keys.shiftRight);
-    const crouchHeld = (second ? keys.period : keys.c) || activeSeat.input.crouch;
+    const sprintKey = remote ? false : second ? keys.shiftRight : keys.shiftLeft || (!isSplit() && keys.shiftRight);
+    const crouchHeld = (!remote && (second ? keys.period : keys.c)) || activeSeat.input.crouch;
     player.sprinting = Boolean((sprintKey || activeSeat.input.sprint) && length > 0.5 &&
         !player.tired && !crouchHeld && chargeStartedAt === null);
 
@@ -4403,7 +4426,7 @@ function updatePlayer(delta) {
     const [low, high] = player.jailed ? [JAIL_NEAR, JAIL_FAR] : [0.8, field.playerZ];
     player.z = THREE.MathUtils.clamp((player.z + shove.z) * shoveSide, low, high) * shoveSide;
 
-    const crouching = player.grounded && !player.tired && ((second ? keys.period : keys.c) || activeSeat.input.crouch);
+    const crouching = player.grounded && !player.tired && ((!remote && (second ? keys.period : keys.c)) || activeSeat.input.crouch);
     player.crouch = THREE.MathUtils.damp(player.crouch, crouching ? 1 : 0, 14, delta);
 
     // a visão desce como uma mola: afunda um pouco além e volta
@@ -4467,6 +4490,10 @@ function updateHUD() {
 }
 
 function showMessage(text) {
+    if (isHost() && activeSeat === seats[1] && net.lastMessage !== text + countdown.toFixed(0)) {
+        net.lastMessage = text + countdown.toFixed(0);
+        netEvent("message", text);
+    }
     messageUI.textContent = text;
     messageUI.style.opacity = 1;
     messageTimer = 1.2;
@@ -4553,6 +4580,8 @@ function finishGame(won) {
     configNote.classList.toggle("hidden", !matchOver);
     document.getElementById("menuButton").classList.toggle("hidden", matchOver);
 
+    netRoundEnd();
+
     // espera a queda do último eliminado antes de abrir o menu
     endTimeout = setTimeout(() => {
         if (iWon || isVersus()) sounds.win(); else sounds.lose();
@@ -4567,7 +4596,7 @@ function finishGame(won) {
 const P2_ACTIONS = { Enter: jump, KeyP: grabAction, KeyU: grabAction, KeyO: startCharge };
 
 document.addEventListener("keydown", event => {
-    if (seats.length < 2 || !locked) return;
+    if (!isSplit() || !locked) return;
     const action = P2_ACTIONS[event.code];
     if (!action) return;
     event.preventDefault();
@@ -4575,7 +4604,7 @@ document.addEventListener("keydown", event => {
 });
 
 document.addEventListener("keyup", event => {
-    if (seats.length > 1 && event.code === "KeyO") withSeat(seats[1], releaseThrow);
+    if (isSplit() && event.code === "KeyO") withSeat(seats[1], releaseThrow);
 });
 
 function updateSecondKeyboardLook(delta) {
@@ -4642,6 +4671,7 @@ document.addEventListener("mousedown", event => {
 });
 
 function startCharge() {
+    if (isGuest()) { if (locked) netSend({ t: "act", a: "charge" }); return; }
     if (!locked || !player.hasBall || gameOver || countdown > 0 || throwAnimation) return;
 
     chargeStartedAt = performance.now();
@@ -4666,6 +4696,7 @@ function updateCharge() {
 }
 
 function releaseThrow() {
+    if (isGuest()) { netSend({ t: "act", a: "release" }); return; }
     if (chargeStartedAt === null) return;
 
     updateCharge();
@@ -4722,7 +4753,7 @@ function setLocked(value) {
 
 // REINICIAR
 function resetGame() {
-    if (touchMode) document.getElementById("mode").value = "single";   // tela dividida não cabe no celular
+    if (touchMode && !net) document.getElementById("mode").value = "single";   // tela dividida não cabe no celular
     selectedMode = document.getElementById("mode").value;
     const split = selectedMode !== "single";
 
@@ -4748,7 +4779,7 @@ function resetGame() {
         seats.pop();
         secondSeat.ui.view.style.display = "none";
     }
-    document.getElementById("hud").classList.toggle("split", split);
+    document.getElementById("hud").classList.toggle("split", split && !net);
     resizeViews();
 
     selectedDifficulty = document.getElementById("difficulty").value;
@@ -4812,6 +4843,8 @@ function resetGame() {
         updateCamera();
         if (split) seat.avatar = createAvatar(player.team, `P${player.seat + 1}`);
     });
+    if (net) netViews();
+    netRoundStart();
     eachSeat(() => updateHUD());
     updateScore();
 }
@@ -4824,6 +4857,7 @@ startButton.addEventListener("click", () => {
 
 // encerra a partida atual e volta para o menu principal
 function backToMenu() {
+    netLeave();
     endScreen.classList.add("hidden");
     clearTimeout(endTimeout);
     gameStarted = false;
@@ -4849,10 +4883,10 @@ const endScreen = document.getElementById("endScreen");
 // destaca quem venceu a partida
 function showEndScreen() {
     const winner = blueWins > redWins ? "blue" : "red";
-    const mine = playerOf(seats[0]).team;
+    const mine = playerOf(mySeat()).team;
 
     document.getElementById("endResult").textContent = isVersus()
-        ? `JOGADOR ${winner === mine ? 1 : 2} É O CAMPEÃO`
+        ? `JOGADOR ${winner === playerOf(seats[0]).team ? 1 : 2} É O CAMPEÃO`
         : winner === mine ? "★ VITÓRIA! ★" : "DERROTA...";
     document.getElementById("endTitle").textContent = `TIME ${winner === "blue" ? "AZUL" : "VERMELHO"} VENCEU!`;
 
@@ -4894,10 +4928,19 @@ document.getElementById("againButton").addEventListener("click", () => {
 document.getElementById("endMenuButton").addEventListener("click", backToMenu);
 
 function beginGame() {
+    if (net && net.role === "host" && !isHost()) {
+        netStatus("Espere o seu amigo entrar na sala (ou volte a jogar sozinho recarregando a página).");
+        return;
+    }
+    if (isGuest() && !net.state) {
+        netStatus("Esperando o anfitrião iniciar a partida...");
+        return;
+    }
+    if (isHost() && document.getElementById("mode").value === "single") document.getElementById("mode").value = "versus";
     endScreen.classList.add("hidden");
     document.getElementById("menuButton").classList.add("hidden");
     initAudio();
-    if (gameOver || !hasStartedOnce) {
+    if (!isGuest() && (gameOver || !hasStartedOnce)) {
         resetGame();
         hasStartedOnce = true;
     }
@@ -5044,6 +5087,7 @@ function getPad() {
 
 // com um controle só na tela dividida, ele é do jogador 2
 function padForSeat(index, pads = getPads()) {
+    if (net) return seats[index] === mySeat() ? pads[0] : undefined;
     if (seats.length < 2) return pads[0];
     if (pads.length < 2) return index === 1 ? pads[0] : undefined;
     return pads[index];
@@ -5120,7 +5164,10 @@ function readButtons(device) {
 
 function updateGamepad(delta) {
     const pads = getPads();
-    for (const seat of seats) Object.assign(seat.input, { forward: 0, side: 0, crouch: false, sprint: false });
+    for (const seat of seats) {
+        if (net && net.role === "host" && seat !== seats[0]) continue;   // vem pela rede
+        Object.assign(seat.input, { forward: 0, side: 0, crouch: false, sprint: false });
+    }
 
     if (!pads.length) {
         if (padMode && locked && !gameOver) pauseWithPad();
@@ -5245,18 +5292,20 @@ function animate(time) {
 
     updateGamepad(delta);
     updateAmbience();
-    if (cheerTimer > lastCheer && (gameStarted || gameOver)) sounds.cheer();
+    if (!isGuest() && cheerTimer > lastCheer && (gameStarted || gameOver)) sounds.cheer();
     lastCheer = cheerTimer;
     updateTouch();
 
-    if (locked && gameStarted && !gameOver) {
+    if (isGuest()) {
+        guestFrame(delta);
+    } else if (locked && gameStarted && !gameOver) {
         eachSeat(() => {
             if (chargeStartedAt !== null) {
                 updateCharge();
                 chargeFill.style.width = `${currentCharge * 100}%`;
             }
         });
-        if (seats.length > 1) withSeat(seats[1], () => updateSecondKeyboardLook(delta));
+        if (isSplit()) withSeat(seats[1], () => updateSecondKeyboardLook(delta));
 
         if (countdown > 0) {
             updateCountdown(delta);
@@ -5293,7 +5342,7 @@ function animate(time) {
     }
 
     // continuam mesmo depois do fim da partida
-    if (locked || gameOver) {
+    if (!isGuest() && (locked || gameOver)) {
         animateBots(delta);
         if (gameOver) eachSeat(() => updateAvatar(delta));
         updateFalling(delta);
@@ -5313,6 +5362,7 @@ function animate(time) {
         updateStaminaBar();
         updateHoldTimer();
     });
+    netHostFrame();
     renderViews();
 }
 
@@ -5511,6 +5561,491 @@ function createMenu() {
     }
     syncMenu();
 }
+
+// ---------- MULTIPLAYER ONLINE (primeiro teste, 2 pessoas) ----------
+// Quem cria a sala calcula o jogo inteiro. O convidado só manda os comandos e desenha o que recebe.
+const NET_VERSION = "online-1";
+const NET_SETTINGS = ["mode", "allyCount", "enemyCount", "court", "difficulty", "rounds", "lives", "stamina", "myTeam", "skinBlue", "skinRed"];
+let net = null;            // { role: "host" | "guest", peer, conn, ... }
+let netQuiet = 0;          // evita gravar um som que já faz parte de outro evento
+
+const isGuest = () => Boolean(net && net.role === "guest");
+const isHost = () => Boolean(net && net.role === "host" && net.conn && net.conn.open);
+const isSplit = () => seats.length > 1 && !net;
+const mySeat = () => (isGuest() && seats[1]) ? seats[1] : seats[0];
+
+function netSend(message) {
+    if (net && net.conn && net.conn.open) net.conn.send(message);
+}
+
+function netEvent(...event) {
+    if (isHost() && !netQuiet) net.events.push(event);
+}
+
+// os sons e as palavras do anfitrião também tocam no convidado
+for (const name of Object.keys(sounds)) {
+    const play = sounds[name];
+    sounds[name] = (...args) => {
+        netEvent("sound", name, args);
+        netQuiet++;
+        try { play(...args); } finally { netQuiet--; }
+    };
+}
+
+function netStatus(text) {
+    document.getElementById("netStatus").textContent = text;
+}
+
+function loadPeerLibrary() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); reject(new Error("sem internet")); };
+        document.head.appendChild(script);
+    });
+}
+
+const NET_ERRORS = {
+    "peer-unavailable": "Sala não encontrada. Confira o código.",
+    "browser-incompatible": "Este navegador não permite conexão direta.",
+    "unavailable-id": "Esse código já está em uso. Tente criar de novo."
+};
+
+async function openRoom(role, code) {
+    netLeave();
+    netStatus("Conectando...");
+    try {
+        await loadPeerLibrary();
+    } catch {
+        netStatus("Não deu para conectar. Verifique a internet.");
+        return;
+    }
+
+    const session = { role, events: [], lastSend: 0, lastMessage: "", nextId: 1 };
+    net = session;
+    session.peer = role === "host"
+        ? new window.Peer("queimada-" + code, window.PEER_OPTIONS)
+        : new window.Peer(window.PEER_OPTIONS);
+
+    session.peer.on("error", error => {
+        if (net !== session) return;
+        // depois de conectados, uma queda do servidor de encontro não atrapalha
+        if (session.conn && session.conn.open) return;
+        netLeave();
+        netStatus(NET_ERRORS[error.type] || "Não deu para conectar. Tente de novo.");
+    });
+
+    session.peer.on("open", () => {
+        if (net !== session) return;
+        if (role === "host") {
+            netStatus(`CÓDIGO DA SALA: ${code} — passe para o seu amigo e espere ele entrar`);
+            session.peer.on("connection", conn => {
+                if (session.conn && session.conn.open) conn.on("open", () => conn.close());
+                else wire(session, conn);
+            });
+        } else {
+            wire(session, session.peer.connect("queimada-" + code, { reliable: true }));
+        }
+    });
+}
+
+function wire(session, conn) {
+    session.conn = conn;
+    conn.on("open", () => conn.send({ t: "hello", version: NET_VERSION }));
+    conn.on("data", message => {
+        if (net !== session) return;
+        if (message.t === "hello") {
+            if (message.version !== NET_VERSION) {
+                netLeave();
+                netStatus("As versões do jogo são diferentes. Usem o mesmo arquivo.");
+            } else {
+                netStatus(session.role === "host"
+                    ? "AMIGO CONECTADO! Escolha as opções e clique em INICIAR PARTIDA"
+                    : "CONECTADO! Esperando o anfitrião iniciar...");
+                const mode = document.getElementById("mode");
+                if (session.role === "host" && mode.value === "single") mode.value = "versus";
+                syncMenu();
+            }
+        } else if (session.role === "host") {
+            hostReceive(message);
+        } else {
+            guestReceive(message);
+        }
+    });
+    conn.on("close", () => {
+        if (net !== session) return;
+        netLeave();
+        backToMenu();
+        netStatus("O outro jogador saiu.");
+    });
+}
+
+function netLeave() {
+    if (!net) return;
+    const session = net;
+    if (session.role === "guest" && activeSeat !== seats[0]) {
+        saveSeat(activeSeat);
+        loadSeat(seats[0]);
+    }
+    net = null;
+    if (session.role === "guest") document.getElementById("mode").value = "single";
+    for (const view of document.querySelectorAll(".view")) view.style.visibility = "";
+    document.getElementById("againButton").classList.remove("hidden");
+    if (session.peer) session.peer.destroy();
+    netStatus("");
+}
+
+// ---- lado do anfitrião ----
+function hostReceive(message) {
+    const seat = seats[1];
+    if (!seat) return;
+    if (message.t === "input") {
+        Object.assign(seat.input, message.input);
+        withSeat(seat, () => { yaw = message.yaw; pitch = message.pitch; });
+    } else if (message.t === "act") {
+        const action = { jump, grab: grabAction, charge: startCharge, release: releaseThrow }[message.a];
+        if (action && gameStarted) withSeat(seat, action);
+    }
+}
+
+function netRoundStart() {
+    if (!isHost()) return;
+    net.events = [];
+    net.lastMessage = "";
+    netSend({ t: "start", settings: Object.fromEntries(NET_SETTINGS.map(id => [id, document.getElementById(id).value])), blueWins, redWins });
+}
+
+const PLAYER_FIELDS = ["x", "z", "jumpHeight", "hasBall", "alive", "jailed", "health", "stamina", "tired", "crouch", "viewCrouch", "crouchSpeed",
+    "breath", "flinch", "flinchForce", "hitX", "hitZ", "vx", "vz", "grounded", "sprinting", "feintTimer", "feintWait", "holdTime"];
+const BOT_FIELDS = ["x", "z", "jumpY", "alive", "jailed", "hasBall", "vx", "vz", "scaredTimer", "flinch", "flinchForce", "hitX", "hitZ", "crouch", "stamina"];
+const round2 = v => typeof v === "number" ? Math.round(v * 100) / 100 : v;
+
+function seatSnapshot(seat) {
+    return withSeat(seat, () => ({
+        p: PLAYER_FIELDS.map(key => round2(player[key])),
+        yaw: round2(yaw), pitch: round2(pitch),
+        charge: chargeStartedAt !== null ? round2(currentCharge) : -1,
+        swing: throwAnimation ? [round2(throwAnimation.elapsed), throwAnimation.duration, round2(throwAnimation.charge)] : null,
+        damageFlash: round2(damageFlash), ouchTimer: round2(ouchTimer), spectateTime: round2(spectateTime),
+        kick: round2(player.kickTimer || 0)
+    }));
+}
+
+function netHostFrame() {
+    if (!isHost() || !gameStarted && !gameOver) return;
+    const now = performance.now();
+    if (now - net.lastSend < 33) return;
+    net.lastSend = now;
+
+    netSend({
+        t: "state",
+        go: gameOver, countdown: round2(countdown), paused: !locked && !gameOver, blueWins, redWins,
+        hill: hillHeight,
+        players: seats.map(seatSnapshot),
+        bots: bots.map(bot => {
+            const th = bot.throwAnimation;
+            return [...BOT_FIELDS.map(key => round2(bot[key])), round2(bot.group.rotation.y), round2(bot.kickTimer),
+                th ? [round2(th.elapsed), th.duration, th.power, th.low, th.jumping] : null];
+        }),
+        balls: balls.filter(b => b.active).map(b => [round2(b.mesh.position.x), round2(b.mesh.position.y), round2(b.mesh.position.z)]),
+        shots: projectiles.filter(p => p.active).map(p => [
+            p.netId || (p.netId = net.nextId++),
+            ...p.position.toArray().map(round2), ...p.velocity.toArray().map(round2),
+            p.harmless, p.owner, p.strong, p.bounced, Boolean(p.rolling), round2(p.squash || 0), p.low
+        ]),
+        events: net.events.splice(0)
+    });
+}
+
+function netRoundEnd() {
+    if (!isHost()) return;
+    netEvent("end", { matchOver, blueWins, redWins, stats: [...matchStats], text: menuDescription.textContent });
+}
+
+// ---- lado do convidado ----
+function guestReceive(message) {
+    if (message.t === "start") guestStart(message);
+    else if (message.t === "state") {
+        // guarda os acontecimentos de todos os pacotes, mesmo se chegarem juntos
+        net.events.push(...message.events);
+        net.state = message;
+    }
+}
+
+function guestStart(message) {
+    for (const id of NET_SETTINGS) document.getElementById(id).value = message.settings[id];
+    syncMenu();
+    endScreen.classList.add("hidden");
+    clearTimeout(endTimeout);
+    gameStarted = false;
+    matchOver = false;
+    blueWins = message.blueWins;
+    redWins = message.redWins;
+    resetGame();
+    if (activeSeat !== seats[1]) {
+        saveSeat(activeSeat);
+        loadSeat(seats[1]);
+    }
+    netViews();
+    net.state = null;
+    net.events = [];
+    net.shots = new Map();
+    gameStarted = true;
+    hasStartedOnce = true;
+    initAudio();
+
+    if (!locked) {
+        // o navegador só libera o mouse com um clique
+        overlay.classList.remove("hidden", "full");
+        configOptions.classList.add("hidden");
+        configNote.classList.add("hidden");
+        startButton.textContent = "ENTRAR NA QUADRA";
+        document.getElementById("menuButton").classList.remove("hidden");
+        menuDescription.textContent = "A partida começou! Você é o jogador 2.";
+    }
+}
+
+// cada computador mostra só a própria tela
+function netViews() {
+    for (const seat of seats) {
+        seat.ui.view.style.display = "";
+        seat.ui.view.style.visibility = seat === mySeat() ? "" : "hidden";
+    }
+}
+
+function sendInput() {
+    const down = key => keys[key] || keys[key.toUpperCase()];
+    const sum = (a, b) => THREE.MathUtils.clamp(a + b, -1, 1);
+    const pad = seats[1].input, touch = seats[0].input;
+    netSend({
+        t: "input",
+        yaw, pitch,
+        input: {
+            forward: sum((down("w") ? 1 : 0) - (down("s") ? 1 : 0) + (down("ArrowUp") ? 1 : 0) - (down("ArrowDown") ? 1 : 0), sum(pad.forward, touch.forward)),
+            side: sum((down("d") ? 1 : 0) - (down("a") ? 1 : 0) + (down("ArrowRight") ? 1 : 0) - (down("ArrowLeft") ? 1 : 0), sum(pad.side, touch.side)),
+            sprint: Boolean(keys.shiftLeft || keys.shiftRight || pad.sprint || touch.sprint),
+            crouch: Boolean(keys.c || pad.crouch || touch.crouch)
+        }
+    });
+}
+
+function applyEvent([type, ...data]) {
+    if (type === "sound") sounds[data[0]](...data[1]);
+    else if (type === "word") popWord(...data);
+    else if (type === "message") showMessage(data[0]);
+    else if (type === "boom") {
+        const [index, info] = data;
+        const bot = bots[index];
+        if (bot) bot.blown = true;
+        explode({ ...info, group: bot ? bot.group : new THREE.Group() });
+    } else if (type === "end") guestRoundEnd(data[0]);
+}
+
+function guestRoundEnd(info) {
+    gameOver = true;
+    matchOver = info.matchOver;
+    blueWins = info.blueWins;
+    redWins = info.redWins;
+    matchStats = new Map(info.stats);
+    updateScore();
+    if (!matchOver) {
+        showMessage(info.text);
+        messageTimer = 6;
+        return;
+    }
+    messageUI.style.opacity = 0;
+
+    endTimeout = setTimeout(() => {
+        showEndScreen();
+        document.getElementById("againButton").classList.add("hidden");
+        if (document.pointerLockElement) document.exitPointerLock();
+    }, 1800);
+}
+
+function guestBot(bot, data, delta, fresh) {
+    const wasAlive = bot.alive;
+    const x = bot.x, z = bot.z;
+    BOT_FIELDS.forEach((key, i) => bot[key] = data[i]);
+    const [rotation, kickTimer, th] = data.slice(BOT_FIELDS.length);
+    bot.throwAnimation = th ? { elapsed: th[0], duration: th[1], power: th[2], low: th[3], jumping: th[4] } : null;
+    if (kickTimer > bot.kickTimer) bot.kickTimer = kickTimer;
+    bot.heldBallMesh.visible = bot.alive && bot.hasBall;
+
+    if (!bot.alive) {
+        bot.x = x;
+        bot.z = z;
+        if (wasAlive) {
+            setMood(bot.face, "dead");
+            bot.group.rotation.order = "YXZ";
+            if (!bot.blown) falling.push({ bot, time: 0 });
+        }
+        return;
+    }
+    if (!wasAlive) {
+        bot.blown = false;
+        falling = falling.filter(item => item.bot !== bot);
+        bot.group.rotation.set(0, rotation, 0);
+        setMood(bot.face, "normal");
+        scene.add(bot.group);
+    }
+
+    // suaviza o movimento entre um pacote e outro
+    if (!fresh && Math.hypot(bot.x - x, bot.z - z) < 3) {
+        const k = 1 - Math.exp(-22 * delta);
+        bot.x = x + (bot.x - x) * k;
+        bot.z = z + (bot.z - z) * k;
+    }
+    bot.group.position.set(bot.x, bot.jumpY, bot.z);
+    bot.group.rotation.y = rotation;
+}
+
+function guestPlayer(seat, data, delta, fresh) {
+    withSeat(seat, () => {
+        const x = player.x, z = player.z, mine = seat === seats[1];
+        const wasKick = player.kickTimer || 0;
+        PLAYER_FIELDS.forEach((key, i) => player[key] = data.p[i]);
+        player.kickTimer = Math.max(wasKick, data.kick);
+        if (!fresh && Math.hypot(player.x - x, player.z - z) < 3) {
+            const k = 1 - Math.exp(-22 * delta);
+            player.x = x + (player.x - x) * k;
+            player.z = z + (player.z - z) * k;
+        }
+        // o convidado mira na hora, sem esperar a resposta (só aceita a mira de volta se for teletransportado)
+        if (!mine || fresh || Math.hypot(player.x - x, player.z - z) >= 3) {
+            yaw = data.yaw;
+            pitch = data.pitch;
+        }
+        chargeStartedAt = data.charge >= 0 ? performance.now() : null;
+        currentCharge = Math.max(0, data.charge);
+        throwAnimation = data.swing ? { elapsed: data.swing[0], duration: data.swing[1], charge: data.swing[2] } : null;
+        damageFlash = data.damageFlash;
+        ouchTimer = data.ouchTimer;
+        spectateTime = data.spectateTime;
+    });
+}
+
+function guestBalls(state, delta) {
+    while (balls.length < state.balls.length) createBall(0, 0);
+    while (balls.length > state.balls.length) scene.remove(balls.pop().mesh);
+    state.balls.forEach(([x, y, z], i) => {
+        Object.assign(balls[i], { x, z, active: true, thrown: false });
+        balls[i].mesh.position.set(x, y, z);
+    });
+
+    const alive = new Set();
+    for (const [id, x, y, z, vx, vy, vz, harmless, owner, strong, bounced, rolling, squash, low] of state.shots) {
+        alive.add(id);
+        let shot = net.shots.get(id);
+        if (!shot) {
+            const mesh = createBallMesh();
+            mesh.castShadow = true;
+            scene.add(mesh);
+            shot = { mesh, position: new THREE.Vector3(x, y, z), previousPosition: new THREE.Vector3(x, y, z), velocity: new THREE.Vector3(), active: true };
+            net.shots.set(id, shot);
+        }
+        shot.previousPosition.copy(shot.position);
+        shot.position.set(x, y, z);
+        shot.velocity.set(vx, vy, vz);
+        Object.assign(shot, { harmless, owner, strong, bounced, rolling, squash, low });
+    }
+    for (const [id, shot] of net.shots) {
+        if (!alive.has(id)) {
+            scene.remove(shot.mesh);
+            net.shots.delete(id);
+        }
+    }
+    projectiles = [...net.shots.values()];
+}
+
+function guestFrame(delta) {
+    const state = net.state;
+    if (!state) return;
+    const fresh = !net.applied;
+    net.applied = true;
+
+    if (locked) sendInput();
+    else netSend({ t: "input", yaw, pitch, input: { forward: 0, side: 0, sprint: false, crouch: false } });
+
+    gameOver = state.go;
+    countdown = state.countdown;
+    if (blueWins !== state.blueWins || redWins !== state.redWins) {
+        blueWins = state.blueWins;
+        redWins = state.redWins;
+        updateScore();
+    }
+    if (isHillCourt() && state.hill !== hillHeight) {
+        hillHeight = state.hill;
+        shapeHill();
+    }
+
+    for (const event of net.events.splice(0)) applyEvent(event);
+    seats.forEach((seat, i) => state.players[i] && guestPlayer(seat, state.players[i], delta, fresh));
+    state.bots.forEach((data, i) => bots[i] && guestBot(bots[i], data, delta, fresh));
+    guestBalls(state, delta);
+
+    eachSeat(seat => {
+        updateHUD();
+        chargeHud.style.opacity = chargeStartedAt !== null ? 1 : 0;
+        chargeFill.style.width = `${currentCharge * 100}%`;
+        if (seat !== seats[1]) {
+            updateAvatar(delta);
+            return;
+        }
+        if (throwAnimation) poseThrownHand(Math.min(throwAnimation.elapsed / throwAnimation.duration, 1), throwAnimation.charge);
+        else updateHeldBallAnimation(delta);
+        updateAvatar(delta);
+        updateCamera();
+        if (messageTimer > 0) {
+            messageTimer -= delta;
+            if (messageTimer <= 0) messageUI.style.opacity = 0;
+        }
+        damageUI.style.opacity = damageFlash;
+        ouchUI.style.opacity = Math.min(1, ouchTimer * 3);
+        if (state.paused) {
+            showMessage("O ANFITRIÃO PAUSOU");
+        }
+    });
+
+    if (!gameOver) updateFaces(delta);
+    animateBots(delta);
+    updateFalling(delta);
+    updateCrowd(delta);
+    updateEffects(delta);
+    for (const shot of projectiles) {
+        animateBallShape(shot, delta);
+        spinBall(shot, delta);
+    }
+}
+
+// a mão do convidado fazendo o arremesso
+function poseThrownHand(progress, charge) {
+    const start = getHeldBallChargePose(charge);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const arc = Math.sin(progress * Math.PI);
+    heldBallMesh.position.set(
+        THREE.MathUtils.lerp(start.position.x, 0.08, eased) + arc * 0.07,
+        THREE.MathUtils.lerp(start.position.y, -0.13, eased) + arc * 0.08,
+        THREE.MathUtils.lerp(start.position.z, -1.78, eased)
+    );
+    heldBallMesh.rotation.set(start.rotation.x + progress * 5.2, start.rotation.y + progress * 1.7, start.rotation.z + progress * 0.9);
+}
+
+// botões do menu
+document.getElementById("netCreate").addEventListener("click", () => {
+    initAudio();
+    const letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    openRoom("host", Array.from({ length: 5 }, () => letters[Math.floor(Math.random() * letters.length)]).join(""));
+});
+document.getElementById("netJoin").addEventListener("click", () => {
+    initAudio();
+    const code = document.getElementById("netCode").value.trim().toUpperCase();
+    if (code.length !== 5) netStatus("Digite o código de 5 letras da sala.");
+    else openRoom("guest", code);
+});
+// digitar o código não pode acionar os comandos do jogo
+document.getElementById("netCode").addEventListener("keydown", event => event.stopPropagation());
 
 if (touchMode) {
     document.body.classList.add("touch");
