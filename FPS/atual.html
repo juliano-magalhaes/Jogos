@@ -321,7 +321,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.41</div>
+    <div id="version">v2.45</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -2147,7 +2147,7 @@ function animateBallShape(projectile, delta) {
 
 // PERSONAGENS DOS DOIS TIMES
 const SKINS = {
-    capboy:  { name: "Boné", skin: 0xe0a070, top: "team", pants: 0x1b1b24, shoe: "team" },
+    capboy:  { name: "Boné", skin: 0xeaa476, top: "team", pants: 0x1b1b24, shoe: "team" },
     gamer:   { name: "Gamer", skin: 0xe8ad80, top: 0x20222e, pants: 0x20222e, shoe: 0x2a2d3c, glove: 0x15161e, hair: 0x14141c },
     basket:  { name: "Basquete", skin: 0x8d5536, top: "team", pants: 0xd63a3a, shoe: "team", arm: "skin", shin: "skin", number: 23, hair: 0x1a1210 },
     urban:   { name: "Mascarado", skin: 0xf0bd96, top: 0x2b2145, pants: 0x1d1a2b, shoe: 0x7a4fd0, glove: 0x3a2a66, hair: 0xe8ecf5 },
@@ -2353,6 +2353,241 @@ function dressHead(head, id, index, teamColor) {
 
 const HIP_HEIGHT = 0.62;
 
+// ---------- MODELO ESCULPIDO ----------
+// acabamento macio (sem o degrau do desenho) e um contorno bem fino
+const fineOutline = new THREE.MeshBasicMaterial({ color: 0x241a22, side: THREE.BackSide });
+fineOutline.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n transformed += normalize(normal) * 0.009;");
+};
+const soft = (color, roughness = 0.72) => new THREE.MeshStandardMaterial({
+    color, roughness, metalness: 0, emissive: color, emissiveIntensity: 0.07
+});
+
+// molda uma esfera em cabeça: bochechas cheias, queixo curto e alto achatado
+function headShape(geometry) {
+    const position = geometry.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i);
+        const radius = v.length(), u = v.y / radius;          // -1 (queixo) a 1 (topo)
+        const front = Math.max(0, v.z / radius);
+        const cheek = Math.exp(-Math.pow((u + 0.34) / 0.3, 2));
+        const jaw = THREE.MathUtils.smoothstep(-u, 0.55, 1);
+        v.x *= 1 + 0.09 * cheek - 0.2 * jaw;
+        v.z *= 1 - 0.07 * front + 0.04 * cheek * front - 0.1 * jaw * (1 - front);
+        if (u > 0.55) v.y *= 1 - (u - 0.55) * 0.14;
+        if (u < -0.6) v.y *= 1 - (-u - 0.6) * 0.18;
+        position.setXYZ(i, v.x, v.y, v.z);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+}
+
+// molda capuzes, cabelos e máscaras para acompanharem as bochechas e o queixo
+function fitToHead(head) {
+    for (const mesh of head.children) {
+        const shape = mesh.geometry && mesh.geometry.parameters;
+        if (!shape || mesh.geometry.type !== "SphereGeometry" || mesh.position.lengthSq() > 0) continue;
+        if (shape.radius > 0.455 && shape.radius < 0.52) mesh.geometry = headShape(mesh.geometry.clone());
+    }
+}
+
+// troca o sombreado de desenho pelo macio do modelo novo
+function soften(root) {
+    const made = new Map();
+    root.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        if (mesh.material === smoothOutline) mesh.material = fineOutline;
+        else if (mesh.material.isMeshToonMaterial) {
+            const old = mesh.material;
+            if (!made.has(old)) {
+                const material = soft(old.color.getHex());
+                material.side = old.side;
+                made.set(old, material);
+            }
+            mesh.material = made.get(old);
+        }
+    });
+}
+
+function sculptHero(parts, look, teamColor, id, index) {
+    const { torso, leftArm, rightArm, elbows, legs, heldBallMesh } = parts;
+    const joints = [torso, leftArm, rightArm, ...elbows, ...legs.flatMap(leg => [leg.hip, leg.knee])];
+    for (const joint of joints) {
+        for (const child of [...joint.children]) if (child.isMesh && child !== heldBallMesh) joint.remove(child);
+    }
+
+    const tint = value => value === "team" ? teamColor : value;
+    const teamTop = look.top === "team", topColor = tint(look.top), capboy = id === "capboy";
+    const onesie = id === "chicken" || id === "bunny";
+    const skin = soft(look.skin), shirt = soft(topColor), shade = soft(new THREE.Color(topColor).multiplyScalar(0.72).getHex());
+    const team = soft(teamColor), shoeSoft = soft(tint(look.shoe)), glove = look.glove ? soft(look.glove) : skin;
+    const sleeve = look.arm === "skin" ? skin : shirt, bare = look.shin === "skin";
+    const pants = soft(look.pants), white = soft(0xf5f5f7, 0.55), hair = soft(0x1d1411, 0.5);
+    const add = (parent, geometry, material, x = 0, y = 0, z = 0, outline = true) => {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        if (outline) mesh.add(new THREE.Mesh(geometry, fineOutline));
+        parent.add(mesh);
+        return mesh;
+    };
+    const blob = (parent, material, radius, x, y, z, sx = 1, sy = 1, sz = 1, outline = true) => {
+        const mesh = add(parent, new THREE.SphereGeometry(radius, 24, 18), material, x, y, z, outline);
+        mesh.scale.set(sx, sy, sz);
+        return mesh;
+    };
+    const ring = (parent, material, radius, tube, x, y, z, depth = 1) => {
+        const mesh = add(parent, new THREE.TorusGeometry(radius, tube, 12, 36), material, x, y, z, false);
+        mesh.rotation.x = Math.PI / 2;
+        mesh.scale.y = depth;
+        return mesh;
+    };
+
+    // tronco em uma peça só
+    const chest = add(torso, lathe([[0, -0.02], [0.29, 0], [0.335, 0.09], [0.315, 0.2], [0.33, 0.36], [0.355, 0.5], [0.335, 0.58], [0.26, 0.66], [0.12, 0.71], [0, 0.72]], 40), shirt, 0, 0.08, 0);
+    chest.scale.set(onesie ? 1.1 : 1, 1, onesie ? 0.92 : 0.8);
+    if (!onesie) ring(torso, teamTop ? shade : team, 0.29, teamTop ? 0.05 : 0.058, 0, 0.13, 0, 0.8);
+    if (capboy) {
+        blob(torso, shirt, 0.21, 0, 0.67, -0.2, 1.3, 0.7, 0.8);                // capuz caído
+        ring(torso, shirt, 0.15, 0.05, 0, 0.775, 0.01);                          // gola do capuz
+        blob(torso, shade, 0.17, 0, 0.27, 0.205, 1.3, 0.62, 0.5, false);         // bolso canguru
+        for (const side of [-1, 1]) {
+            const string = add(torso, new THREE.CapsuleGeometry(0.012, 0.15, 4, 8), white, side * 0.075, 0.64, 0.285, false);
+            string.rotation.z = side * 0.07;
+            blob(torso, white, 0.022, side * 0.081, 0.545, 0.29, 1, 1.3, 1, false);
+        }
+    } else {
+        ring(torso, teamTop ? shirt : team, 0.15, 0.05, 0, 0.775, 0.01);
+        const outfit = new THREE.Group();    // enfeites um pouco mais baixos, para o tronco curto
+        outfit.scale.set(1, 0.9, 1.04);
+        torso.add(outfit);
+        const white = skinToon(0xf6f6f6), band = skinToon(teamColor);
+        buildOutfit(outfit, id, { body: skinToon(topColor), pants: skinToon(look.pants), skin: skinToon(look.skin), white, team: band });
+        addDetails(outfit, id, look, white, band);
+        soften(outfit);
+    }
+    add(torso, new THREE.CylinderGeometry(0.11, 0.125, 0.22, 24), skin, 0, 0.85, 0.01);    // pescoço
+    const crown = new THREE.Shape([[-0.11, -0.05], [0.11, -0.05], [0.125, 0.07], [0.055, 0.015], [0, 0.095], [-0.055, 0.015], [-0.125, 0.07]]
+        .map(([x, y]) => new THREE.Vector2(x, y)));
+    if (capboy) add(torso, new THREE.ExtrudeGeometry(crown, { depth: 0.02, bevelEnabled: false }), white, 0, 0.47, 0.272, false);
+    if (!onesie) blob(torso, pants, 0.26, 0, 0.06, 0, 1.06, 0.45, 0.78, false);                   // quadril da calça
+
+    // cabeça grande
+    const head = add(torso, headShape(new THREE.SphereGeometry(0.45, 56, 44)), skin, 0, 1.283, 0.01);
+    head.scale.set(1.14, 1.07, 1.08);
+    const faceMaterial = new THREE.MeshBasicMaterial({ map: faceTexture("normal"), transparent: true, depthWrite: false, color: 0xf6eeea });
+    head.add(new THREE.Mesh(headShape(new THREE.SphereGeometry(0.4545, 48, 36, Math.PI * 0.17, Math.PI * 0.66, Math.PI * 0.25, Math.PI * 0.53)), faceMaterial));
+    const face = { material: faceMaterial, mood: "normal", blink: 2 };
+    blob(head, skin, 0.045, 0, -0.07, 0.425, 1.1, 0.85, 0.9, false);          // nariz
+    for (const side of [-1, 1]) {
+        blob(head, skin, 0.11, side * 0.455, -0.07, -0.03, 0.55, 1.05, 0.8);
+        blob(head, soft(0xc77a58), 0.055, side * 0.505, -0.07, -0.01, 0.35, 1, 0.75, false);
+    }
+
+    if (capboy) {
+        // cabelo: casca que segue a cabeça, com costeletas e franja
+        const shell = (radius, phiStart, phiLength, thetaStart, thetaLength, material) => {
+            material.side = THREE.DoubleSide;
+            return add(head, headShape(new THREE.SphereGeometry(radius, 48, 24, phiStart, phiLength, thetaStart, thetaLength)), material, 0, 0, 0, false);
+        };
+        shell(0.47, Math.PI / 2 + 1.12, Math.PI * 2 - 2.24, 0, Math.PI * 0.66, hair);
+        // franja em uma peça só, penteada de lado e terminando em pontas
+        const fringe = new THREE.SphereGeometry(1, 64, 14, Math.PI / 2 - 1.14, 2.28, 0, 1);
+        const at = fringe.attributes.position, uv = fringe.attributes.uv;
+        for (let i = 0; i < at.count; i++) {
+            const across = uv.getX(i), down = 1 - uv.getY(i);
+            const tip = Math.abs((across * 5.5 + 0.2) % 1 - 0.5) * 2;           // dente de serra
+            const edge = 0.2 + 0.11 * across * across + 0.075 * tip * tip + 0.035 * across;
+            const theta = Math.PI * edge * down, phi = Math.PI / 2 - 1.14 + 2.28 * across - down * down * 0.16;
+            const radius = 0.473 + 0.022 * Math.sin(down * Math.PI) * (0.4 + tip);
+            at.setXYZ(i, -Math.cos(phi) * Math.sin(theta) * radius, Math.cos(theta) * radius, Math.sin(phi) * Math.sin(theta) * radius);
+        }
+        add(head, headShape(fringe), hair, 0, 0, 0, false);
+
+        // boné virado para trás
+        const cap = shell(0.492, 0, Math.PI * 2, 0, Math.PI * 0.32, soft(teamColor, 0.6));
+        cap.rotation.x = -0.2;
+        cap.position.y = 0.012;
+        const band = add(head, new THREE.TorusGeometry(0.418, 0.028, 12, 48), shade, 0, 0.279, -0.043, false);
+        band.rotation.x = Math.PI / 2 - 0.2;
+        blob(head, shade, 0.045, 0, 0.482, -0.097, 1, 0.6, 1, false);             // botão
+        const brim = blob(head, shirt, 0.27, 0, 0.16, -0.54, 1.15, 0.13, 0.9);    // aba na nuca
+        brim.rotation.x = -0.25;
+    } else {
+        dressHead(head, id, index, teamColor);
+        fitToHead(head);
+        soften(head);
+    }
+
+    // braços: manga larga com punho e mão fechada
+    [leftArm, rightArm].forEach((arm, i) => {
+        const side = i ? 1 : -1, x = -side * 0.02;
+        blob(arm, sleeve, 0.12, x - side * 0.04, -0.06, 0, 1, 1, 0.95, false);
+        add(arm, limbShape(0.118, look.arm === "skin" ? 0.09 : 0.122, 0.25), sleeve, x, -0.04, 0);
+        add(elbows[i], limbShape(look.arm === "skin" ? 0.092 : 0.12, look.arm === "skin" ? 0.08 : 0.112, 0.17), sleeve);
+        ring(elbows[i], teamTop ? shade : team, 0.09, 0.042, 0, -0.205, 0);
+        blob(elbows[i], glove, 0.125, 0, -0.32, 0.015, 0.95, 0.95, 1.05);
+        for (const dz of [-0.06, 0, 0.06]) blob(elbows[i], glove, 0.046, x * 2, -0.39, 0.02 + dz, 1, 0.9, 0.8, false);
+        blob(elbows[i], glove, 0.052, -side * 0.085, -0.29, 0.085, 0.9, 1.3, 0.9);
+    });
+
+    // calça folgada e tênis grandes
+    legs.forEach(({ hip, knee }, i) => {
+        const side = i ? 1 : -1;
+        hip.position.x = side * 0.19;
+        hip.rotation.z = side * 0.07;
+        add(hip, limbShape(0.155, 0.135, 0.27), pants);
+        if (bare) {    // calção: canela de fora e meião
+            add(knee, limbShape(0.105, 0.085, 0.17), skin);
+            add(knee, limbShape(0.098, 0.092, 0.09), white, 0, -0.1, 0);
+        } else {
+            add(knee, limbShape(0.137, 0.14, 0.17), pants);
+            ring(knee, pants, 0.108, 0.05, 0, -0.18, 0);
+        }
+        add(knee, new THREE.CylinderGeometry(0.11, 0.135, 0.13, 24), shoeSoft, 0, -0.22, 0.005);
+        if (!capboy) ring(knee, team, 0.122, 0.022, 0, -0.17, 0.005);
+        blob(knee, shoeSoft, 0.16, side * 0.015, -0.25, 0.085, 1.02, 0.66, 1.45);
+        blob(knee, white, 0.11, side * 0.015, -0.265, 0.245, 1.25, 0.6, 0.85, false);
+        const sole = add(knee, new THREE.CapsuleGeometry(0.165, 0.17, 8, 24), white, side * 0.015, -0.3, 0.085);
+        sole.rotation.x = Math.PI / 2;
+        sole.scale.set(1.08, 1.05, 0.34);
+        for (const z of [0.1, 0.16]) add(knee, new THREE.BoxGeometry(0.11, 0.018, 0.022), white, side * 0.015, -0.15 - (z - 0.1) * 0.5, z, false);
+    });
+
+    return { head, face, skinMaterial: skin };
+}
+
+function addDetails(torso, skinId, look, whiteMaterial, teamMaterial) {
+    // detalhes da roupa
+    if (look.number) {
+        const numberMaterial = new THREE.MeshBasicMaterial({ map: numberTexture(look.number), transparent: true, depthWrite: false });
+        for (const [z, turn, size] of [[-0.285, Math.PI, 0.34], [0.282, 0, 0.27]]) {
+            const patch = new THREE.Mesh(new THREE.PlaneGeometry(size, size), numberMaterial);
+            patch.position.set(0, 0.62, z);
+            patch.rotation.y = turn;
+            torso.add(patch);
+        }
+    }
+    const gold = skinToon(0xf2c230);
+    if (skinId === "capboy") {    // coroa no moletom
+        shaped(torso, new THREE.BoxGeometry(0.2, 0.06, 0.03), whiteMaterial, 0, 0.55, 0.27, false);
+        for (const x of [-0.075, 0, 0.075]) shaped(torso, new THREE.ConeGeometry(0.035, 0.1, 4), whiteMaterial, x, 0.62, 0.27, false);
+    } else if (skinId === "disco") {
+        const chain = shaped(torso, new THREE.TorusGeometry(0.17, 0.02, 8, 28), gold, 0, 0.72, 0.19, false);
+        chain.scale.y = 1.25;
+    } else if (skinId === "pirate" || skinId === "knight") {
+        shaped(torso, new THREE.BoxGeometry(0.13, 0.11, 0.05), gold, 0, 0.175, 0.23, false);
+        for (const y of [0.4, 0.55, 0.7]) shaped(torso, new THREE.SphereGeometry(0.035, 10, 8), gold, 0, y, 0.265, false);
+    } else if (skinId === "coach" || skinId === "urban" || skinId === "gamer") {
+        const zip = skinId === "coach" ? whiteMaterial : skinToon(skinId === "urban" ? 0x9b6bff : 0x39c8ff);
+        shaped(torso, new THREE.BoxGeometry(0.035, 0.5, 0.02), zip, 0, 0.55, 0.268, false);
+    } else if (skinId === "astro") {
+        shaped(torso, new THREE.BoxGeometry(0.24, 0.17, 0.08), skinToon(0x9aa4b5), 0, 0.55, 0.26, false);
+        shaped(torso, new THREE.BoxGeometry(0.1, 0.05, 0.02), teamMaterial, 0, 0.57, 0.31, false);
+    }
+}
+
 // ---------- ROUPAS ----------
 // cada personagem tem um corpo diferente, não só outra cor
 function buildOutfit(torso, id, m) {
@@ -2483,7 +2718,7 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     const teamMaterial = skinToon(teamColor);
     const bodyMaterial = look.top === "team" ? teamMaterial : skinToon(look.top);
     const darkMaterial = skinToon(look.pants);
-    const skinMaterial = skinToon(look.skin);
+    let skinMaterial = skinToon(look.skin);
     const skinColor = new THREE.Color(look.skin);
     const whiteMaterial = skinToon(0xf6f6f6);
     const shoeMaterial = look.shoe === "team" ? teamMaterial : skinToon(look.shoe);
@@ -2507,33 +2742,7 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     shaped(torso, new THREE.CylinderGeometry(0.11, 0.13, 0.18, 16), skinMaterial, 0, 0.95, 0, false);
     const collar = shaped(torso, new THREE.TorusGeometry(0.16, look.top === "team" ? 0.035 : 0.065, 10, 28), look.top === "team" ? whiteMaterial : teamMaterial, 0, 0.91, 0, false);
     collar.rotation.x = Math.PI / 2;
-    // detalhes da roupa
-    if (look.number) {
-        const numberMaterial = new THREE.MeshBasicMaterial({ map: numberTexture(look.number), transparent: true, depthWrite: false });
-        for (const [z, turn, size] of [[-0.285, Math.PI, 0.34], [0.282, 0, 0.27]]) {
-            const patch = new THREE.Mesh(new THREE.PlaneGeometry(size, size), numberMaterial);
-            patch.position.set(0, 0.62, z);
-            patch.rotation.y = turn;
-            torso.add(patch);
-        }
-    }
-    const gold = skinToon(0xf2c230);
-    if (skinId === "capboy") {    // coroa no moletom
-        shaped(torso, new THREE.BoxGeometry(0.2, 0.06, 0.03), whiteMaterial, 0, 0.55, 0.27, false);
-        for (const x of [-0.075, 0, 0.075]) shaped(torso, new THREE.ConeGeometry(0.035, 0.1, 4), whiteMaterial, x, 0.62, 0.27, false);
-    } else if (skinId === "disco") {
-        const chain = shaped(torso, new THREE.TorusGeometry(0.17, 0.02, 8, 28), gold, 0, 0.72, 0.19, false);
-        chain.scale.y = 1.25;
-    } else if (skinId === "pirate" || skinId === "knight") {
-        shaped(torso, new THREE.BoxGeometry(0.13, 0.11, 0.05), gold, 0, 0.175, 0.23, false);
-        for (const y of [0.4, 0.55, 0.7]) shaped(torso, new THREE.SphereGeometry(0.035, 10, 8), gold, 0, y, 0.265, false);
-    } else if (skinId === "coach" || skinId === "urban" || skinId === "gamer") {
-        const zip = skinId === "coach" ? whiteMaterial : skinToon(skinId === "urban" ? 0x9b6bff : 0x39c8ff);
-        shaped(torso, new THREE.BoxGeometry(0.035, 0.5, 0.02), zip, 0, 0.55, 0.268, false);
-    } else if (skinId === "astro") {
-        shaped(torso, new THREE.BoxGeometry(0.24, 0.17, 0.08), skinToon(0x9aa4b5), 0, 0.55, 0.26, false);
-        shaped(torso, new THREE.BoxGeometry(0.1, 0.05, 0.02), teamMaterial, 0, 0.57, 0.31, false);
-    }
+    addDetails(torso, skinId, look, whiteMaterial, teamMaterial);
 
     buildOutfit(torso, skinId, { body: bodyMaterial, pants: darkMaterial, skin: skinMaterial, white: whiteMaterial, team: teamMaterial });
     const onesie = skinId === "chicken" || skinId === "bunny";
@@ -2544,10 +2753,10 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     }
 
     // cabeção de desenho (só o visual; a hitbox é a mesma de sempre)
-    const head = shaped(torso, new THREE.SphereGeometry(0.45, 40, 28), skinMaterial, 0, 1.9 - HIP_HEIGHT, 0);
+    let head = shaped(torso, new THREE.SphereGeometry(0.45, 40, 28), skinMaterial, 0, 1.9 - HIP_HEIGHT, 0);
     head.scale.set(1.12, 1.04, 1.07);
     head.castShadow = true;
-    const face = createFace(head);
+    let face = createFace(head);
     for (const side of [-1, 1]) {
         const ear = shaped(head, new THREE.SphereGeometry(0.1, 16, 12), skinMaterial, side * 0.445, -0.01, -0.02);
         ear.scale.set(0.55, 1, 0.8);
@@ -2626,6 +2835,11 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     group.position.set(x, 0, z);
     scene.add(group);
     group.rotation.y = team === "blue" ? Math.PI : 0;
+
+    // modelo esculpido: troca as peças simples mantendo as mesmas juntas (e a mesma hitbox)
+    {
+        ({ head, face, skinMaterial } = sculptHero({ torso, leftArm, rightArm, elbows, legs, heldBallMesh }, look, teamColor, skinId, index));
+    }
 
     const bot = {
         skinId, face, head, elbows, pose: null, scaredTimer: 0, jumpY: 0,
