@@ -126,7 +126,14 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
 .configOptions button.choice.on { background: #ffe14a; transform: translateY(-3px) rotate(-2deg); box-shadow: 3px 6px 0 #151515; }
 .versusRow { display: grid; grid-template-columns: 1fr 190px 1fr; gap: 14px; align-items: center; }
 .teamColumn { display: flex; flex-direction: column; gap: 4px; }
-.teamPick { display: flex; justify-content: center; }
+.teamPick { display: flex; justify-content: center; gap: 8px; position: relative; }
+.popup.hidden, .subButton.hidden { display: none !important; }
+#gearButton { position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 46px; height: 46px; margin: 0; padding: 0; border: 3px solid #151515; border-radius: 50%; background: #fff; color: #151515; font-size: 24px; line-height: 1; box-shadow: 3px 3px 0 #151515; cursor: pointer; }
+#overlay.touring #gearButton { display: none; }
+#overlay #settingsPanel { position: absolute; z-index: 4; top: 62px; right: 10px; width: auto; max-width: 94vw; max-height: 80vh; overflow-y: auto; margin: 0; padding: 12px 16px; border: 4px solid #151515; border-radius: 16px; background: #6f5bb5; box-shadow: 5px 5px 0 rgba(0,0,0,.6); }
+#settingsPanel h2 { margin: 0; font-size: 16px; letter-spacing: 2px; color: #ffe14a; text-shadow: 2px 2px 0 #151515; }
+#settingsPanel .row { flex-wrap: wrap; max-width: 420px; }
+#subMenu { position: absolute; z-index: 4; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: max-content; padding: 10px 14px; border: 4px solid #151515; border-radius: 16px; background: #6f5bb5; box-shadow: 5px 5px 0 rgba(0,0,0,.6); }
 .teamCard { padding: 6px 10px 8px; border: 4px solid #151515; border-radius: 20px; box-shadow: 6px 6px 0 #151515; transform: rotate(-1deg); }
 .teamCard.blue { background: linear-gradient(115deg, #1b9bf0 0 62%, #1484d2 62%); }
 .teamCard.red { background: linear-gradient(-115deg, #e95a50 0 62%, #cc453f 62%); transform: rotate(1deg); }
@@ -159,13 +166,36 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 .stamina.tired i { background: #ff5d47; }
 .split .stamina { bottom: 8px; width: 180px; }
 .split #view0 .stamina { bottom: 40px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
+.actions button.extra, .actions #menuButton { margin-left: 0; }
+#version { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: 6px; z-index: 2; color: #fff; font: bold 12px Arial, sans-serif; text-shadow: 1px 1px 2px #000; opacity: .85; }
+#tourMenu { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; padding: 2vh 4vw; }
+#tourMenu h1 { font-size: clamp(34px, 8vh, 72px); color: #ffe14a; text-shadow: 4px 4px 0 #151515; }
+#tourMenu p { margin: 6px 0; font-weight: bold; }
+#tourMenu .configOptions { align-items: center; }
+#tourMenu .modes .row { flex-direction: row; }
+@media (max-height: 500px) { #tourMenu h1 { font-size: 26px; } #tourMenu p { display: none; } #tourMenu .configOptions { gap: 3px; margin: 3px 0; } #tourStages { margin: 3px 0 6px; } #tourStart { font-size: 17px; padding: 6px 26px; } }
+#tourStages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+#tourStages span { padding: 6px 12px; border: 3px solid #151515; border-radius: 12px; background: #fff; color: #151515; font: bold 12px Arial, sans-serif; }
+#tourStart { font-size: 22px; padding: 10px 34px; }
+#overlay.touring #menu { display: none; }
+button.extra { margin-left: 10px; background: #fff; color: #151515; font-size: 15px; padding: 9px 22px; }
+button.extra:hover { background: #fff3b0; }
+#tutorial { position: fixed; z-index: 6; left: 50%; top: 92px; transform: translateX(-50%); width: min(560px, 86vw); padding: 10px 18px; border: 3px solid #151515; border-radius: 14px; background: rgba(255,255,255,.93); color: #151515; font: bold 15px Arial, sans-serif; text-align: center; box-shadow: 4px 4px 0 rgba(0,0,0,.55); pointer-events: none; }
+#tutorial small { display: block; margin-bottom: 4px; font-size: 11px; color: #6a55b0; }
+.touch #tutorial { top: 58px; font-size: 13px; }
+#tutorial.hidden, button.extra.hidden { display: none; }
 #menuButton { margin-left: 10px; background: #fff; color: #151515; font-size: 15px; padding: 9px 22px; }
 #menuButton:hover { background: #fff3b0; }
 .courts button.choice { width: min(230px, 22vw); }
 .full .rulesRow { gap: 6px 16px; }
 .full .rulesRow .row { gap: 4px; }
 .full .rulesRow button { padding: 4px 8px; font-size: 13px; }
-.full .rulesRow .hearts button { font-size: 18px; padding: 0 6px; }
+.full .hearts button { font-size: 18px; padding: 0 6px; }
+.full #subMenu button { font-size: 13px; padding: 4px 8px; }
+.full #subMenu .hearts button { font-size: 20px; padding: 0 8px; }
+.full #settingsPanel button { font-size: 13px; padding: 5px 10px; }
+.full .teamPick .subButton { font-size: 12px; padding: 4px 9px; }
 
 #endScreen { position: fixed; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 #endScreen.blue { background: radial-gradient(circle, rgba(27,155,240,.55), rgba(10,40,90,.92)); }
@@ -213,6 +243,7 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 #tGrab { right: calc(128px + env(safe-area-inset-right)); bottom: 22px; }
 #touch #tGrab { width: 82px; height: 82px; }
 #touch #tGrab.ready { background: #5bd16a; }
+#tPass { right: calc(190px + env(safe-area-inset-right)); bottom: 112px; }
 #tJump { right: calc(22px + env(safe-area-inset-right)); bottom: 154px; }
 #tCrouch { right: calc(108px + env(safe-area-inset-right)); bottom: 120px; }
 #tPause { right: calc(14px + env(safe-area-inset-right)); top: 10px; }
@@ -232,7 +263,10 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 @media (orientation: portrait) {
     .touch #rotate { display: flex; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; padding: 30px; background: #8572c9; text-align: center; font-size: 26px; font-weight: bold; text-shadow: 3px 3px 0 #151515; }
 }
-#holdTimer { display: none; position: absolute; left: 50%; top: calc(50% - 66px); transform: translateX(-50%); padding: 3px 12px; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 12px; box-shadow: 3px 3px 0 #151515; font-weight: bold; font-size: 18px; }
+#holdTimer { display: none; position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 1px 9px; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 10px; box-shadow: 2px 2px 0 #151515; font-weight: bold; font-size: 13px; white-space: nowrap; }
+.split #view0 #holdTimer { bottom: 76px; }
+.split #view1 #holdTimer { bottom: 44px; }
+.touch #holdTimer { bottom: 46px; }
 #holdTimer.urgent { background: #ff5d47; color: #fff; animation: pulse .35s ease-in-out infinite alternate; }
 @keyframes hurry { to { scale: 1.15; } }
 #holdTimer.urgent { animation-name: hurry; }
@@ -285,7 +319,22 @@ details.controls summary { cursor: pointer; font-weight: bold; }
     </div>
 </div>
 
+<div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
+    <div id="version">v2.39</div>
+    <div id="tourMenu" class="hidden">
+        <h1>🏆 TORNEIO</h1>
+        <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
+        <select id="tourPlayers" hidden><option value="single">1</option><option value="coop">2</option></select>
+        <select id="tourAllies" hidden><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+        <select id="tourEnemies" hidden><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        <div class="configOptions" id="tourOptions"></div>
+        <div id="tourStages"></div>
+        <div class="actions">
+            <button type="button" id="tourStart">COMEÇAR TORNEIO</button>
+            <button type="button" id="tourBack" class="extra">VOLTAR</button>
+        </div>
+    </div>
     <div id="menu">
         <h1>DODGEBALL</h1>
         <div class="subtitle">FIRST PERSON ARENA</div>
@@ -302,7 +351,7 @@ details.controls summary { cursor: pointer; font-weight: bold; }
             <div class="configField">
                 <label for="allyCount">BOTS ALIADOS</label>
                 <select id="allyCount">
-                    <option value="0">0 bots (só 2 jogadores)</option>
+                    <option value="0">0 bots</option>
                     <option value="1">1 bot</option>
                     <option value="2" selected>2 bots</option>
                     <option value="3">3 bots</option>
@@ -313,7 +362,7 @@ details.controls summary { cursor: pointer; font-weight: bold; }
             <div class="configField">
                 <label for="enemyCount">BOTS ADVERSÁRIOS</label>
                 <select id="enemyCount">
-                    <option value="0">0 bots (só 2 jogadores)</option>
+                    <option value="0">0 bots</option>
                     <option value="1">1 bot</option>
                     <option value="2">2 bots</option>
                     <option value="3" selected>3 bots</option>
@@ -370,6 +419,16 @@ details.controls summary { cursor: pointer; font-weight: bold; }
                     <option value="1.5">Rápida</option>
                 </select>
             </div>
+            <div class="configField">
+                <label for="mouseSpeed">SENSIBILIDADE DO MOUSE</label>
+                <select id="mouseSpeed">
+                    <option value="0.4">Muito baixa</option>
+                    <option value="0.7">Baixa</option>
+                    <option value="1" selected>Normal</option>
+                    <option value="1.4">Alta</option>
+                    <option value="2">Muito alta</option>
+                </select>
+            </div>
         </div>
         <div id="online">
             <b>ONLINE (TESTE)</b>
@@ -378,9 +437,13 @@ details.controls summary { cursor: pointer; font-weight: bold; }
             <button type="button" id="netJoin">ENTRAR</button>
             <div id="netStatus"></div>
         </div>
-        <div class="configNote" id="configNote">Você joga no time azul. Escolha de 1 a 5 bots para cada equipe.</div>
+        <div class="configNote" id="configNote">Você joga no time azul. Escolha até 5 bots para cada equipe.</div>
+        <div class="actions">
         <button id="startButton">INICIAR PARTIDA</button>
+        <button id="tourButton" class="extra">🏆 TORNEIO</button>
+        <button id="tutorialButton" class="extra">🎓 TUTORIAL</button>
         <button id="menuButton" class="hidden">VOLTAR AO MENU</button>
+        </div>
         <details class="controls">
             <summary>COMO JOGAR</summary>
             VOCÊ TEM 10 SEGUNDOS PARA ARREMESSAR, SENÃO A BOLA VAI PARA O OUTRO TIME<br>
@@ -390,9 +453,10 @@ details.controls summary { cursor: pointer; font-weight: bold; }
             WASD — MOVER · ESPAÇO — PULAR · MOUSE — OLHAR<br>
             E OU CLIQUE DIREITO — PEGAR, AGARRAR E FINTAR (COM A BOLA) · CLIQUE ESQUERDO — ARREMESSAR<br>
             M — SOM · ESC — PAUSAR<br>
+            Q — PASSAR PARA O COMPANHEIRO (CONTROLE: △ / Y)<br>
             SHIFT — CORRER (CHUTE MAIS FORTE) · C — AGACHAR (NA REDE CEGA, ATACA POR BAIXO)<br>
             JOGADOR 2 NO TECLADO: SETAS MOVEM · I J K L OLHAM · ENTER PULA<br>
-            P OU U PEGA, AGARRA E FINTA · O ARREMESSA · PONTO AGACHA · SHIFT DIREITO CORRE</span>
+            P OU U PEGA, AGARRA E FINTA · H PASSA · O ARREMESSA · PONTO AGACHA · SHIFT DIREITO CORRE</span>
         </details>
         <div id="padStatus">CONTROLE: CONECTE E APERTE UM BOTÃO</div>
     </div>
@@ -403,6 +467,7 @@ details.controls summary { cursor: pointer; font-weight: bold; }
     <button id="tThrow" type="button">ARREMESSAR</button>
     <button id="tGrab" type="button">PEGAR</button>
     <button id="tJump" type="button">PULAR</button>
+    <button id="tPass" type="button">PASSAR</button>
     <button id="tCrouch" type="button">AGACHAR</button>
     <button id="tPause" type="button">❚❚</button>
 </div>
@@ -1846,11 +1911,16 @@ function createFace(head) {
 
     for (const side of [-1, 1]) {
         const eye = new THREE.Mesh(eyeGeometry, faceWhite);
-        eye.position.set(side * 0.16, 0.04, 0.38);
+        eye.position.set(side * 0.16, 0.04, 0.395);
+        eye.scale.z = 0.65;
         eye.add(addOutline(new THREE.Mesh(eyeGeometry, faceWhite), 1.1));
         const pupil = new THREE.Mesh(pupilGeometry, faceBlack);
         pupil.position.z = 0.1;
         eye.add(pupil);
+        const glint = new THREE.Mesh(pupilGeometry, faceWhite);    // brilho no olhar
+        glint.position.set(0.02, 0.025, 0.14);
+        glint.scale.setScalar(0.32);
+        eye.add(glint);
         head.add(eye);
         face.eyes.push(eye);
 
@@ -1884,7 +1954,8 @@ function setMood(face, mood) {
 
     face.eyes.forEach(eye => {
         eye.visible = !dead;
-        eye.scale.setScalar(mood === "scared" ? 1.35 : 1);
+        const size = mood === "scared" ? 1.35 : 1;
+        eye.scale.set(size, size, size * 0.65);
     });
     face.crosses.forEach(cross => cross.visible = dead);
     face.brows.forEach((brow, i) => {
@@ -1901,7 +1972,7 @@ function setMood(face, mood) {
 
     // olhos apertados na dor, caídos no cansaço
     if (mood === "hurt" || mood === "tired") {
-        face.eyes.forEach(eye => eye.scale.set(1, mood === "hurt" ? 0.25 : 0.55, 1));
+        face.eyes.forEach(eye => eye.scale.set(1, mood === "hurt" ? 0.25 : 0.55, 0.65));
         face.brows.forEach((brow, index) => {
             brow.position.y = mood === "hurt" ? 0.15 : 0.18;
             brow.rotation.z = (index === 0 ? 1 : -1) * 0.4;
@@ -2103,7 +2174,15 @@ function dressHead(head, id, index, teamColor) {
     };
 
     if (id === "classic") {
-        cap(hairColor);
+        cap(hairColor, 0.3);
+        // mechas arredondadas na franja e no alto
+        const hair = skinToon(hairColor);
+        for (const [x, y, z, size, tilt] of [[-0.2, 0.36, 0.23, 0.12, 0.5], [-0.04, 0.4, 0.25, 0.14, 0.3], [0.14, 0.38, 0.23, 0.12, -0.2],
+            [0.02, 0.46, 0.04, 0.17, 0], [-0.22, 0.4, -0.05, 0.14, 0.4], [0.23, 0.39, -0.06, 0.14, -0.4], [0, 0.34, -0.29, 0.16, 0]]) {
+            const lock = shaped(head, new THREE.SphereGeometry(size, 18, 14), hair, x, y, z, false);
+            lock.scale.set(1.25, 0.65, 1);
+            lock.rotation.z = tilt;
+        }
     } else if (id === "ninja") {
         cap(0x1b1b24, 0.36);
         const band = part(head, new THREE.TorusGeometry(0.435, 0.055, 8, 32), toon(teamColor), 0, 0.27, -0.02);
@@ -2163,38 +2242,129 @@ function dressHead(head, id, index, teamColor) {
 }
 
 const HIP_HEIGHT = 0.62;
+
+// ---------- CORPO ARREDONDADO ----------
+// contorno de espessura igual em toda a peça (empurra pela normal, em vez de esticar)
+const smoothOutline = new THREE.MeshBasicMaterial({ color: 0x1a1420, side: THREE.BackSide });
+smoothOutline.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n transformed += normalize(normal) * 0.018;");
+};
+// sombra com passagem suave entre a luz e o escuro
+const softSteps = new THREE.DataTexture(new Uint8Array([140, 150, 178, 215, 240, 255, 255, 255]), 8, 1, THREE.RedFormat);
+softSteps.minFilter = softSteps.magFilter = THREE.LinearFilter;
+softSteps.needsUpdate = true;
+const skinToon = color => new THREE.MeshToonMaterial({ color, gradientMap: softSteps });
+
+function shaped(parent, geometry, material, x, y, z, outline = true) {
+    const mesh = part(parent, geometry, material, x, y, z);
+    if (outline) mesh.add(new THREE.Mesh(geometry, smoothOutline));
+    return mesh;
+}
+
+// peça torneada a partir de um perfil [raio, altura], de baixo para cima
+function lathe(profile, segments = 24) {
+    const curve = new THREE.SplineCurve(profile.map(([x, y]) => new THREE.Vector2(x, y)));
+    const points = curve.getPoints(profile.length * 5).map(point => point.setX(Math.max(0, point.x)));
+    return new THREE.LatheGeometry(points, segments);
+}
+
+// membro que afina: de "top" (em y = 0) até "bottom" (em y = -length), pontas redondas
+function limbShape(top, bottom, length) {
+    const points = [];
+    for (let i = 0; i <= 6; i++) {
+        const a = -Math.PI / 2 + i / 6 * Math.PI / 2;
+        points.push(new THREE.Vector2(Math.cos(a) * bottom, -length + Math.sin(a) * bottom));
+    }
+    for (let i = 0; i <= 6; i++) {
+        const a = i / 6 * Math.PI / 2;
+        points.push(new THREE.Vector2(Math.cos(a) * top, Math.sin(a) * top));
+    }
+    points[0].x = points[points.length - 1].x = 0;
+    return new THREE.LatheGeometry(points, 16);
+}
+
+const jerseyShape = lathe([[0, -0.01], [0.27, 0.0], [0.29, 0.12], [0.285, 0.24], [0.32, 0.45], [0.35, 0.62], [0.33, 0.73], [0.23, 0.82], [0.1, 0.86], [0, 0.865]], 32);
+const shortsShape = lathe([[0, -0.13], [0.2, -0.11], [0.29, -0.04], [0.3, 0.06], [0.282, 0.14], [0, 0.145]], 32);
+
+const numberTextures = {};
+function numberTexture(number) {
+    return numberTextures[number] || (numberTextures[number] = canvasTexture(128, 128, context => {
+        context.font = "900 92px Arial, sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.lineWidth = 12;
+        context.lineJoin = "round";
+        context.strokeStyle = "#1a1420";
+        context.strokeText(number, 64, 68);
+        context.fillStyle = "#ffffff";
+        context.fillText(number, 64, 68);
+    }));
+}
 const SHOULDER_Y = 1.34;
 
 function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     const look = SKINS[skinId];
     const group = new THREE.Group();
     const teamColor = team === "blue" ? 0x168fe0 : 0xd84a4a;
-    const bodyMaterial = toon(teamColor);
-    const darkMaterial = toon(look.pants || 0x2d3a4d);
-    const skinMaterial = toon(look.skin);
+    const bodyMaterial = skinToon(teamColor);
+    const darkMaterial = skinToon(look.pants || 0x2d3a4d);
+    const skinMaterial = skinToon(look.skin);
     const skinColor = new THREE.Color(look.skin);
+    const whiteMaterial = skinToon(0xf6f6f6);
+    const shoeMaterial = skinToon(look.shoe || 0xf4f4f4);
 
     // tronco: gira e inclina em cima do quadril, sem mexer nas pernas
     const torso = new THREE.Group();
     torso.position.y = HIP_HEIGHT;
     group.add(torso);
 
-    const body = part(torso, new THREE.CapsuleGeometry(0.36, 0.45, 6, 14), bodyMaterial, 0, 0.98 - HIP_HEIGHT, 0);
+    // camisa afinada na cintura e larga no peito, um pouco achatada de frente
+    const body = shaped(torso, jerseyShape, bodyMaterial, 0, 0.08, 0);
+    body.scale.z = 0.76;
     body.castShadow = true;
-    addOutline(body, 1.1, 1.06);
+    const shorts = shaped(torso, shortsShape, darkMaterial, 0, 0.04, 0);
+    shorts.scale.z = 0.8;
+    const belt = shaped(torso, new THREE.TorusGeometry(0.285, 0.022, 8, 32), whiteMaterial, 0, 0.175, 0, false);
+    belt.rotation.x = Math.PI / 2;
+    belt.scale.y = 0.78;
+    // pescoço e gola
+    shaped(torso, new THREE.CylinderGeometry(0.11, 0.13, 0.18, 16), skinMaterial, 0, 0.95, 0, false);
+    const collar = shaped(torso, new THREE.TorusGeometry(0.14, 0.032, 8, 28), whiteMaterial, 0, 0.93, 0, false);
+    collar.rotation.x = Math.PI / 2;
+    // número nas costas e no peito
+    const numberMaterial = new THREE.MeshBasicMaterial({ map: numberTexture(index % 9 + 1), transparent: true, depthWrite: false });
+    for (const [z, turn, size] of [[-0.285, Math.PI, 0.32], [0.282, 0, 0.22]]) {
+        const patch = new THREE.Mesh(new THREE.PlaneGeometry(size, size), numberMaterial);
+        patch.position.set(0, 0.62, z);
+        patch.rotation.y = turn;
+        torso.add(patch);
+    }
 
-    const head = part(torso, new THREE.SphereGeometry(0.45, 24, 18), skinMaterial, 0, 1.9 - HIP_HEIGHT, 0, 1.07);
+    const head = shaped(torso, new THREE.SphereGeometry(0.45, 40, 28), skinMaterial, 0, 1.9 - HIP_HEIGHT, 0);
     head.castShadow = true;
     const face = createFace(head);
+    for (const side of [-1, 1]) {
+        const ear = shaped(head, new THREE.SphereGeometry(0.1, 16, 12), skinMaterial, side * 0.445, -0.01, -0.02);
+        ear.scale.set(0.55, 1, 0.8);
+    }
+    const nose = shaped(head, new THREE.SphereGeometry(0.055, 14, 10), skinMaterial, 0, -0.06, 0.445, false);
+    nose.scale.set(1, 0.85, 0.9);
     dressHead(head, skinId, index, teamColor);
 
     // braços presos no ombro
     function arm(side) {
         const pivot = new THREE.Group();
         pivot.position.set(side * 0.43, SHOULDER_Y - HIP_HEIGHT, 0);
-        const limb = part(pivot, new THREE.CapsuleGeometry(0.1, 0.36, 4, 8), bodyMaterial, 0, -0.24, 0);
-        addOutline(limb, 1.2, 1.08);
-        part(pivot, new THREE.SphereGeometry(0.16, 14, 10), skinMaterial, 0, -0.55, 0, 1.15);
+        // ombro, manga, antebraço com cotovelo levemente dobrado e mão com polegar
+        shaped(pivot, limbShape(0.125, 0.092, 0.24), bodyMaterial, -side * 0.02, -0.01, 0);
+        const cuff = shaped(pivot, new THREE.TorusGeometry(0.084, 0.018, 8, 20), whiteMaterial, -side * 0.02, -0.25, 0, false);
+        cuff.rotation.x = Math.PI / 2;
+        const forearm = shaped(pivot, limbShape(0.08, 0.06, 0.22), skinMaterial, -side * 0.02, -0.26, 0);
+        forearm.rotation.x = -0.22;
+        const hand = shaped(pivot, new THREE.SphereGeometry(0.11, 18, 14), skinMaterial, -side * 0.02, -0.56, 0.07);
+        hand.scale.set(0.85, 1.1, 1);
+        shaped(pivot, new THREE.SphereGeometry(0.045, 10, 8), skinMaterial, -side * 0.09, -0.53, 0.12);
         pivot.rotation.z = side * 0.3;
         torso.add(pivot);
         return pivot;
@@ -2217,12 +2387,18 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     for (const side of [-1, 1]) {
         const hip = new THREE.Group();
         hip.position.set(side * 0.18, HIP_HEIGHT, 0);
-        addOutline(part(hip, new THREE.CapsuleGeometry(0.135, 0.14, 4, 8), darkMaterial, 0, -0.13, 0), 1.15, 1.05);
+        shaped(hip, limbShape(0.135, 0.102, 0.27), darkMaterial, 0, 0, 0);
         const knee = new THREE.Group();
         knee.position.y = -0.27;
-        addOutline(part(knee, new THREE.CapsuleGeometry(0.12, 0.12, 4, 8), darkMaterial, 0, -0.11, 0), 1.15, 1.05);
-        const shoe = part(knee, new THREE.SphereGeometry(0.17, 14, 10), toon(look.shoe || 0xf4f4f4), side * 0.02, -0.24, 0.09, 1.12);
-        shoe.scale.set(1, 0.65, 1.45);
+        // canela, meia e tênis com sola
+        shaped(knee, limbShape(0.096, 0.072, 0.2), skinMaterial, 0, 0, 0);
+        shaped(knee, limbShape(0.092, 0.082, 0.09), whiteMaterial, 0, -0.11, 0);
+        const shoe = shaped(knee, new THREE.CapsuleGeometry(0.105, 0.17, 8, 18), shoeMaterial, side * 0.015, -0.235, 0.075);
+        shoe.rotation.x = Math.PI / 2;
+        shoe.scale.set(1.12, 1, 0.85);
+        const sole = shaped(knee, new THREE.CapsuleGeometry(0.11, 0.17, 6, 18), bodyMaterial, side * 0.015, -0.295, 0.075);
+        sole.rotation.x = Math.PI / 2;
+        sole.scale.set(1.14, 1.02, 0.32);
         hip.add(knee);
         group.add(hip);
         legs.push({ hip, knee });
@@ -2335,8 +2511,8 @@ function animateCharacter(actor, delta, state) {
     // agachado: dobra as pernas, encolhe o tronco e protege a cabeça
     let drop = 0, squash = 1;
     if (crouch > 0.01) {
-        drop = 0.42 * crouch;
-        squash = 1 - 0.32 * crouch;
+        drop = 0.3 * crouch;
+        squash = 1 - 0.18 * crouch;
         const creep = Math.sin(actor.walkPhase) * 0.35 * Math.min(walk, 1);
         hips[0] = lerp(hips[0], -1.35 + creep, crouch);
         hips[1] = lerp(hips[1], -1.05 - creep, crouch);
@@ -2589,6 +2765,8 @@ function throwBall(charge = 0) {
 
 function botThrow(bot) {
     if (!bot.alive || !bot.hasBall || bot.throwAnimation) return;
+    const rushed = (bot.holdTime || 0) > HOLD_LIMIT - 4;
+    if (!rushed && !bot.focus && botPass(bot)) return;
 
     const choice = Math.random();
     const jumping = isNetCourt() && choice < BOT_JUMP_CHANCE;
@@ -2599,13 +2777,17 @@ function botThrow(bot) {
     // quanto mais forte o arremesso, mais tempo carregando
     const power = THREE.MathUtils.clamp((speed - Math.min(...speeds)) / (Math.max(...speeds) - Math.min(...speeds) || 1), 0, 1) * 0.7 + 0.3;
 
-    useStamina(bot, THROW_BASE_COST + (power - 0.3) / 0.7 * THROW_CHARGE_COST);
-    const aim = chooseTarget(bot);
+    const fake = !rushed && !jumping && !bot.noFeint && Math.random() < TEAMPLAY[selectedDifficulty].feint;
+    useStamina(bot, fake ? FEINT_COST : THROW_BASE_COST + (power - 0.3) / 0.7 * THROW_CHARGE_COST);
+    const aim = bot.focus && inPlay(bot.focus) ? asTarget(bot.focus) : chooseTarget(bot);
     bot.aimAt = aim ? aim.human || aim.bot : null;
 
     bot.throwAnimation = {
-        elapsed: 0, duration: jumping ? 1.1 : 0.65 + power * 0.45, released: false, jumping, low, speed, power
+        elapsed: 0, duration: jumping ? 1.1 : 0.65 + power * 0.45, released: false, jumping, low, speed, power, fake
     };
+    bot.noFeint = fake;    // depois de uma finta, o próximo é de verdade
+    if (!fake && !bot.focus) syncAttack(bot);
+    bot.focus = null;
 }
 
 function releaseBotBall(bot) {
@@ -2682,6 +2864,7 @@ function releaseBotBall(bot) {
     sounds.throwBall(nearness(start), bot.throwAnimation ? bot.throwAnimation.power : 0.5);
 
     bot.hasBall = false;
+    bot.gotPass = false;
     bot.throwCooldown = (2.5 + Math.random() * 2) * getSkill(bot).cooldown;
     bot.openingBall = false;
 }
@@ -2699,6 +2882,14 @@ function updateBotThrowAnimations(delta) {
         if (animation.jumping) {
             bot.jumpY = Math.sin(progress * Math.PI) * BOT_JUMP_HEIGHT;
             bot.group.position.y = bot.jumpY;
+        }
+
+        // finta: para o braço antes de soltar
+        if (animation.fake && progress >= 0.64) {
+            bot.throwAnimation = null;
+            bot.throwCooldown = 0.45 + Math.random() * 0.5;
+            sounds.throwBall(nearness(bot), 0.1);
+            continue;
         }
 
         // fora das fases acima para não ser pulado quando o jogo está lento
@@ -2970,7 +3161,7 @@ function getBotDodgeDirection(bot) {
 
     // bola alta: às vezes o bot prefere abaixar (decide uma vez por bola)
     const ducks = bestThreat.projectile.ducks || (bestThreat.projectile.ducks = new Map());
-    if (!ducks.has(bot)) ducks.set(bot, bestThreat.height > 1.6 && Math.random() < 0.5);
+    if (!ducks.has(bot)) ducks.set(bot, bestThreat.height > 1.75 && Math.random() < 0.5);
     if (ducks.get(bot)) return { x: 0, z: 0, duck: true };
 
     const speed = Math.hypot(bestThreat.vx, bestThreat.vz) || 1;
@@ -2994,6 +3185,7 @@ function getBotDodgeDirection(bot) {
 
 // IA DOS DOIS TIMES
 function updateBots(delta) {
+    if (tutorial) return;
     for (const bot of bots) {
         if (!bot.alive) continue;
 
@@ -3515,8 +3707,8 @@ function hitsHuman(projectile, x, z, base, crouch) {
 // bot agachado: a cabeça fica baixa e um pouco à frente, igual ao desenho
 function hitsCrouchedBot(projectile, bot) {
     const heading = bot.group.rotation.y;
-    const headX = bot.x + Math.sin(heading) * 0.4, headZ = bot.z + Math.cos(heading) * 0.4;
-    return touches(projectile, headX, headZ, 0.95 + bot.jumpY) < 0.55 ||
+    const headX = bot.x + Math.sin(heading) * 0.55, headZ = bot.z + Math.cos(heading) * 0.55;
+    return touches(projectile, headX, headZ, 1.2 + bot.jumpY) < 0.58 ||
         touches(projectile, bot.x, bot.z, 0.7 + bot.jumpY) < 0.65 ||
         touches(projectile, bot.x, bot.z, 0.3 + bot.jumpY) < 0.55;
 }
@@ -3551,6 +3743,7 @@ function blockByBodies(projectile) {
 
     for (const { body, seat, x, z, y, jump, crouch } of bodies) {
         if (body === projectile.thrower && projectile.age < 0.5) continue;
+        if (projectile.passTo && body.team === projectile.owner) continue;
         if (projectile.touched && projectile.touched.has(body)) continue;
         // só quando a bola está indo na direção da pessoa
         if ((x - previousPosition.x) * velocity.x + (z - previousPosition.z) * velocity.z <= 0) continue;
@@ -3717,6 +3910,7 @@ function sendBallAcross(start, team) {
 }
 
 function updateHoldClock(delta) {
+    if (tutorial) return;
     for (const bot of bots) {
         if (!bot.alive || !bot.hasBall) {
             bot.holdTime = 0;
@@ -3838,6 +4032,7 @@ function returnLostBalls() {
 }
 
 function checkRound() {
+    if (tutorial) return;
     if (!teamAlive("red")) finishGame(true);
     else if (!teamAlive("blue")) finishGame(false);
 }
@@ -3965,6 +4160,9 @@ function stepProjectiles(delta) {
             projectile.mesh.position.z = projectile.position.z;
         }
 
+        if (projectile.passTo) receivePass(projectile);
+        if (!projectile.active) continue;
+
         checkHits(projectile);
         if (projectile.active) blockByBodies(projectile);
 
@@ -4081,6 +4279,12 @@ function reviveAlly(team = player.team, catcher = player, catcherSeat = activeSe
     const bot = bots.find(b => !b.alive && b.team === team);
     if (!bot) return false;
 
+    standBot(bot, catcher.x > 0 ? -5 : 5);
+    return true;
+}
+
+// bot eliminado volta à quadra
+function standBot(bot, x) {
     falling = falling.filter(item => item.bot !== bot);
     bot.alive = true;
     bot.hasBall = false;
@@ -4090,7 +4294,7 @@ function reviveAlly(team = player.team, catcher = player, catcherSeat = activeSe
     setMood(bot.face, "normal");
     bot.openingBall = false;
     bot.throwAnimation = null;
-    bot.x = catcher.x > 0 ? -5 : 5;
+    bot.x = x;
     bot.z = field.botStartZ * sideOf(bot.team);
     bot.group.position.set(bot.x, bot.jumpY, bot.z);
     bot.group.rotation.set(0, bot.team === "blue" ? Math.PI : 0, 0);
@@ -4098,7 +4302,6 @@ function reviveAlly(team = player.team, catcher = player, catcherSeat = activeSe
     bot.heldBallMesh.visible = false;
     bot.heldBallMesh.position.set(0.68, 1.2, 0.18);
     scene.add(bot.group);
-    return true;
 }
 
 // AGARRAR
@@ -4118,6 +4321,116 @@ function grabAction() {
     if (player.hasBall) feint();                                     // com a bola na mão: finta
     else if (!ballIncoming() && findReachableBall()) pickupBall();
     else startCatch();
+}
+
+// PASSE E JOGO EM EQUIPE
+const TEAMPLAY = {
+    easy: { feint: 0, sync: 0, pass: 0.1 },
+    medium: { feint: 0.2, sync: 0.4, pass: 0.25 },
+    hard: { feint: 0.35, sync: 0.7, pass: 0.35 }
+};
+
+function teammatesOf(passer) {
+    return [...seats.map(playerOf), ...bots].filter(mate => mate !== passer && mate.team === passer.team &&
+        inPlay(mate) && !mate.hasBall && !mate.throwAnimation);
+}
+
+// joga a bola em arco para um companheiro. O cronômetro dos 10s vai junto
+function sendPass(passer, mate, start) {
+    const distance = Math.hypot(mate.x - start.x, mate.z - start.z);
+    const time = THREE.MathUtils.clamp(distance / 14, 0.45, 1.6);
+    const targetX = THREE.MathUtils.clamp(mate.x + (mate.vx || 0) * time * 0.6, -field.botX, field.botX);
+    const targetZ = mate.z + (mate.vz || 0) * time * 0.6;
+    const targetY = 1.3 + groundAt(targetX, targetZ);
+    const velocity = new THREE.Vector3((targetX - start.x) / time, (targetY - start.y + 4.9 * time * time) / time, (targetZ - start.z) / time);
+    // na rede só precisa do arco alto quando o passe atravessa (quadra com rede)
+    if (isNetCourt() && start.z * targetZ < 0) velocity.copy(lobVelocity(start, targetX, targetZ));
+    else compensateDrag(start, velocity, targetX, targetZ, targetY);
+
+    const projectile = looseBall(start, velocity);
+    Object.assign(projectile, { owner: passer.team, bounced: false, passTo: mate, thrower: passer, held: passer.holdTime || 0 });
+    sounds.throwBall(nearness(start), 0.2);
+}
+
+// o jogador passa para quem estiver mais perto da mira
+function passBall() {
+    if (isGuest()) { if (locked) netSend({ t: "act", a: "pass" }); return; }
+    if (!locked || gameOver || countdown > 0 || !player.alive || !player.hasBall || throwAnimation) return;
+
+    const aimX = -Math.sin(yaw), aimZ = -Math.cos(yaw);
+    const score = mate => {
+        const dx = mate.x - player.x, dz = mate.z - player.z, distance = Math.hypot(dx, dz) || 1;
+        return (dx * aimX + dz * aimZ) / distance - distance * 0.005;
+    };
+    const mate = teammatesOf(player).sort((a, b) => score(b) - score(a))[0];
+    if (!mate) {
+        showMessage("NINGUÉM LIVRE PARA O PASSE!");
+        return;
+    }
+
+    chargeStartedAt = null;
+    player.hasBall = false;
+    sendPass(player, mate, new THREE.Vector3(player.x - Math.sin(yaw) * 0.6,
+        1.5 + player.jumpHeight + groundAt(player.x, player.z), player.z - Math.cos(yaw) * 0.6));
+    updateHUD();
+}
+
+function receivePass(projectile) {
+    const mate = projectile.passTo;
+    if (projectile.bounced || !inPlay(mate) || mate.hasBall) {
+        projectile.passTo = null;
+        return;
+    }
+    const base = mate.seat !== undefined ? mate.jumpHeight + groundAt(mate.x, mate.z) : mate.jumpY;
+    const chest = new THREE.Vector3(mate.x, 1.3 + base, mate.z);
+    if (projectile.age < 0.15 || distancePointToSegment(chest, projectile.previousPosition, projectile.position) > 1.2) return;
+
+    projectile.active = false;
+    scene.remove(projectile.mesh);
+    mate.hasBall = true;
+    mate.holdTime = projectile.held + projectile.age;
+    sounds.pickup();
+    if (mate.seat !== undefined) {
+        withSeat(seats[mate.seat], () => {
+            heldBallMesh.position.set(0.78, -0.55, -1.35);
+            heldBallMesh.rotation.set(0, 0, 0);
+            showMessage("PASSE RECEBIDO!");
+            updateHUD();
+        });
+    } else {
+        mate.heldBallMesh.visible = true;
+        mate.throwCooldown = (0.5 + Math.random() * 0.5) * getSkill(mate).cooldown;
+        mate.movementTimer = 0;
+        mate.gotPass = true;    // quem recebe arremessa, não devolve
+    }
+}
+
+// o bot passa para quem está em posição bem melhor (ou descansado)
+function botPass(bot) {
+    if (bot.gotPass || Math.random() > TEAMPLAY[selectedDifficulty].pass) return false;
+    const reach = c => Math.min(...[...seats.map(playerOf), ...bots]
+        .filter(o => o.team !== c.team && inPlay(o)).map(o => Math.hypot(o.x - c.x, o.z - c.z)), 99);
+    const mine = reach(bot);
+    const mate = teammatesOf(bot).filter(m => !m.tired && (bot.tired || reach(m) < mine - 2.5 || m.seat !== undefined))
+        .sort((a, b) => reach(a) - reach(b))[0];
+    if (!mate) return false;
+
+    bot.hasBall = false;
+    bot.heldBallMesh.visible = false;
+    bot.throwCooldown = 1.5;
+    sendPass(bot, mate, new THREE.Vector3(bot.x, 1.7 + bot.jumpY, bot.z));
+    return true;
+}
+
+// ataque combinado: quem também está com bola arremessa junto no mesmo alvo
+function syncAttack(leader) {
+    if (Math.random() > TEAMPLAY[selectedDifficulty].sync) return;
+    for (const other of bots) {
+        if (other === leader || !inPlay(other) || other.team !== leader.team || !other.hasBall || other.throwAnimation) continue;
+        other.throwCooldown = Math.min(other.throwCooldown, 0.1 + Math.random() * 0.25);
+        other.focus = leader.aimAt;
+        other.noFeint = true;
+    }
 }
 
 // FINTA: faz o gesto de arremessar e segura a bola
@@ -4579,6 +4892,7 @@ function finishGame(won) {
     configOptions.classList.toggle("hidden", !matchOver);
     configNote.classList.toggle("hidden", !matchOver);
     document.getElementById("menuButton").classList.toggle("hidden", matchOver);
+    showExtras(matchOver);
 
     netRoundEnd();
 
@@ -4593,7 +4907,7 @@ function finishGame(won) {
 
 // CONTROLES
 // jogador 2 no teclado
-const P2_ACTIONS = { Enter: jump, KeyP: grabAction, KeyU: grabAction, KeyO: startCharge };
+const P2_ACTIONS = { Enter: jump, KeyP: grabAction, KeyU: grabAction, KeyO: startCharge, KeyH: passBall };
 
 document.addEventListener("keydown", event => {
     if (!isSplit() || !locked) return;
@@ -4636,6 +4950,7 @@ document.addEventListener("keydown", event => {
     }
 
     if (event.key.toLowerCase() === "e" && !event.repeat) grabAction();
+    if (event.key.toLowerCase() === "q" && !event.repeat) passBall();
     if (event.key.toLowerCase() === "m" && !event.repeat) {
         muted = !muted;
         broadcast(muted ? "SOM DESLIGADO" : "SOM LIGADO");
@@ -4656,8 +4971,9 @@ document.addEventListener("keyup", event => {
 document.addEventListener("mousemove", event => {
     if (!locked || gameOver) return;
 
-    yaw -= event.movementX * 0.002;
-    pitch -= event.movementY * 0.002;
+    const mouse = 0.002 * (parseFloat(document.getElementById("mouseSpeed").value) || 1);
+    yaw -= event.movementX * mouse;
+    pitch -= event.movementY * mouse;
     pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
 });
 
@@ -4742,6 +5058,7 @@ function setLocked(value) {
 
         overlay.classList.remove("hidden", "full");
         configOptions.classList.add("hidden");
+        showExtras(false);
         configNote.classList.add("hidden");
         startButton.textContent = "CONTINUAR";
         document.getElementById("menuButton").classList.remove("hidden");
@@ -4763,7 +5080,8 @@ function resetGame() {
         return THREE.MathUtils.clamp(Number.isNaN(value) ? 2 : value, min, 5);
     };
     // "selectedAllyCount" são os bots azuis e "selectedEnemyCount" os vermelhos
-    const botMinimum = team => (team === myTeam() ? split : selectedMode === "versus") ? 0 : 1;
+    // no meu time já tem você, então pode ser 0; o outro precisa de alguém
+    const botMinimum = team => team === myTeam() || selectedMode === "versus" ? 0 : 1;
     selectedAllyCount = readCount(allyCountSelect, botMinimum("blue"));
     selectedEnemyCount = readCount(enemyCountSelect, botMinimum("red"));
 
@@ -4849,6 +5167,208 @@ function resetGame() {
     updateScore();
 }
 
+// TORNEIO E TUTORIAL (fora do online)
+function showExtras(visible) {
+    for (const button of document.querySelectorAll("button.extra")) button.classList.toggle("hidden", !visible);
+}
+
+const TOUR_STAGES = [
+    { name: "FASE 1", court: "classic", difficulty: "easy" },
+    { name: "QUARTAS", court: "net", difficulty: "medium" },
+    { name: "SEMIFINAL", court: "hill", difficulty: "medium" },
+    { name: "FINAL", court: "prison", difficulty: "hard" }
+];
+const EXTRA_SETTINGS = ["mode", "court", "difficulty", "rounds", "lives", "allyCount", "enemyCount"];
+let tour = null, tutorial = null, savedSettings = null;
+
+function useSettings(values) {
+    savedSettings = savedSettings || Object.fromEntries(EXTRA_SETTINGS.map(id => [id, document.getElementById(id).value]));
+    for (const [id, value] of Object.entries(values)) document.getElementById(id).value = String(value);
+}
+
+function restoreSettings() {
+    if (savedSettings) for (const [id, value] of Object.entries(savedSettings)) document.getElementById(id).value = value;
+    savedSettings = null;
+}
+
+// começa uma partida nova do zero, sem herdar placar
+function startFresh() {
+    blueWins = redWins = 0;
+    matchOver = false;
+    hasStartedOnce = false;
+    endScreen.classList.add("hidden");
+    beginGame();
+}
+
+const tourMenu = document.getElementById("tourMenu");
+
+function showTourMenu(visible) {
+    tourMenu.classList.toggle("hidden", !visible);
+    overlay.classList.toggle("touring", visible);
+    document.querySelectorAll(".padFocus").forEach(item => item.classList.remove("padFocus"));
+}
+
+function createTourMenu() {
+    const root = document.getElementById("tourOptions");
+    if (touchMode) document.querySelector('#tourPlayers option[value="coop"]').remove();   // tela dividida não cabe no celular
+    const number = (button, option) => button.textContent = option.value;
+    choices(root, "tourPlayers", "JOGADORES", "modes", (button, option) => button.textContent = option.value === "single" ? "1 JOGADOR" : "2 JUNTOS (TELA DIVIDIDA)");
+    choices(root, "tourAllies", "BOTS NO SEU TIME", "rounds", number);
+    choices(root, "tourEnemies", "BOTS ADVERSÁRIOS", "rounds", number);
+    for (const stage of TOUR_STAGES) {
+        const court = { classic: "Ginásio", net: "Rede Cega", hill: "Pirâmide", prison: "Prisão" }[stage.court];
+        const level = { easy: "Fácil", medium: "Médio", hard: "Difícil" }[stage.difficulty];
+        element("span", "", document.getElementById("tourStages"), `${stage.name}: ${court} · ${level}`);
+    }
+    syncMenu();
+}
+
+function startTour() {
+    const value = id => document.getElementById(id).value;
+    tour = { stage: 0, players: value("tourPlayers"), allies: value("tourAllies"), enemies: value("tourEnemies") };
+    showTourMenu(false);
+    playStage();
+}
+
+function playStage() {
+    const stage = TOUR_STAGES[tour.stage];
+    useSettings({ mode: tour.players, court: stage.court, difficulty: stage.difficulty, rounds: 3, lives: 1, allyCount: tour.allies, enemyCount: tour.enemies });
+    startFresh();
+    broadcast(`TORNEIO · ${stage.name}`);
+}
+
+document.getElementById("tourButton").addEventListener("click", () => {
+    if (net) return netStatus("O torneio não funciona no online. Recarregue a página para jogar sozinho.");
+    showTourMenu(true);
+});
+document.getElementById("tourBack").addEventListener("click", () => showTourMenu(false));
+document.getElementById("tourStart").addEventListener("click", () => {
+    padMode = false;
+    startTour();
+});
+
+// ajusta a tela final durante o torneio
+function showTourResult() {
+    const again = document.getElementById("againButton");
+    again.textContent = "JOGAR DE NOVO";
+    if (!tour) return;
+    const stage = TOUR_STAGES[tour.stage];
+    const won = (blueWins > redWins ? "blue" : "red") === playerOf(seats[0]).team;
+    const last = tour.stage === TOUR_STAGES.length - 1;
+    document.getElementById("endResult").textContent = won
+        ? (last ? "🏆 CAMPEÃO DO TORNEIO! 🏆" : `${stage.name}: VITÓRIA! PRÓXIMA: ${TOUR_STAGES[tour.stage + 1].name}`)
+        : `${stage.name}: VOCÊ FOI ELIMINADO`;
+    again.textContent = won ? (last ? "NOVO TORNEIO" : "PRÓXIMA FASE") : "TENTAR DE NOVO";
+    tour.next = won ? (last ? 0 : tour.stage + 1) : tour.stage;
+}
+
+const TUTORIAL_STEPS = [
+    { keys: ["Use W A S D para andar e o mouse para olhar.", "Use o analógico para andar e arraste o dedo para olhar.", "Analógico esquerdo anda, direito olha."],
+        done: () => Math.hypot(player.x - tutorial.x, player.z - tutorial.z) > 2.5 },
+    { keys: ["Chegue perto de uma bola e aperte E.", "Chegue perto de uma bola e toque em PEGAR.", "Chegue perto de uma bola e aperte □ / X."],
+        done: () => player.hasBall },
+    { ball: true, keys: ["FINTA: com a bola na mão, aperte E.", "FINTA: com a bola na mão, toque em FINTA.", "FINTA: com a bola na mão, aperte □ / X."],
+        done: () => player.feintTimer > 0 },
+    { ball: true, keys: ["PASSE: olhe para o seu companheiro e aperte Q.", "PASSE: olhe para o seu companheiro e toque em PASSAR.", "PASSE: olhe para o seu companheiro e aperte △ / Y."],
+        done: () => projectiles.some(p => p.passTo) },
+    { ball: true, keys: ["Segure o botão do mouse para carregar e solte para arremessar.", "Segure ARREMESSAR e solte.", "Segure R1 / R2 e solte para arremessar."],
+        done: () => projectiles.some(p => !p.harmless && p.thrower === player && p.strong) },
+    { keys: ["ESQUIVA: segure C para agachar.", "ESQUIVA: toque em AGACHAR.", "ESQUIVA: segure ○ / B para agachar."],
+        done: () => player.crouch > 0.8 },
+    { enemy: true, keys: ["AGARRAR: mãos vazias, olhe para a bola e aperte E quando ela estiver chegando.", "AGARRAR: olhe para a bola e toque em AGARRAR quando ela estiver chegando.", "AGARRAR: olhe para a bola e aperte □ / X quando ela estiver chegando."],
+        done: () => statsOf(player).catches > 0 }
+];
+
+document.getElementById("tutorialButton").addEventListener("click", () => {
+    if (net) return netStatus("O tutorial não funciona no online. Recarregue a página para jogar sozinho.");
+    padMode = false;
+    tour = null;
+    useSettings({ mode: "single", court: "classic", difficulty: "easy", rounds: 1, lives: 1, allyCount: 1, enemyCount: 1 });
+    tutorial = { step: -1, wait: 0, x: 0, z: 0, throwIn: 0 };
+    startFresh();
+    countdown = 0;    // no treino não precisa de contagem
+    messageUI.style.opacity = 0;
+});
+
+function nextTutorialStep() {
+    tutorial.step++;
+    tutorial.x = player.x;
+    tutorial.z = player.z;
+    tutorial.throwIn = 2;
+}
+
+function updateTutorial(delta) {
+    if (!tutorial) return;
+    countdown = 0;
+    if (tutorial.step < 0) nextTutorialStep();
+    player.health = 99;    // no treino ninguém sai
+    // quem for eliminado volta logo, para o treino continuar
+    for (const bot of bots) {
+        if (bot.alive) continue;
+        bot.backIn = (bot.backIn ?? 1.6) - delta;
+        if (bot.backIn > 0) continue;
+        bot.backIn = undefined;
+        standBot(bot, bot.team === player.team ? 3 : 0);
+        updateHUD();
+    }
+    const box = document.getElementById("tutorial");
+    const step = TUTORIAL_STEPS[tutorial.step];
+    const device = touchMode ? 1 : usingPad ? 2 : 0;
+    box.classList.remove("hidden");
+
+    if (!step) {
+        box.querySelector("small").textContent = "TUTORIAL COMPLETO";
+        box.querySelector("span").textContent = "Mandou bem! Voltando para o menu...";
+        tutorial.wait -= delta;
+        if (tutorial.wait <= 0) backToMenu();
+        return;
+    }
+
+    box.querySelector("small").textContent = `PASSO ${tutorial.step + 1} DE ${TUTORIAL_STEPS.length} · ESC OU ❚❚ PARA SAIR`;
+    box.querySelector("span").textContent = step.keys[device];
+
+    if (tutorial.wait > 0) {    // pequena pausa antes do próximo passo
+        box.querySelector("span").textContent = "✔ ISSO!";
+        tutorial.wait -= delta;
+        if (tutorial.wait <= 0) nextTutorialStep();
+        return;
+    }
+    if (step.done()) {
+        tutorial.wait = tutorial.step === TUTORIAL_STEPS.length - 1 ? 0.01 : 1.1;
+        if (tutorial.step === TUTORIAL_STEPS.length - 1) { tutorial.step++; tutorial.wait = 3; }
+        return;
+    }
+
+    player.holdTime = 0;
+    for (const bot of bots) bot.holdTime = 0;
+
+    // passos que precisam de bola na mão
+    if (step.ball && !player.hasBall && !throwAnimation && !projectiles.some(p => p.owner === player.team && !p.harmless)) {
+        player.hasBall = true;
+        updateHUD();
+    }
+
+    // o adversário arremessa devagar para treinar o agarrão
+    const enemy = bots.find(bot => bot.team !== player.team && bot.alive);
+    if (step.enemy && enemy) {
+        if (player.hasBall) { player.hasBall = false; updateHUD(); }
+        tutorial.throwIn -= delta;
+        if (tutorial.throwIn <= 0 && !enemy.throwAnimation) {
+            tutorial.throwIn = 3.2;
+            enemy.hasBall = true;
+            enemy.heldBallMesh.visible = true;
+            enemy.noFeint = true;
+            enemy.focus = player;
+            botThrow(enemy);
+        }
+    }
+}
+
+function endTutorial() {
+    tutorial = null;
+    document.getElementById("tutorial").classList.add("hidden");
+}
+
 // INICIAR PARTIDA
 startButton.addEventListener("click", () => {
     padMode = false;
@@ -4857,7 +5377,13 @@ startButton.addEventListener("click", () => {
 
 // encerra a partida atual e volta para o menu principal
 function backToMenu() {
+    if (document.pointerLockElement) document.exitPointerLock();
+    closePopups();
     netLeave();
+    tour = null;
+    showTourMenu(false);
+    endTutorial();
+    restoreSettings();
     endScreen.classList.add("hidden");
     clearTimeout(endTimeout);
     gameStarted = false;
@@ -4871,6 +5397,7 @@ function backToMenu() {
     configOptions.classList.remove("hidden");
     configNote.classList.remove("hidden");
     document.getElementById("menuButton").classList.add("hidden");
+    showExtras(true);
     startButton.textContent = "INICIAR PARTIDA";
     menuDescription.textContent = firstDescription;
     syncMenu();
@@ -4915,6 +5442,7 @@ function showEndScreen() {
     }));
 
     showStats(winner);
+    showTourResult();
 
     endScreen.classList.remove("hidden", "blue", "red");
     endScreen.classList.add(winner);
@@ -4923,11 +5451,13 @@ function showEndScreen() {
 
 document.getElementById("againButton").addEventListener("click", () => {
     padMode = false;
+    if (tour) { tour.stage = tour.next; return playStage(); }
     beginGame();
 });
 document.getElementById("endMenuButton").addEventListener("click", backToMenu);
 
 function beginGame() {
+    closePopups();
     if (net && net.role === "host" && !isHost()) {
         netStatus("Espere o seu amigo entrar na sala (ou volte a jogar sozinho recarregando a página).");
         return;
@@ -5016,6 +5546,7 @@ touchLayer.addEventListener("pointerdown", event => {
     if (type === "tThrow") startCharge();
     if (type === "tGrab") grabAction();
     if (type === "tJump") jump();
+    if (type === "tPass") passBall();
     if (type === "tCrouch") {
         touchState.crouch = !touchState.crouch;   // um toque agacha, outro levanta
     }
@@ -5069,6 +5600,8 @@ function updateTouch() {
     const grab = document.getElementById("tGrab");
     const reachable = player.alive && !player.hasBall && Boolean(findReachableBall());
     grab.classList.toggle("ready", reachable);
+    document.getElementById("tPass").style.visibility = player.hasBall && [...seats.map(playerOf), ...bots]
+        .some(mate => mate !== player && mate.team === player.team && (mate.alive !== false)) ? "visible" : "hidden";
     grab.textContent = player.hasBall ? "FINTA" : reachable && !ballIncoming() ? "PEGAR" : "AGARRAR";
 }
 
@@ -5114,7 +5647,10 @@ function pauseWithPad() {
 }
 
 function menuItems() {
-    return [...document.querySelectorAll("#menu .widget, #startButton, #menuButton")]
+    const selector = tourMenu.classList.contains("hidden")
+        ? "#gearButton, #settingsPanel .widget, #menu .widget, .subButton, #startButton, #tourButton, #tutorialButton, #menuButton"
+        : "#tourMenu .widget, #tourStart, #tourBack";
+    return [...document.querySelectorAll(selector)]
         .filter(item => item.offsetParent !== null);
 }
 
@@ -5129,11 +5665,11 @@ function navigateMenu(pressed, x, y) {
     const left = pressed(14) || (nudge && x < -0.6);
     const right = pressed(15) || (nudge && x > 0.6);
     const confirm = pressed(0), startPressed = pressed(9);
-    if (!(up || down || left || right || confirm || startPressed)) return;
+    if (!(up || down || left || right || confirm || startPressed || pressed(1))) return;
 
     // começa com o botão de iniciar selecionado
     let index = items.findIndex(item => item.classList.contains("padFocus"));
-    if (index < 0) index = items.indexOf(startButton);
+    if (index < 0) index = Math.max(0, items.findIndex(item => item === startButton || item.id === "tourStart"));
     if (up) index = (index - 1 + items.length) % items.length;
     if (down) index = (index + 1) % items.length;
 
@@ -5152,6 +5688,20 @@ function navigateMenu(pressed, x, y) {
         return;
     }
 
+    const inTour = !tourMenu.classList.contains("hidden");
+    if (inTour) {
+        if (pressed(1) || (confirm && item.id === "tourBack")) showTourMenu(false);
+        else if (startPressed || (confirm && item.id === "tourStart")) {
+            padMode = true;
+            startTour();
+        }
+        return;
+    }
+    if (pressed(1)) closePopups();
+    if (confirm && (item.id === "tourButton" || item.id === "tutorialButton" || item.id === "gearButton" || item.classList.contains("subButton"))) {
+        item.click();
+        return;
+    }
     if (startPressed || (confirm && item === startButton)) {
         padMode = true;
         beginGame();
@@ -5185,7 +5735,7 @@ function updateGamepad(delta) {
         const pressed = i => Boolean(down[i] && !previous[i]);
         if (pressed(0) || pressed(9)) {
             padMode = true;
-            beginGame();
+            if (tour) { tour.stage = tour.next; playStage(); } else beginGame();
         } else if (pressed(1)) {
             backToMenu();
         }
@@ -5247,6 +5797,7 @@ function playWithPad(device, down, delta) {
 
     if (pressed(0)) jump();
     if (pressed(2) || pressed(4) || pressed(6)) grabAction();
+    if (pressed(3)) passBall();
     if (pressed(5) || pressed(7)) startCharge();
     if ((released(5) || released(7)) && !down[5] && !down[7]) releaseThrow();
 }
@@ -5330,6 +5881,7 @@ function animate(time) {
             updateHoldClock(delta);
             updateFaces(delta);
             updateProjectiles(delta);
+            updateTutorial(delta);
         }
 
         eachSeat(() => {
@@ -5541,11 +6093,14 @@ function createMenu() {
     });
 
     const rules = area("rulesRow");
+    // vidas e stamina ficam num submenu ao lado de "você joga aqui"
+    const subMenu = element("div", "popup hidden", root);
+    subMenu.id = "subMenu";
     choices(rules, "rounds", "RODADAS", "rounds", (button, option) => {
         button.textContent = option.value === "1" ? "ÚNICA" : `MD${option.value}`;
         button.title = option.textContent;
     });
-    choices(rules, "lives", "SUAS VIDAS", "hearts", (button, option) => {
+    choices(subMenu, "lives", "SUAS VIDAS", "hearts", (button, option) => {
         button.textContent = "♥";
         button.title = option.textContent;
     });
@@ -5553,13 +6108,74 @@ function createMenu() {
     menuSyncs.push(() => document.querySelectorAll(".hearts .choice")
         .forEach((button, i) => button.classList.toggle("on", i <= lives.selectedIndex)));
     choices(rules, "difficulty", "DIFICULDADE", "levels", (button, option) => button.textContent = option.textContent);
-    choices(rules, "stamina", "STAMINA", "stamina-choice", (button, option) => button.textContent = option.value === "normal" ? "Normal" : "∞");
-    choices(rules, "padSpeed", "MIRA DO CONTROLE", "aim", (button, option) => button.textContent = option.textContent);
+    choices(subMenu, "stamina", "STAMINA", "stamina-choice", (button, option) => button.textContent = option.value === "normal" ? "Normal" : "∞");
+    createSettings(subMenu);
 
-    for (const id of ["myTeam", "skinBlue", "skinRed", "mode", "allyCount", "enemyCount", "court", "rounds", "lives", "difficulty", "padSpeed", "stamina"]) {
+    for (const id of ["mouseSpeed", "myTeam", "skinBlue", "skinRed", "mode", "allyCount", "enemyCount", "court", "rounds", "lives", "difficulty", "padSpeed", "stamina"]) {
         document.getElementById(id).addEventListener("change", syncMenu);
     }
     syncMenu();
+}
+
+// ENGRENAGEM (configurações) e submenu de vidas e stamina
+const SETTING_IDS = ["mouseSpeed", "padSpeed"];
+
+function closePopups() {
+    for (const popup of document.querySelectorAll(".popup")) popup.classList.add("hidden");
+}
+
+function createSettings(subMenu) {
+    const gear = element("button", "", overlay, "⚙");
+    gear.id = "gearButton";
+    gear.type = "button";
+    gear.title = "Configurações";
+    const panel = element("div", "popup hidden configOptions", overlay);
+    panel.id = "settingsPanel";
+    element("h2", "", panel, "CONFIGURAÇÕES");
+    const speed = (button, option) => button.textContent = option.textContent;
+    if (!touchMode) choices(panel, "mouseSpeed", "SENSIBILIDADE DO MOUSE", "aim", speed);
+    choices(panel, "padSpeed", touchMode ? "SENSIBILIDADE DA MIRA" : "MIRA DO CONTROLE", "aim", speed);
+    gear.addEventListener("click", () => {
+        const opening = panel.classList.contains("hidden");
+        closePopups();
+        panel.classList.toggle("hidden", !opening);
+    });
+
+    // um botão em cada coluna; só aparece no time em que você está
+    for (const [i, pick] of [...document.querySelectorAll(".teamPick")].entries()) {
+        const toggle = element("button", "choice subButton", pick, "♥ VIDAS E STAMINA ▾");
+        toggle.type = "button";
+        toggle.addEventListener("click", () => {
+            const opening = subMenu.classList.contains("hidden") || subMenu.parentNode !== pick;
+            closePopups();
+            pick.append(subMenu);
+            subMenu.classList.toggle("hidden", !opening);
+        });
+        menuSyncs.push(() => {
+            const mine = document.getElementById("myTeam").value === (i ? "red" : "blue");
+            toggle.classList.toggle("hidden", !mine);
+            if (!mine && subMenu.parentNode === pick) subMenu.classList.add("hidden");
+        });
+    }
+
+    // clicar fora fecha
+    overlay.addEventListener("click", event => {
+        if (!event.target.closest(".popup, .subButton, #gearButton")) closePopups();
+    });
+
+    // lembra a sensibilidade neste aparelho
+    for (const id of SETTING_IDS) {
+        const select = document.getElementById(id);
+        try {
+            const saved = localStorage.getItem(`queimada-${id}`);
+            if (saved && [...select.options].some(option => option.value === saved)) select.value = saved;
+        } catch {}
+    }
+    menuSyncs.push(() => {
+        for (const id of SETTING_IDS) {
+            try { localStorage.setItem(`queimada-${id}`, document.getElementById(id).value); } catch {}
+        }
+    });
 }
 
 // ---------- MULTIPLAYER ONLINE (primeiro teste, 2 pessoas) ----------
@@ -5705,7 +6321,7 @@ function hostReceive(message) {
         Object.assign(seat.input, message.input);
         withSeat(seat, () => { yaw = message.yaw; pitch = message.pitch; });
     } else if (message.t === "act") {
-        const action = { jump, grab: grabAction, charge: startCharge, release: releaseThrow }[message.a];
+        const action = { jump, grab: grabAction, pass: passBall, charge: startCharge, release: releaseThrow }[message.a];
         if (action && gameStarted) withSeat(seat, action);
     }
 }
@@ -5803,6 +6419,7 @@ function guestStart(message) {
         configNote.classList.add("hidden");
         startButton.textContent = "ENTRAR NA QUADRA";
         document.getElementById("menuButton").classList.remove("hidden");
+        showExtras(false);
         menuDescription.textContent = "A partida começou! Você é o jogador 2.";
     }
 }
@@ -5948,6 +6565,9 @@ function guestBalls(state, delta) {
         shot.previousPosition.copy(shot.position);
         shot.position.set(x, y, z);
         shot.velocity.set(vx, vy, vz);
+        // o desenho da bola segue a posição e continua andando até chegar o próximo pacote
+        shot.age = state === net.drawn ? Math.min((shot.age || 0) + delta, 0.08) : 0;
+        shot.mesh.position.copy(shot.position).addScaledVector(shot.velocity, rolling ? 0 : shot.age);
         Object.assign(shot, { harmless, owner, strong, bounced, rolling, squash, low });
     }
     for (const [id, shot] of net.shots) {
@@ -5957,6 +6577,7 @@ function guestBalls(state, delta) {
         }
     }
     projectiles = [...net.shots.values()];
+    net.drawn = state;
 }
 
 function guestFrame(delta) {
@@ -6056,6 +6677,7 @@ if (touchMode) {
     matchMedia("(orientation: portrait)").addEventListener("change", event => event.matches && pause());
 }
 createMenu();
+createTourMenu();
 saveSeat(activeSeat);
 resetGame();
 requestAnimationFrame(animate);
