@@ -321,7 +321,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.39</div>
+    <div id="version">v2.41</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -372,8 +372,8 @@ button.extra:hover { background: #fff3b0; }
             </div>
             <select id="stamina"><option value="normal" selected>Normal</option><option value="infinite">Infinita</option></select>
             <select id="myTeam"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
-            <select id="skinBlue"><option value="mix">Misturado</option><option value="classic" selected>Clássico</option><option value="ninja">Ninja</option><option value="robot">Robô</option><option value="astro">Astronauta</option><option value="zombie">Zumbi</option><option value="punk">Roqueiro</option><option value="cat">Gato</option><option value="king">Rei</option></select>
-            <select id="skinRed"><option value="mix">Misturado</option><option value="classic" selected>Clássico</option><option value="ninja">Ninja</option><option value="robot">Robô</option><option value="astro">Astronauta</option><option value="zombie">Zumbi</option><option value="punk">Roqueiro</option><option value="cat">Gato</option><option value="king">Rei</option></select>
+            <select id="skinBlue"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option></select>
+            <select id="skinRed"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option></select>
             <div class="configField">
                 <label for="rounds">PARTIDA</label>
                 <select id="rounds">
@@ -1906,79 +1906,89 @@ const browGeometry = new THREE.BoxGeometry(0.19, 0.045, 0.05);
 const crossGeometry = new THREE.BoxGeometry(0.22, 0.05, 0.04);
 const mouthGeometry = new THREE.SphereGeometry(0.09, 12, 10);
 
-function createFace(head) {
-    const face = { eyes: [], brows: [], crosses: [], mood: "normal" };
-
-    for (const side of [-1, 1]) {
-        const eye = new THREE.Mesh(eyeGeometry, faceWhite);
-        eye.position.set(side * 0.16, 0.04, 0.395);
-        eye.scale.z = 0.65;
-        eye.add(addOutline(new THREE.Mesh(eyeGeometry, faceWhite), 1.1));
-        const pupil = new THREE.Mesh(pupilGeometry, faceBlack);
-        pupil.position.z = 0.1;
-        eye.add(pupil);
-        const glint = new THREE.Mesh(pupilGeometry, faceWhite);    // brilho no olhar
-        glint.position.set(0.02, 0.025, 0.14);
-        glint.scale.setScalar(0.32);
-        eye.add(glint);
-        head.add(eye);
-        face.eyes.push(eye);
-
-        const brow = new THREE.Mesh(browGeometry, faceBlack);
-        brow.position.set(side * 0.17, 0.2, 0.43);
-        head.add(brow);
-        face.brows.push(brow);
-
-        const cross = new THREE.Group();
-        cross.position.set(side * 0.16, 0.04, 0.45);
-        for (const angle of [Math.PI / 4, -Math.PI / 4]) {
-            const bar = new THREE.Mesh(crossGeometry, faceBlack);
-            bar.rotation.z = angle;
-            cross.add(bar);
+// rosto desenhado: olhos grandes, sobrancelhas grossas e boca pequena
+const faceTextures = {};
+function faceTexture(mood) {
+    return faceTextures[mood] || (faceTextures[mood] = canvasTexture(512, 416, c => {
+        c.scale(2, 2);
+        c.lineCap = c.lineJoin = "round";
+        const ink = "#24130d";
+        const oval = (x, y, rx, ry, color) => {
+            c.fillStyle = color;
+            c.beginPath();
+            c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+            c.fill();
+        };
+        const line = (width, ...points) => {
+            c.strokeStyle = ink;
+            c.lineWidth = width;
+            c.beginPath();
+            c.moveTo(points[0], points[1]);
+            if (points.length === 6) c.quadraticCurveTo(points[2], points[3], points[4], points[5]);
+            else c.lineTo(points[2], points[3]);
+            c.stroke();
+        };
+        for (const side of [-1, 1]) {
+            const x = 128 + side * 46, y = 95;
+            if (mood === "blink") {
+                line(9, x - 23, y + 4, x, y + 16, x + 23, y + 4);
+            } else if (mood === "dead") {
+                line(9, x - 15, y - 15, x + 15, y + 15);
+                line(9, x + 15, y - 15, x - 15, y + 15);
+                continue;
+            } else if (mood === "hurt") {    // olhos fechados com força: > <
+                line(9, x + side * 17, y - 12, x - side * 13, y);
+                line(9, x - side * 13, y, x + side * 17, y + 12);
+            } else {
+                const big = mood === "scared" ? 1.18 : 1;
+                oval(x, y, 24 * big, 27 * big, "#ffffff");
+                const small = mood === "scared" ? 0.6 : 1;
+                oval(x - side * 4, y + 3, 17 * small, 20 * small, "#6b3a1c");
+                oval(x - side * 4, y + 3, 9 * small, 11 * small, "#160b07");
+                oval(x - side * 4 + 7, y - 5, 6 * small, 6 * small, "#ffffff");
+                oval(x - side * 4 - 6, y + 11, 3 * small, 3 * small, "#ffffff");
+                line(8, x - 25 * big, y - 14 * big, x, y - 37 * big, x + 25 * big, y - 14 * big);
+                if (mood === "tired") {    // pálpebra pesada
+                    c.fillStyle = "rgba(120,70,50,.95)";
+                    c.fillRect(x - 27, y - 30, 54, 28);
+                    line(7, x - 26, y - 2, x + 26, y - 2);
+                }
+            }
+            // sobrancelha: baixa no meio (marrento); levantada no susto
+            const inner = mood === "scared" ? 38 : mood === "angry" ? 75 : mood === "tired" || mood === "hurt" ? 47 : 66;
+            const outer = mood === "scared" ? 52 : mood === "angry" ? 44 : mood === "tired" || mood === "hurt" ? 62 : 50;
+            c.fillStyle = ink;
+            c.beginPath();
+            c.moveTo(x - side * 27, inner - 7);
+            c.lineTo(x + side * 29, outer - 4);
+            c.lineTo(x + side * 27, outer + 5);
+            c.lineTo(x - side * 25, inner + 10);
+            c.closePath();
+            c.fill();
         }
-        cross.visible = false;
-        head.add(cross);
-        face.crosses.push(cross);
-    }
+        line(5, 122, 127, 128, 132, 135, 127);    // nariz
+        if (mood === "scared") oval(128, 164, 12, 16, "#5a1f1a");
+        else if (mood === "angry") {
+            oval(128, 162, 24, 12, "#5a1f1a");
+            c.fillStyle = "#ffffff";
+            c.fillRect(111, 153, 34, 7);
+        } else if (mood === "dead" || mood === "hurt") line(7, 110, 166, 128, 146, 146, 166);
+        else if (mood === "tired") oval(128, 162, 11, 9, "#5a1f1a");
+        else line(6, 112, 163, 128, 154, 144, 163);
+    }));
+}
 
-    face.mouth = new THREE.Mesh(mouthGeometry, faceBlack);
-    face.mouth.position.set(0, -0.2, 0.39);
-    head.add(face.mouth);
-    setMood(face, "normal");
-    return face;
+const facePatch = new THREE.SphereGeometry(0.4535, 40, 28, Math.PI * 0.17, Math.PI * 0.66, Math.PI * 0.25, Math.PI * 0.53);
+
+function createFace(head) {
+    const material = new THREE.MeshBasicMaterial({ map: faceTexture("normal"), transparent: true, depthWrite: false, color: 0xf6eeea });
+    head.add(new THREE.Mesh(facePatch, material));
+    return { material, mood: "normal", blink: 1 + Math.random() * 3 };
 }
 
 function setMood(face, mood) {
     face.mood = mood;
-    const dead = mood === "dead";
-
-    face.eyes.forEach(eye => {
-        eye.visible = !dead;
-        const size = mood === "scared" ? 1.35 : 1;
-        eye.scale.set(size, size, size * 0.65);
-    });
-    face.crosses.forEach(cross => cross.visible = dead);
-    face.brows.forEach((brow, i) => {
-        const side = i === 0 ? -1 : 1;
-        brow.visible = !dead;
-        brow.position.y = mood === "scared" ? 0.29 : mood === "angry" ? 0.15 : 0.2;
-        brow.rotation.z = mood === "angry" ? side * 0.5 : mood === "scared" ? -side * 0.3 : 0;
-    });
-
-    if (mood === "scared") face.mouth.scale.set(1, 1.3, 0.5);
-    else if (mood === "angry") face.mouth.scale.set(1.6, 0.6, 0.5);
-    else if (dead) face.mouth.scale.set(1.2, 0.8, 0.5);
-    else face.mouth.scale.set(1.3, 0.35, 0.5);
-
-    // olhos apertados na dor, caídos no cansaço
-    if (mood === "hurt" || mood === "tired") {
-        face.eyes.forEach(eye => eye.scale.set(1, mood === "hurt" ? 0.25 : 0.55, 0.65));
-        face.brows.forEach((brow, index) => {
-            brow.position.y = mood === "hurt" ? 0.15 : 0.18;
-            brow.rotation.z = (index === 0 ? 1 : -1) * 0.4;
-        });
-        face.mouth.scale.set(1, mood === "hurt" ? 1.4 : 1, 0.5);
-    }
+    face.material.map = faceTexture(mood);
 }
 
 // encara o adversário mais próximo e atualiza a expressão
@@ -2137,14 +2147,18 @@ function animateBallShape(projectile, delta) {
 
 // PERSONAGENS DOS DOIS TIMES
 const SKINS = {
-    classic: { name: "Clássico", skin: 0xffc49c },
-    ninja:   { name: "Ninja", skin: 0xf2b28a, pants: 0x1b1b24 },
-    robot:   { name: "Robô", skin: 0xb9c6d4, pants: 0x6b7787, shoe: 0xffc93c },
-    astro:   { name: "Astronauta", skin: 0xc98a5e, pants: 0xf0f0f0, shoe: 0x9aa4b5 },
-    zombie:  { name: "Zumbi", skin: 0x93c85a, pants: 0x5b4a7a, shoe: 0x6b4b2a },
-    punk:    { name: "Roqueiro", skin: 0x8d5a3b, pants: 0x151515, shoe: 0xd84a4a },
-    cat:     { name: "Gato", skin: 0xf2a23a, pants: 0x2d3a4d },
-    king:    { name: "Rei", skin: 0xffc49c, pants: 0x6a3fa0, shoe: 0xffc93c }
+    capboy:  { name: "Boné", skin: 0xe0a070, top: "team", pants: 0x1b1b24, shoe: "team" },
+    gamer:   { name: "Gamer", skin: 0xe8ad80, top: 0x20222e, pants: 0x20222e, shoe: 0x2a2d3c, glove: 0x15161e, hair: 0x14141c },
+    basket:  { name: "Basquete", skin: 0x8d5536, top: "team", pants: 0xd63a3a, shoe: "team", arm: "skin", shin: "skin", number: 23, hair: 0x1a1210 },
+    urban:   { name: "Mascarado", skin: 0xf0bd96, top: 0x2b2145, pants: 0x1d1a2b, shoe: 0x7a4fd0, glove: 0x3a2a66, hair: 0xe8ecf5 },
+    chicken: { name: "Galinha", skin: 0xe8ad80, top: 0xffc928, pants: 0xffc928, shoe: 0xff9a1f },
+    coach:   { name: "Vovô", skin: 0xf2b793, top: "team", pants: 0x26396e, shoe: 0xf4f4f4, hair: 0xf4f4f6 },
+    bunny:   { name: "Coelho", skin: 0xf0bd96, top: 0xff9ec8, pants: 0xff9ec8, shoe: 0xffc4dd },
+    disco:   { name: "Disco", skin: 0xb9774c, top: 0x7a35c9, pants: 0x6a2bb5, shoe: 0xf2c230, hair: 0x161012 },
+    knight:  { name: "Cavaleiro", skin: 0xaab4c2, top: 0xaab4c2, pants: 0x8b95a5, shoe: 0x9aa4b4, glove: 0x8b95a5 },
+    astro:   { name: "Astronauta", skin: 0xf2f4f8, top: 0xf2f4f8, pants: 0xf2f4f8, shoe: 0xd5dae4, glove: 0xd5dae4 },
+    ninja:   { name: "Ninja", skin: 0xd99a70, top: 0x1c1c24, pants: 0x1c1c24, shoe: 0x26262f, glove: 0x15151b },
+    pirate:  { name: "Pirata", skin: 0xd99a70, top: 0xc4282f, pants: 0x1b1b22, shoe: 0xb8742c, hair: 0x1a1210 }
 };
 const SKIN_IDS = Object.keys(SKINS);
 
@@ -2161,87 +2175,246 @@ function part(parent, geometry, material, x, y, z, outline = 0) {
     return mesh;
 }
 
-// enfeites de cada visual (coordenadas em relação ao centro da cabeça)
+// enfeites de cada visual (coordenadas em relação ao centro da cabeça).
+// são só visuais: a hitbox é a mesma para todos
 function dressHead(head, id, index, teamColor) {
-    const hairColor = [0x4a2c17, 0x151515, 0xd9902f, 0xa33a20][index % 4];
-    const cap = (color, angle = 0.32) => {
-        const hair = part(head, new THREE.SphereGeometry(0.47, 24, 12, 0, Math.PI * 2, 0, Math.PI * angle), toon(color), 0, 0, 0);
-        hair.rotation.x = -0.25;
+    const look = SKINS[id];
+    const ball = (color, radius, x, y, z, sx = 1, sy = 1, sz = 1, outline = true) => {
+        const mesh = shaped(head, new THREE.SphereGeometry(radius, 20, 14), skinToon(color), x, y, z, outline);
+        mesh.scale.set(sx, sy, sz);
+        return mesh;
     };
-    const cone = (color, radius, height, x, y, z, tiltZ = 0, tiltX = 0) => {
-        const mesh = part(head, new THREE.ConeGeometry(radius, height, 10), toon(color), x, y, z, 1.12);
-        mesh.rotation.set(tiltX, 0, tiltZ);
+    const dome = (color, radius, angle, tilt = -0.25) => {
+        const mesh = part(head, new THREE.SphereGeometry(radius, 32, 14, 0, Math.PI * 2, 0, Math.PI * angle), skinToon(color), 0, 0, 0);
+        mesh.material.side = THREE.DoubleSide;
+        mesh.rotation.x = tilt;
+        return mesh;
+    };
+    const ring = (color, radius, tube, y, z = 0, tilt = 0) => {
+        const mesh = shaped(head, new THREE.TorusGeometry(radius, tube, 10, 32), skinToon(color), 0, y, z, false);
+        mesh.rotation.x = Math.PI / 2 + tilt;
+        return mesh;
+    };
+    const cone = (color, radius, height, x, y, z, rx = 0, rz = 0) => {
+        const mesh = shaped(head, new THREE.ConeGeometry(radius, height, 12), skinToon(color), x, y, z);
+        mesh.rotation.set(rx, 0, rz);
+        return mesh;
+    };
+    // capuz: cobre atrás, lados, alto e queixo, deixando o rosto de fora
+    const hood = (color, gap, top = 0.27, chin = 0.76) => {
+        const material = skinToon(color);
+        material.side = THREE.DoubleSide;
+        const piece = (p0, pl, t0, tl) => part(head, new THREE.SphereGeometry(0.485, 32, 20, p0, pl, t0, tl), material, 0, 0, 0);
+        piece(Math.PI / 2 + gap, Math.PI * 2 - gap * 2, 0, Math.PI);
+        piece(Math.PI / 2 - gap, gap * 2, 0, Math.PI * top);
+        piece(Math.PI / 2 - gap, gap * 2, Math.PI * chin, Math.PI * (1 - chin));
+    };
+    const locks = (color, list) => {
+        for (const [x, y, z, size] of list) ball(color, size, x, y, z, 1, 1, 1, false);
+    };
+    const shortHair = color => {
+        dome(color, 0.472, 0.3);
+        locks(color, [[-0.2, 0.37, 0.22, 0.11], [0, 0.41, 0.24, 0.12], [0.2, 0.37, 0.22, 0.11], [0, 0.46, 0.02, 0.16], [0, 0.3, -0.3, 0.17]]);
     };
 
-    if (id === "classic") {
-        cap(hairColor, 0.3);
-        // mechas arredondadas na franja e no alto
-        const hair = skinToon(hairColor);
-        for (const [x, y, z, size, tilt] of [[-0.2, 0.36, 0.23, 0.12, 0.5], [-0.04, 0.4, 0.25, 0.14, 0.3], [0.14, 0.38, 0.23, 0.12, -0.2],
-            [0.02, 0.46, 0.04, 0.17, 0], [-0.22, 0.4, -0.05, 0.14, 0.4], [0.23, 0.39, -0.06, 0.14, -0.4], [0, 0.34, -0.29, 0.16, 0]]) {
-            const lock = shaped(head, new THREE.SphereGeometry(size, 18, 14), hair, x, y, z, false);
-            lock.scale.set(1.25, 0.65, 1);
-            lock.rotation.z = tilt;
+    // mecha pontuda caindo sobre a testa: [x, y, z, giro lateral]
+    const fringe = (color, list, size = 0.11) => {
+        for (const [x, y, z, lean] of list) {
+            const tuft = cone(color, size, size * 2.6, x, y, z, Math.PI - 0.5, lean);
+            tuft.scale.z = 0.6;
         }
-    } else if (id === "ninja") {
-        cap(0x1b1b24, 0.36);
-        const band = part(head, new THREE.TorusGeometry(0.435, 0.055, 8, 32), toon(teamColor), 0, 0.27, -0.02);
-        band.rotation.x = Math.PI / 2 - 0.12;
+    };
+    const hairBase = color => {    // laterais e nuca, sem passar pelo queixo
+        const material = skinToon(color);
+        material.side = THREE.DoubleSide;
+        part(head, new THREE.SphereGeometry(0.478, 32, 16, Math.PI / 2 + 1.15, Math.PI * 2 - 2.3, 0, Math.PI * 0.64), material, 0, 0, 0);
+    };
+
+    if (id === "capboy") {
+        hairBase(0x1c1412);
+        fringe(0x1c1412, [[-0.22, 0.31, 0.36, -0.55], [-0.06, 0.32, 0.4, -0.35]], 0.09);
+        locks(0x1c1412, [[-0.25, 0.34, 0.24, 0.1], [-0.08, 0.37, 0.3, 0.09], [0.36, 0.2, 0.1, 0.1], [-0.36, 0.2, 0.1, 0.1]]);
+        dome(teamColor, 0.51, 0.33, -0.12);
+        ring(teamColor, 0.435, 0.03, 0.26, -0.03, -0.12);
+        ball(teamColor, 0.22, 0, 0.24, -0.46, 1.1, 0.22, 1);     // aba virada para trás
+        ball(teamColor, 0.05, 0, 0.5, -0.1);
+    } else if (id === "gamer") {
+        hairBase(look.hair);
+        shortHair(look.hair);
+        for (const [x, y, z, rx, rz] of [[-0.24, 0.52, 0.08, 0.3, 0.8], [-0.05, 0.6, 0.12, 0.5, 0.3], [0.16, 0.57, 0.1, 0.4, -0.5], [0.3, 0.46, 0, 0, -1.1], [-0.1, 0.56, -0.15, -0.5, 0.4], [0.14, 0.52, -0.2, -0.7, -0.4]]) {
+            cone(look.hair, 0.15, 0.3, x, y, z, rx, rz);
+        }
+        fringe(look.hair, [[0.18, 0.34, 0.37, 0.7]]);
+        const visor = part(head, new THREE.SphereGeometry(0.505, 32, 8, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.39, Math.PI * 0.16),
+            new THREE.MeshBasicMaterial({ color: 0x39c8ff, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), 0, 0, 0);
+        visor.renderOrder = 1;
+        const band = shaped(head, new THREE.TorusGeometry(0.5, 0.045, 8, 32, Math.PI), skinToon(0x20222e), 0, 0, -0.04, false);
+        band.rotation.z = 0;
         for (const side of [-1, 1]) {
-            const tail = part(head, new THREE.BoxGeometry(0.09, 0.42, 0.03), toon(teamColor), side * 0.1, 0.12, -0.52, 1.1);
-            tail.rotation.set(0.7, 0, side * 0.35);
+            ball(0x20222e, 0.17, side * 0.49, -0.02, -0.03, 0.6, 1, 1);
+            ball(teamColor, 0.1, side * 0.57, -0.02, -0.03, 0.5, 1, 1, false);
         }
-        part(head, new THREE.SphereGeometry(0.462, 24, 10, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.6, Math.PI * 0.24), toon(0x1b1b24), 0, 0, 0);
-    } else if (id === "robot") {
-        part(head, new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), toon(0x6b7787), 0, 0.55, 0);
-        part(head, new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: teamColor }), 0, 0.73, 0, 1.2);
+    } else if (id === "basket") {
+        dome(look.hair, 0.475, 0.34);
+        for (let i = 0; i < 26; i++) {
+            const angle = i * 2.4, lift = 0.1 + (i % 4) * 0.19;
+            ball(look.hair, 0.11, Math.sin(angle) * Math.sin(lift) * 0.45, Math.cos(lift) * 0.47, Math.cos(angle) * Math.sin(lift) * 0.4 - 0.08, 1, 1, 1, false);
+        }
+        ring(0xf6f6f6, 0.455, 0.075, 0.27, -0.01, -0.1);
+    } else if (id === "urban") {
+        hairBase(look.hair);
+        dome(look.hair, 0.475, 0.32);
+        fringe(look.hair, [[-0.2, 0.33, 0.37, -0.7], [0.02, 0.35, 0.41, -0.5], [0.22, 0.33, 0.37, -0.3]], 0.13);
+        for (const [x, y, z, rx, rz] of [[0, 0.55, 0.12, 0.7, 0], [-0.22, 0.5, 0.1, 0.5, 0.7], [0.22, 0.5, 0.1, 0.5, -0.7], [-0.1, 0.57, -0.1, -0.2, 0.3],
+            [0.14, 0.56, -0.12, -0.3, -0.4], [0, 0.42, -0.34, -1.1, 0], [-0.36, 0.33, -0.1, 0, 1.2], [0.36, 0.33, -0.1, 0, -1.2], [-0.14, 0.4, 0.34, 1.7, 0.5]]) {
+            cone(look.hair, 0.13, 0.34, x, y, z, rx, rz);
+        }
+        part(head, new THREE.SphereGeometry(0.466, 32, 12, Math.PI * 0.08, Math.PI * 0.84, Math.PI * 0.57, Math.PI * 0.27), skinToon(0x17171f), 0, 0, 0);
+    } else if (id === "chicken") {
+        hood(0xf8f6ee, 0.85);
+        for (const [z, size] of [[0.14, 0.11], [-0.02, 0.15], [-0.18, 0.11]]) ball(0xe0352b, size, 0, 0.56, z, 0.6, 1.1, 1);
+        cone(0xffb51f, 0.12, 0.24, 0, 0.34, 0.5, Math.PI / 2 + 0.35);
+        ball(0xe0352b, 0.1, -0.06, -0.34, 0.38, 0.9, 1.2, 0.7);
+        ball(0xe0352b, 0.1, 0.06, -0.34, 0.38, 0.9, 1.2, 0.7);
+    } else if (id === "coach") {
+        dome(look.hair, 0.468, 0.2, -0.5);
+        locks(look.hair, [[-0.4, 0.2, -0.05, 0.16], [0.4, 0.2, -0.05, 0.16], [-0.3, 0.15, -0.3, 0.2], [0.3, 0.15, -0.3, 0.2], [0, 0.18, -0.38, 0.2],
+            [-0.12, 0.45, 0.14, 0.13], [0.09, 0.47, 0.1, 0.15]]);
+        ball(look.hair, 0.1, -0.11, -0.14, 0.43, 1.45, 0.7, 0.7);
+        ball(look.hair, 0.1, 0.11, -0.14, 0.43, 1.45, 0.7, 0.7);
+        ball(look.hair, 0.13, 0, -0.34, 0.33, 1.3, 0.8, 0.8, false);
+    } else if (id === "bunny") {
+        hood(look.top, 0.82);
         for (const side of [-1, 1]) {
-            const bolt = part(head, new THREE.CylinderGeometry(0.14, 0.14, 0.14, 14), toon(teamColor), side * 0.46, 0, 0, 1.12);
-            bolt.rotation.z = Math.PI / 2;
+            const ear = ball(look.top, 0.14, side * 0.22, 0.72, -0.05, 0.85, 2.5, 0.6);
+            ear.rotation.z = -side * 0.22;
+            const inner = ball(0xff6fa8, 0.07, side * 0.22, 0.72, 0.03, 0.85, 3.6, 0.4, false);
+            inner.rotation.z = -side * 0.22;
         }
-        cap(0x8795a8, 0.24);
-    } else if (id === "astro") {
-        part(head, new THREE.SphereGeometry(0.62, 24, 18), new THREE.MeshBasicMaterial({
-            color: 0xbfeaff, transparent: true, opacity: 0.18, depthWrite: false
-        }), 0, 0.02, 0);
-        const collar = part(head, new THREE.TorusGeometry(0.4, 0.09, 10, 28), toon(0xf0f0f0), 0, -0.45, 0, 1);
-        collar.rotation.x = Math.PI / 2;
-        part(head, new THREE.SphereGeometry(0.07, 10, 8), toon(teamColor), 0.44, 0.44, 0, 1.15);
-    } else if (id === "zombie") {
-        for (let i = 0; i < 6; i++) {
-            cone(0x39452a, 0.07, 0.24, Math.sin(i * 1.9) * 0.22, 0.46, Math.cos(i * 2.3) * 0.18, Math.sin(i * 3) * 0.6);
+    } else if (id === "disco") {
+        hairBase(look.hair);
+        dome(look.hair, 0.475, 0.3);
+        ball(look.hair, 0.5, 0, 0.36, -0.14, 1.15, 0.9, 0.95);
+        for (let i = 0; i < 18; i++) {
+            const angle = i / 18 * Math.PI * 2, y = 0.36 + (i % 3 - 1) * 0.17;
+            ball(look.hair, 0.17, Math.sin(angle) * 0.47, y, Math.cos(angle) * 0.34 - 0.16, 1, 1, 1, false);
         }
-        const stitch = toon(0x39452a);
-        part(head, new THREE.BoxGeometry(0.22, 0.025, 0.02), stitch, -0.2, -0.08, 0.41);
-        for (const x of [-0.26, -0.2, -0.14]) part(head, new THREE.BoxGeometry(0.02, 0.09, 0.02), stitch, x, -0.08, 0.412);
-    } else if (id === "punk") {
-        for (let i = 0; i < 6; i++) {
-            const angle = -0.6 + i * 0.38;
-            cone(teamColor, 0.09, 0.34, 0, Math.cos(angle) * 0.54, -Math.sin(angle) * 0.54, 0, -angle);
-        }
-        part(head, new THREE.TorusGeometry(0.07, 0.018, 8, 16), toon(0xffc93c), 0.45, -0.12, 0);
-    } else if (id === "cat") {
+        locks(look.hair, [[-0.22, 0.46, 0.22, 0.17], [0, 0.52, 0.22, 0.18], [0.22, 0.46, 0.22, 0.17]]);
+        const lens = new THREE.MeshBasicMaterial({ color: 0x8a46e0, transparent: true, opacity: 0.6 });
+        const frame = skinToon(0x6a22c0);
         for (const side of [-1, 1]) {
-            cone(0xf2a23a, 0.16, 0.3, side * 0.25, 0.46, 0, -side * 0.35);
-            cone(0xffb3c1, 0.08, 0.17, side * 0.245, 0.45, 0.1, -side * 0.35);
-            for (const y of [-0.08, -0.15]) {
-                const whisker = part(head, new THREE.BoxGeometry(0.26, 0.012, 0.012), faceBlack, side * 0.3, y, 0.39);
-                whisker.rotation.set(0, side * 0.55, side * (y + 0.115) * 4);
+            part(head, new THREE.BoxGeometry(0.24, 0.17, 0.01), lens, side * 0.165, 0.04, 0.52).renderOrder = 1;
+            for (const [w, h, x, y] of [[0.28, 0.035, 0, 0.1], [0.28, 0.035, 0, -0.1], [0.035, 0.2, -0.125, 0], [0.035, 0.2, 0.125, 0]]) {
+                part(head, new THREE.BoxGeometry(w, h, 0.04), frame, side * 0.165 + x, 0.04 + y, 0.52);
             }
         }
-        part(head, new THREE.SphereGeometry(0.05, 10, 8), toon(0xff7a9a), 0, -0.08, 0.45);
-    } else if (id === "king") {
-        cap(hairColor, 0.28);
-        part(head, new THREE.CylinderGeometry(0.27, 0.25, 0.16, 20, 1, true), toon(0xffc93c, { side: THREE.DoubleSide }), 0, 0.47, 0);
-        for (let i = 0; i < 6; i++) {
-            const angle = i / 6 * Math.PI * 2;
-            cone(0xffc93c, 0.07, 0.18, Math.sin(angle) * 0.25, 0.63, Math.cos(angle) * 0.25);
+        part(head, new THREE.BoxGeometry(0.08, 0.035, 0.04), frame, 0, 0.11, 0.52);
+    } else if (id === "knight") {
+        const steel = 0xc3ccd8;
+        hood(steel, 0.85, 0.3, 0.8);
+        ball(steel, 0.1, 0, 0.47, 0, 1.2, 0.8, 3);
+        part(head, new THREE.SphereGeometry(0.5, 24, 8, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.56, Math.PI * 0.24), skinToon(steel), 0, 0, 0);
+        // viseira gradeada na frente dos olhos
+        const bar = skinToon(0x9aa4b4);
+        for (const y of [0.15, -0.09]) part(head, new THREE.TorusGeometry(0.5, 0.035, 8, 24, Math.PI * 0.56), bar, 0, y, 0).rotation.set(Math.PI / 2, 0, Math.PI * 0.22);
+        for (const x of [-0.29, 0, 0.29]) part(head, new THREE.BoxGeometry(0.04, 0.3, 0.04), bar, x, 0.03, Math.sqrt(0.25 - x * x));
+        for (const [y, z, size] of [[0.62, -0.02, 0.15], [0.68, -0.2, 0.17], [0.6, -0.4, 0.15], [0.44, -0.54, 0.12]]) ball(teamColor, size, 0, y, z, 0.6, 1, 1.1);
+    } else if (id === "astro") {
+        ball(0xf2f4f8, 0.58, 0, 0.02, -0.03);
+        ball(0x173a9e, 0.45, 0, 0.02, 0.2, 1.08, 0.85, 0.92, false);
+        ball(0x7fd4ff, 0.07, -0.19, 0.19, 0.565, 1.4, 0.8, 0.4, false);
+        ring(0x9aa4b5, 0.34, 0.07, -0.44);
+        for (const side of [-1, 1]) ball(teamColor, 0.14, side * 0.57, 0, -0.03, 0.55, 1, 1);
+    } else if (id === "ninja") {
+        hood(look.top, 0.9, 0.37, 0.55);
+        ring(0xd4272d, 0.45, 0.065, 0.23, -0.005, -0.08);
+        for (const side of [-1, 1]) {
+            const tail = part(head, new THREE.BoxGeometry(0.09, 0.4, 0.03), skinToon(0xd4272d), side * 0.1, 0.06, -0.56);
+            tail.rotation.set(0.7, 0, side * 0.35);
         }
-        part(head, new THREE.SphereGeometry(0.05, 10, 8), toon(0xd84a4a), 0, 0.47, 0.27);
+    } else if (id === "pirate") {
+        const black = 0x17151a;
+        hairBase(look.hair);
+        dome(black, 0.49, 0.3, -0.2);
+        ball(black, 0.48, 0, 0.33, -0.02, 1.35, 0.14, 1.1);
+        ball(black, 0.3, 0, 0.45, 0, 1.25, 0.8, 1);
+        ring(0xf2c230, 0.33, 0.025, 0.4);
+        ball(0xf4f4f4, 0.085, 0, 0.53, 0.29, 1, 0.9, 0.5, false);
+        for (const side of [-1, 1]) {
+            part(head, new THREE.BoxGeometry(0.2, 0.025, 0.02), faceWhite, 0, 0.45, 0.33).rotation.z = side * 0.6;
+        }
+        ball(black, 0.11, 0.16, 0.04, 0.47, 1, 1, 0.3, false);   // tapa-olho
+        ring(black, 0.455, 0.018, 0.1, 0, -0.3);
+        ball(look.hair, 0.22, 0, -0.34, 0.27, 1.35, 0.85, 0.85);
+        ball(look.hair, 0.09, -0.11, -0.14, 0.43, 1.4, 0.6, 0.7, false);
+        ball(look.hair, 0.09, 0.11, -0.14, 0.43, 1.4, 0.6, 0.7, false);
     }
 }
 
 const HIP_HEIGHT = 0.62;
+
+// ---------- ROUPAS ----------
+// cada personagem tem um corpo diferente, não só outra cor
+function buildOutfit(torso, id, m) {
+    const add = (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1, outline = true) => {
+        const mesh = shaped(torso, geometry, material, x, y, z, outline);
+        mesh.scale.set(sx, sy, sz);
+        return mesh;
+    };
+    const ball = (material, radius, x, y, z, sx, sy, sz, outline) => add(new THREE.SphereGeometry(radius, 20, 14), material, x, y, z, sx, sy, sz, outline);
+    const bar = (material, w, h, d, x, y, z, tilt = 0) => {
+        const mesh = add(new THREE.BoxGeometry(w, h, d), material, x, y, z, 1, 1, 1, false);
+        mesh.rotation.z = tilt;
+        return mesh;
+    };
+    const flat = color => skinToon(color);
+
+    if (id === "capboy" || id === "coach" || id === "urban") {
+        // capuz caído, barra de elástico e bolso canguru
+        ball(m.body, 0.21, 0, 0.83, -0.22, 1.25, 0.8, 0.75);
+        add(new THREE.TorusGeometry(0.268, 0.048, 10, 32), m.body, 0, 0.13, 0, 1, 0.78, 1).rotation.x = Math.PI / 2;
+        if (id !== "coach") {
+            ball(m.body, 0.17, 0, 0.31, 0.19, 1.25, 0.6, 0.55);
+            for (const side of [-1, 1]) bar(m.white, 0.022, 0.2, 0.02, side * 0.07, 0.66, 0.285, side * 0.08);
+        } else {
+            for (const side of [-1, 1]) bar(m.white, 0.17, 0.07, 0.04, side * 0.1, 0.78, 0.23, side * 0.55);
+        }
+    } else if (id === "disco" || id === "pirate") {
+        // casaco aberto com camisa e lapelas
+        const shirt = flat(id === "pirate" ? 0x1b1b22 : 0x3b1a6e);
+        ball(shirt, 0.2, 0, 0.55, 0.17, 0.62, 1.5, 0.6, false);
+        for (const side of [-1, 1]) bar(m.body, 0.09, 0.4, 0.05, side * 0.14, 0.6, 0.27, -side * 0.32);
+        const tail = add(new THREE.CylinderGeometry(0.29, 0.37, 0.24, 28, 1, true), m.body, 0, 0.03, 0, 1, 1, 0.8, false);
+        tail.material = m.body.clone();
+        tail.material.side = THREE.DoubleSide;
+    } else if (id === "basket") {
+        for (const side of [-1, 1]) {
+            ball(m.skin, 0.14, side * 0.27, 0.75, 0, 1, 0.85, 0.9);
+            bar(m.white, 0.04, 0.2, 0.3, side * 0.292, 0.05, 0);    // listra do calção
+        }
+    } else if (id === "knight") {
+        for (const side of [-1, 1]) add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), m.body, side * 0.37, 0.72, 0).rotation.z = -side * 0.5;
+        ball(m.body, 0.25, 0, 0.6, 0.08, 1.15, 1, 0.9);
+        bar(m.team, 0.3, 0.38, 0.03, 0, 0.22, 0.285);    // tabardo
+    } else if (id === "astro") {
+        add(new THREE.CapsuleGeometry(0.17, 0.22, 8, 16), flat(0xd5dae4), 0, 0.55, -0.34, 1.6, 1, 0.8);
+        add(new THREE.TorusGeometry(0.27, 0.05, 10, 32), flat(0x9aa4b5), 0, 0.2, 0, 1, 0.8, 1, false).rotation.x = Math.PI / 2;
+    } else if (id === "gamer") {
+        for (const side of [-1, 1]) {
+            ball(flat(0x2f3346), 0.17, side * 0.37, 0.74, 0, 1.1, 0.75, 1);
+            bar(new THREE.MeshBasicMaterial({ color: 0x39c8ff }), 0.14, 0.035, 0.02, side * 0.12, 0.66, 0.285, side * 0.6);
+        }
+    } else if (id === "chicken" || id === "bunny") {
+        const belly = flat(id === "chicken" ? 0xffdc6b : 0xffe3f0);
+        ball(belly, 0.25, 0, 0.36, 0.14, 1, 1.15, 0.7, false);
+        ball(id === "chicken" ? flat(0xf8f6ee) : belly, 0.14, 0, 0.2, -0.3, 1, id === "chicken" ? 1.3 : 1, 1);    // rabinho
+    } else if (id === "ninja") {
+        const red = flat(0xd4272d);
+        add(new THREE.TorusGeometry(0.29, 0.055, 10, 32), red, 0, 0.2, 0, 1, 0.8, 1, false).rotation.x = Math.PI / 2;
+        bar(red, 0.09, 0.3, 0.03, 0.14, 0.06, 0.29, 0.25);
+        for (const side of [-1, 1]) bar(red, 0.06, 0.5, 0.03, side * 0.09, 0.62, 0.272, -side * 0.5);
+    }
+}
 
 // ---------- CORPO ARREDONDADO ----------
 // contorno de espessura igual em toda a peça (empurra pela normal, em vez de esticar)
@@ -2307,12 +2480,14 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     const look = SKINS[skinId];
     const group = new THREE.Group();
     const teamColor = team === "blue" ? 0x168fe0 : 0xd84a4a;
-    const bodyMaterial = skinToon(teamColor);
-    const darkMaterial = skinToon(look.pants || 0x2d3a4d);
+    const teamMaterial = skinToon(teamColor);
+    const bodyMaterial = look.top === "team" ? teamMaterial : skinToon(look.top);
+    const darkMaterial = skinToon(look.pants);
     const skinMaterial = skinToon(look.skin);
     const skinColor = new THREE.Color(look.skin);
     const whiteMaterial = skinToon(0xf6f6f6);
-    const shoeMaterial = skinToon(look.shoe || 0xf4f4f4);
+    const shoeMaterial = look.shoe === "team" ? teamMaterial : skinToon(look.shoe);
+    const handMaterial = look.glove ? skinToon(look.glove) : skinMaterial;
 
     // tronco: gira e inclina em cima do quadril, sem mexer nas pernas
     const torso = new THREE.Group();
@@ -2325,23 +2500,52 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     body.castShadow = true;
     const shorts = shaped(torso, shortsShape, darkMaterial, 0, 0.04, 0);
     shorts.scale.z = 0.8;
-    const belt = shaped(torso, new THREE.TorusGeometry(0.285, 0.022, 8, 32), whiteMaterial, 0, 0.175, 0, false);
+    const belt = shaped(torso, new THREE.TorusGeometry(0.285, look.top === "team" ? 0.022 : 0.045, 8, 32), look.top === "team" ? whiteMaterial : teamMaterial, 0, 0.175, 0, false);
     belt.rotation.x = Math.PI / 2;
     belt.scale.y = 0.78;
     // pescoço e gola
     shaped(torso, new THREE.CylinderGeometry(0.11, 0.13, 0.18, 16), skinMaterial, 0, 0.95, 0, false);
-    const collar = shaped(torso, new THREE.TorusGeometry(0.14, 0.032, 8, 28), whiteMaterial, 0, 0.93, 0, false);
+    const collar = shaped(torso, new THREE.TorusGeometry(0.16, look.top === "team" ? 0.035 : 0.065, 10, 28), look.top === "team" ? whiteMaterial : teamMaterial, 0, 0.91, 0, false);
     collar.rotation.x = Math.PI / 2;
-    // número nas costas e no peito
-    const numberMaterial = new THREE.MeshBasicMaterial({ map: numberTexture(index % 9 + 1), transparent: true, depthWrite: false });
-    for (const [z, turn, size] of [[-0.285, Math.PI, 0.32], [0.282, 0, 0.22]]) {
-        const patch = new THREE.Mesh(new THREE.PlaneGeometry(size, size), numberMaterial);
-        patch.position.set(0, 0.62, z);
-        patch.rotation.y = turn;
-        torso.add(patch);
+    // detalhes da roupa
+    if (look.number) {
+        const numberMaterial = new THREE.MeshBasicMaterial({ map: numberTexture(look.number), transparent: true, depthWrite: false });
+        for (const [z, turn, size] of [[-0.285, Math.PI, 0.34], [0.282, 0, 0.27]]) {
+            const patch = new THREE.Mesh(new THREE.PlaneGeometry(size, size), numberMaterial);
+            patch.position.set(0, 0.62, z);
+            patch.rotation.y = turn;
+            torso.add(patch);
+        }
+    }
+    const gold = skinToon(0xf2c230);
+    if (skinId === "capboy") {    // coroa no moletom
+        shaped(torso, new THREE.BoxGeometry(0.2, 0.06, 0.03), whiteMaterial, 0, 0.55, 0.27, false);
+        for (const x of [-0.075, 0, 0.075]) shaped(torso, new THREE.ConeGeometry(0.035, 0.1, 4), whiteMaterial, x, 0.62, 0.27, false);
+    } else if (skinId === "disco") {
+        const chain = shaped(torso, new THREE.TorusGeometry(0.17, 0.02, 8, 28), gold, 0, 0.72, 0.19, false);
+        chain.scale.y = 1.25;
+    } else if (skinId === "pirate" || skinId === "knight") {
+        shaped(torso, new THREE.BoxGeometry(0.13, 0.11, 0.05), gold, 0, 0.175, 0.23, false);
+        for (const y of [0.4, 0.55, 0.7]) shaped(torso, new THREE.SphereGeometry(0.035, 10, 8), gold, 0, y, 0.265, false);
+    } else if (skinId === "coach" || skinId === "urban" || skinId === "gamer") {
+        const zip = skinId === "coach" ? whiteMaterial : skinToon(skinId === "urban" ? 0x9b6bff : 0x39c8ff);
+        shaped(torso, new THREE.BoxGeometry(0.035, 0.5, 0.02), zip, 0, 0.55, 0.268, false);
+    } else if (skinId === "astro") {
+        shaped(torso, new THREE.BoxGeometry(0.24, 0.17, 0.08), skinToon(0x9aa4b5), 0, 0.55, 0.26, false);
+        shaped(torso, new THREE.BoxGeometry(0.1, 0.05, 0.02), teamMaterial, 0, 0.57, 0.31, false);
     }
 
+    buildOutfit(torso, skinId, { body: bodyMaterial, pants: darkMaterial, skin: skinMaterial, white: whiteMaterial, team: teamMaterial });
+    const onesie = skinId === "chicken" || skinId === "bunny";
+    if (onesie) {
+        belt.visible = shorts.visible = false;
+        body.scale.set(1.08, 1.02, 0.9);
+        body.position.y = 0.03;
+    }
+
+    // cabeção de desenho (só o visual; a hitbox é a mesma de sempre)
     const head = shaped(torso, new THREE.SphereGeometry(0.45, 40, 28), skinMaterial, 0, 1.9 - HIP_HEIGHT, 0);
+    head.scale.set(1.12, 1.04, 1.07);
     head.castShadow = true;
     const face = createFace(head);
     for (const side of [-1, 1]) {
@@ -2353,18 +2557,26 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     dressHead(head, skinId, index, teamColor);
 
     // braços presos no ombro
+    const thick = skinId === "astro" || skinId === "chicken" || skinId === "bunny" ? 1.25 : skinId === "basket" || skinId === "ninja" ? 1 : 1.15;
+    const elbows = [];
     function arm(side) {
         const pivot = new THREE.Group();
         pivot.position.set(side * 0.43, SHOULDER_Y - HIP_HEIGHT, 0);
         // ombro, manga, antebraço com cotovelo levemente dobrado e mão com polegar
-        shaped(pivot, limbShape(0.125, 0.092, 0.24), bodyMaterial, -side * 0.02, -0.01, 0);
-        const cuff = shaped(pivot, new THREE.TorusGeometry(0.084, 0.018, 8, 20), whiteMaterial, -side * 0.02, -0.25, 0, false);
+        const sleeve = look.arm === "skin" ? skinMaterial : bodyMaterial;
+        shaped(pivot, limbShape(0.125 * thick, 0.092 * thick, 0.24), sleeve, -side * 0.02, -0.01, 0);
+        // cotovelo dobra sozinho
+        const elbow = new THREE.Group();
+        elbow.position.set(-side * 0.02, -0.26, 0);
+        pivot.add(elbow);
+        elbows.push(elbow);
+        const forearm = shaped(elbow, limbShape(0.08 * thick, 0.068 * thick, 0.22), sleeve, 0, 0, 0);
+        const cuff = shaped(elbow, new THREE.TorusGeometry(0.08 * thick, look.top === "team" ? 0.028 : 0.042, 8, 20), look.top === "team" ? whiteMaterial : teamMaterial, 0, -0.2, 0, false);
         cuff.rotation.x = Math.PI / 2;
-        const forearm = shaped(pivot, limbShape(0.08, 0.06, 0.22), skinMaterial, -side * 0.02, -0.26, 0);
-        forearm.rotation.x = -0.22;
-        const hand = shaped(pivot, new THREE.SphereGeometry(0.11, 18, 14), skinMaterial, -side * 0.02, -0.56, 0.07);
-        hand.scale.set(0.85, 1.1, 1);
-        shaped(pivot, new THREE.SphereGeometry(0.045, 10, 8), skinMaterial, -side * 0.09, -0.53, 0.12);
+        // mão grande fechada com polegar
+        const hand = shaped(elbow, new THREE.SphereGeometry(0.135, 20, 16), handMaterial, 0, -0.31, 0.01);
+        hand.scale.set(0.92, 1, 1.05);
+        shaped(elbow, new THREE.SphereGeometry(0.058, 12, 10), handMaterial, -side * 0.085, -0.28, 0.07);
         pivot.rotation.z = side * 0.3;
         torso.add(pivot);
         return pivot;
@@ -2387,18 +2599,25 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     for (const side of [-1, 1]) {
         const hip = new THREE.Group();
         hip.position.set(side * 0.18, HIP_HEIGHT, 0);
-        shaped(hip, limbShape(0.135, 0.102, 0.27), darkMaterial, 0, 0, 0);
+        const bare = look.shin === "skin";
+        const baggy = bare ? 1 : thick;
+        shaped(hip, limbShape(0.14 * baggy, 0.11 * baggy, 0.27), darkMaterial, 0, 0, 0);
         const knee = new THREE.Group();
         knee.position.y = -0.27;
-        // canela, meia e tênis com sola
-        shaped(knee, limbShape(0.096, 0.072, 0.2), skinMaterial, 0, 0, 0);
-        shaped(knee, limbShape(0.092, 0.082, 0.09), whiteMaterial, 0, -0.11, 0);
-        const shoe = shaped(knee, new THREE.CapsuleGeometry(0.105, 0.17, 8, 18), shoeMaterial, side * 0.015, -0.235, 0.075);
+        shaped(knee, limbShape(0.105 * baggy, bare ? 0.075 : 0.1 * baggy, 0.19), bare ? skinMaterial : darkMaterial, 0, 0, 0);
+        if (bare) shaped(knee, limbShape(0.093, 0.086, 0.1), whiteMaterial, 0, -0.1, 0);    // meião
+        // tênis grandão: cano, bico branco e sola grossa
+        shaped(knee, new THREE.CylinderGeometry(0.115, 0.125, 0.11, 20), shoeMaterial, 0, -0.21, 0.01);
+        const shoe = shaped(knee, new THREE.CapsuleGeometry(0.13, 0.18, 8, 20), shoeMaterial, side * 0.02, -0.235, 0.09);
         shoe.rotation.x = Math.PI / 2;
-        shoe.scale.set(1.12, 1, 0.85);
-        const sole = shaped(knee, new THREE.CapsuleGeometry(0.11, 0.17, 6, 18), bodyMaterial, side * 0.015, -0.295, 0.075);
+        shoe.scale.set(1.12, 1, 0.82);
+        const toe = shaped(knee, new THREE.SphereGeometry(0.11, 18, 12), whiteMaterial, side * 0.02, -0.265, 0.2, false);
+        toe.scale.set(1.2, 0.55, 0.9);
+        const sole = shaped(knee, new THREE.CapsuleGeometry(0.14, 0.18, 6, 20), whiteMaterial, side * 0.02, -0.3, 0.09);
         sole.rotation.x = Math.PI / 2;
-        sole.scale.set(1.14, 1.02, 0.32);
+        sole.scale.set(1.14, 1.03, 0.32);
+        const stripe = shaped(knee, new THREE.TorusGeometry(0.122, 0.022, 8, 24), teamMaterial, 0, -0.16, 0.01, false);
+        stripe.rotation.x = Math.PI / 2;
         hip.add(knee);
         group.add(hip);
         legs.push({ hip, knee });
@@ -2409,7 +2628,7 @@ function createBot(x, z, index, team = "red", skinId = teamSkin(team, index)) {
     group.rotation.y = team === "blue" ? Math.PI : 0;
 
     const bot = {
-        skinId, face, scaredTimer: 0, jumpY: 0,
+        skinId, face, head, elbows, pose: null, scaredTimer: 0, jumpY: 0,
         group, x, z, alive: true, hasBall: false, health: 1,
         heldBallMesh, rightArm, leftArm, torso, legs, aura, throwAnimation: null,
         skinMaterial, skinColor, sprinting: false, walkPhase: index, walkAmount: 0, charge: 0, clock: index * 1.3, flinch: 0, shoveX: 0, shoveZ: 0, fooledTimer: 0, wiseTimer: 0, baitX: 0, baitZ: 0, crouch: 0, crouchTimer: 0, kickTimer: 0, jailed: false, stamina: 100, tired: false,
@@ -2443,8 +2662,8 @@ function animateCharacter(actor, delta, state) {
     const breathe = Math.sin(actor.breath) * (1 + fatigue * 2.5);
 
     // parado / andando
-    const hips = [step * 0.85 * walk, -step * 0.85 * walk];
-    const knees = [
+    let hips = [step * 0.85 * walk, -step * 0.85 * walk];
+    let knees = [
         Math.max(0, Math.cos(actor.walkPhase)) * 1.3 * walk,
         Math.max(0, -Math.cos(actor.walkPhase)) * 1.3 * walk
     ];
@@ -2542,12 +2761,35 @@ function animateCharacter(actor, delta, state) {
         knees[1] = lerp(knees[1], 0.1, k);
     }
 
+    // cada junta persegue a pose nova, sem saltos entre uma ação e outra
+    const target = [hips[0], hips[1], knees[0], knees[1], left[0], left[1], right[0], right[1], lean, twist, lift, drop, squash,
+        // cotovelos: dobram ao correr, ao agachar e esticam no arremesso
+        swing !== null || cheer ? -0.1 : -0.3 - 0.75 * Math.min(walk, 1) * (0.7 + 0.3 * step) - 0.5 * crouch,
+        swing !== null || cheer ? -0.1 : charge !== null || holding ? -0.25 : -0.3 - 0.75 * Math.min(walk, 1) * (0.7 - 0.3 * step) - 0.5 * crouch];
+    const pose = actor.pose || (actor.pose = target.slice());
+    const rate = swing !== null || flinch > 0 || kick > 0 ? 30 : 15;
+    for (let i = 0; i < target.length; i++) pose[i] = THREE.MathUtils.damp(pose[i], target[i], rate, delta);
+    hips = [pose[0], pose[1]];
+    knees = [pose[2], pose[3]];
+    left = [pose[4], pose[5]];
+    right = [pose[6], pose[7]];
+    [lean, twist, lift, drop, squash] = pose.slice(8, 13);
+    actor.elbows.forEach((elbow, i) => elbow.rotation.x = pose[13 + i]);
+    // a cabeça compensa o tronco e balança um pouco atrasada
+    actor.head.rotation.set(-lean * 0.35 + Math.sin(actor.walkPhase * 2 - 0.9) * 0.05 * walk, twist * 0.5,
+        Math.sin(actor.walkPhase - 0.7) * 0.055 * walk);
+    // piscadas
+    const face = actor.face;
+    face.blink -= delta;
+    if (face.blink < -0.11) face.blink = 1.8 + Math.random() * 3.5;
+    face.material.map = faceTexture(face.blink < 0 && face.mood === "normal" ? "blink" : face.mood);
+
     actor.legs.forEach(({ hip, knee }, i) => {
         hip.position.y = HIP_HEIGHT - drop;
         hip.rotation.x = hips[i];
         knee.rotation.x = knees[i];
     });
-    actor.torso.scale.y = squash;
+    actor.torso.scale.set(2 - squash - breathe * 0.006, squash + breathe * 0.008, 1);
     showSweat(actor, cheer ? 0 : fatigue);
     if (actor.skinMaterial) actor.skinMaterial.color.copy(actor.skinColor).lerp(FLUSH_COLOR, cheer ? 0 : fatigue * 0.8);
     actor.torso.position.set(shake, HIP_HEIGHT - drop + lift, 0);
@@ -5418,7 +5660,7 @@ function showEndScreen() {
     document.getElementById("endTitle").textContent = `TIME ${winner === "blue" ? "AZUL" : "VERMELHO"} VENCEU!`;
 
     const skin = document.getElementById(winner === "blue" ? "skinBlue" : "skinRed").value;
-    const ids = SKINS[skin] ? [skin, skin, skin] : ["ninja", "robot", "cat"];
+    const ids = SKINS[skin] ? [skin, skin, skin] : ["capboy", "bunny", "pirate"];
     document.getElementById("endTeam").replaceChildren(...ids.map(id => {
         const picture = document.createElement("img");
         picture.src = menuPortraits[winner + id];
@@ -6073,7 +6315,7 @@ function createMenu() {
         element("h2", "", card, title);
         arrows(card, skinId, "skin", (view, option) => {
             view.replaceChildren();
-            const ids = option.value === "mix" ? ["ninja", "robot", "cat"] : [option.value];
+            const ids = option.value === "mix" ? ["capboy", "bunny", "pirate"] : [option.value];
             const stage = element("div", `stage ${option.value === "mix" ? "mix" : ""}`, view);
             for (const id of ids) element("img", "", stage).src = portraits[team + id];
             element("b", "", view, option.textContent);
