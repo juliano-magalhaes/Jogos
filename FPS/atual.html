@@ -392,7 +392,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.62</div>
+    <div id="version">v2.63</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -625,6 +625,18 @@ const MAX_CHARGE_TIME = 1.5;
 const CATCH_WINDOWS = { easy: 0.3, medium: 0.2, hard: 0.14 };
 const CATCH_COOLDOWN = 1.4;    // espera até poder tentar de novo
 const CATCH_RADIUS = 1.0;
+// embalo: avançando a bola sai mais forte e fica mais fácil agarrar; recuando, o contrário
+const RUN_THROW = 1.2, WALK_THROW = 1.1, BACK_THROW = 0.85;
+const RUN_THROW_COST = 8;       // fôlego extra do arremesso na corrida
+const FORWARD_CATCH = 1.35;     // janela de agarrar maior para quem está avançando
+const BOT_FORWARD_CATCH = 1.15;
+function momentumFactor(along, running) {
+    return along > 0.4 ? (running ? RUN_THROW : WALK_THROW) : along < -0.4 ? BACK_THROW : 1;
+}
+// velocidade do jogador na direção em que ele olha (negativa = recuando)
+function playerAdvance() {
+    return -player.vx * Math.sin(yaw) - player.vz * Math.cos(yaw);
+}
 const BOT_PICKUP_DISTANCE = 1.1;
 
 // A dificuldade vale para os adversários; os aliados jogam sempre no médio.
@@ -6585,22 +6597,22 @@ function updateThrowAnimation(delta) {
     );
 
     if (progress >= 1) {
-        const chargeToThrow = throwAnimation.charge;
+        const chargeToThrow = throwAnimation.charge, momentum = throwAnimation.momentum;
         throwAnimation = null;
-        throwBall(chargeToThrow);
+        throwBall(chargeToThrow, momentum);
         // a mão volta para o lugar para a próxima bola
         heldBallMesh.position.set(0.78, -0.55, -1.35);
         heldBallMesh.rotation.set(0, 0, 0);
     }
 }
 
-function throwBall(charge = 0) {
+function throwBall(charge = 0, momentum = 1) {
     if (!player.hasBall || !locked || gameOver) return;
 
     charge = THREE.MathUtils.clamp(charge, 0, 1);
     // na rede: do chão é um arremesso em arco; no alto do salto é uma cortada
     const spike = isNetCourt() && player.jumpHeight >= 0.8;
-    const throwSpeed = spike ? 22 + charge * 12 : isNetCourt() ? 11 + charge * 8 : (18 + charge * 14) * field.speed;
+    const throwSpeed = (spike ? 22 + charge * 12 : isNetCourt() ? 11 + charge * 8 : (18 + charge * 14) * field.speed) * momentum;
 
     camera.updateMatrixWorld(true);
     heldBallMesh.updateWorldMatrix(true, false);
@@ -6654,10 +6666,10 @@ function throwBall(charge = 0) {
 
     projectiles.push({
         low, mesh, position: start, previousPosition: start.clone(),
-        curve, velocity: direction.multiplyScalar(low ? 14 + charge * 10 : throwSpeed * curveSpeed).add(curve ? curve.userKick : new THREE.Vector3()),
+        curve, velocity: direction.multiplyScalar(low ? (14 + charge * 10) * momentum : throwSpeed * curveSpeed).add(curve ? curve.userKick : new THREE.Vector3()),
         owner: player.team, thrower: player, active: true, strong: charge > 0.6, age: 0, bounced: false, dodge: new Map()
     });
-    sounds.throwBall(1, charge);
+    sounds.throwBall(1, momentum === RUN_THROW ? Math.min(1, charge + 0.4) : charge);
 
     player.hasBall = false;
     player.spin = 0;
@@ -6707,7 +6719,10 @@ function releaseBotBall(bot) {
     }
 
     const skill = getSkill(bot);
-    const horizontalSpeed = (bot.throwAnimation ? bot.throwAnimation.speed : skill.speeds[0]) * field.speed;
+    const reach = Math.hypot(target.x - bot.x, target.z - bot.z) || 1;
+    const advance = (bot.vx * (target.x - bot.x) + bot.vz * (target.z - bot.z)) / reach;
+    const horizontalSpeed = (bot.throwAnimation ? bot.throwAnimation.speed : skill.speeds[0]) * field.speed
+        * momentumFactor(advance, bot.sprinting);
 
     // antecipa o movimento do alvo
     const victim = !target.seen ? { vx: 0, vz: 0, crouch: 0 }
@@ -6915,8 +6930,12 @@ function asTarget(character, viewer) {
 // bot também pode agarrar: mesma regra do jogador (quem arremessou sai)
 function botCatches(bot, projectile) {
     if (bot.hasBall || bot.tired || bot.jailed || bot.flinch > 0 || bot.fooledTimer > 0 || projectile.low || projectile.bounced) return false;
+    // o sentido do voo diz se o bot está fugindo da bola ou indo nela
+    const flight = Math.hypot(projectile.velocity.x, projectile.velocity.z) || 1;
+    const retreat = (bot.vx * projectile.velocity.x + bot.vz * projectile.velocity.z) / flight;
+    if (retreat > 0.5) return false;
     const tries = projectile.catches || (projectile.catches = new Map());
-    if (!tries.has(bot)) tries.set(bot, Math.random() < getSkill(bot).catchChance * (projectile.strong ? 0.5 : 1));
+    if (!tries.has(bot)) tries.set(bot, Math.random() < getSkill(bot).catchChance * (projectile.strong ? 0.5 : 1) * (retreat < -0.5 ? BOT_FORWARD_CATCH : 1));
     if (!tries.get(bot)) return false;
 
     projectile.active = false;
@@ -8486,7 +8505,7 @@ function startCatch() {
     }
     if (catchCooldown > 0) return;
 
-    catchTimer = CATCH_WINDOWS[selectedDifficulty];
+    catchTimer = CATCH_WINDOWS[selectedDifficulty] * FORWARD_CATCH;
     catchCooldown = CATCH_COOLDOWN;
 }
 
@@ -8504,6 +8523,17 @@ function tryCatch(projectile) {
     const speed = Math.hypot(projectile.velocity.x, projectile.velocity.z) || 1;
     const facing = (Math.sin(yaw) * projectile.velocity.x + Math.cos(yaw) * projectile.velocity.z) / speed;
     if (facing < 0.85) return false;
+
+    // bola solta dá para recuperar de qualquer jeito; arremesso, só parado ou avançando
+    if (!projectile.bounced) {
+        const advance = playerAdvance();
+        if (advance < -0.4) {
+            showMessage("RECUANDO NÃO AGARRA!");
+            return false;
+        }
+        // o fim da janela só vale para quem está avançando
+        if (advance <= 0.4 && catchTimer <= CATCH_WINDOWS[selectedDifficulty] * (FORWARD_CATCH - 1)) return false;
+    }
 
     projectile.active = false;
     scene.remove(projectile.mesh);
@@ -8716,6 +8746,8 @@ function updatePlayer(delta) {
     const crouchHeld = (!remote && (second ? keys.period : keys.c)) || activeSeat.input.crouch;
     player.sprinting = Boolean((sprintKey || activeSeat.input.sprint) && length > 0.5 &&
         !player.tired && !crouchHeld && chargeStartedAt === null);
+
+    player.wantsSprint = Boolean((sprintKey || activeSeat.input.sprint) && length > 0.5 && !player.tired && !crouchHeld);
 
     if (length > 0) {
         if (length > 1) {
@@ -9070,7 +9102,8 @@ function releaseThrow() {
     if (chargeStartedAt === null) return;
 
     updateCharge();
-    useStamina(player, THROW_BASE_COST + (player.spin ? SPIN_COST : 0));
+    const momentum = momentumFactor(playerAdvance(), player.wantsSprint);
+    useStamina(player, THROW_BASE_COST + (player.spin ? SPIN_COST : 0) + (momentum === RUN_THROW ? RUN_THROW_COST : 0));
     player.restTime = 0.6;
 
     const chargeToThrow = currentCharge;
@@ -9085,6 +9118,7 @@ function releaseThrow() {
         elapsed: 0,
         duration: 0.19 + chargeToThrow * 0.035,
         charge: chargeToThrow,
+        momentum,
         startPosition: startPose.position.clone(),
         startRotation: startPose.rotation.clone()
     };
