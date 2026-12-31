@@ -149,6 +149,42 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
 .middle .vs { font-size: 58px; font-weight: bold; color: #ffe14a; -webkit-text-stroke: 3px #151515; paint-order: stroke fill; text-shadow: 5px 5px 0 #151515; transform: rotate(-8deg); }
 .modes .row { flex-direction: column; }
 .courts .row { gap: 16px; }
+#overlay #courtPanel { position: fixed; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 94vw; max-height: 90vh; overflow-y: auto; margin: 0; padding: 14px 18px; border: 4px solid #151515; border-radius: 18px; background: #6f5bb5; box-shadow: 0 0 0 100vmax rgba(10,8,25,.6); }
+#overlay #courtPanel .row { flex-wrap: wrap; max-width: 700px; }
+#overlay #courtPanel button.choice { width: 200px; max-width: 40vw; }
+#overlay #courtPanel img { height: 100px; }
+.courtRow, .courtPick { display: flex; justify-content: center; }
+.courtPick button.courtOpen { display: flex; align-items: center; gap: 14px; padding: 5px 16px 5px 5px; }
+.courtOpen img { width: 140px; height: clamp(44px, 9vh, 90px); object-fit: cover; border-radius: 8px; border: 2px solid #151515; }
+.courtOpen span { min-width: 150px; text-align: left; }
+.courtOpen small { display: block; font-size: 10px; letter-spacing: 2px; color: #6a55b0; }
+.courtOpen b { font-size: 17px; }
+.courtOpen i { font-style: normal; font-size: 12px; }
+@media (max-height: 500px) { #overlay #courtPanel img { height: 64px; } #overlay #courtPanel button.choice { width: 150px; font-size: 11px; } #overlay #courtPanel .row { gap: 8px; } .courtOpen img { width: 80px; height: 36px; } .courtOpen span { min-width: 110px; } .courtOpen b { font-size: 13px; } }
+#netTabs { display: flex; gap: 8px; margin: 4px 0; }
+#netTabs button { padding: 5px 14px; font: bold 14px "Comic Sans MS", cursive; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 12px; box-shadow: 3px 3px 0 #151515; cursor: pointer; }
+#netTabs button.on { background: #ffe14a; }
+#netTeams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; width: min(1300px, 100%); margin: 6px 0; }
+#netTeams .side { padding: 8px 8px 10px; border: 4px solid #151515; border-radius: 20px; box-shadow: 6px 6px 0 #151515; }
+#netTeams .side.blue { background: linear-gradient(115deg, #1b9bf0 0 62%, #1484d2 62%); }
+#netTeams .side.red { background: linear-gradient(-115deg, #e95a50 0 62%, #cc453f 62%); }
+#netTeams .side header { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-bottom: 8px; }
+#netTeams .side h2 { margin: 0; font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #151515; }
+#netTeams .side .join { margin: 0; letter-spacing: 0; animation: none; min-width: 0;  padding: 3px 10px; font: bold 12px "Comic Sans MS", cursive; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 10px; box-shadow: 2px 2px 0 #151515; cursor: pointer; }
+#netTeams .side .join.on { background: #ffe14a; }
+#netTeams .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#netTeams .slot { margin: 0; letter-spacing: 0; line-height: 1.1; width: auto;  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; height: clamp(84px, 23vh, 170px); padding: 3px 2px; border: 3px solid #151515; border-radius: 12px; font: bold 11px "Comic Sans MS", cursive; color: #151515; background: linear-gradient(#fff, #d9d4ee); box-shadow: 3px 3px 0 #151515; cursor: pointer; overflow: hidden; }
+#netTeams .slot img { flex: 1 1 0; height: 0; width: 140%; min-height: 0; object-fit: contain; }
+#netTeams .slot.human { background: linear-gradient(#fff6b8, #ffd83a); animation: bob .9s ease-in-out infinite alternate; }
+#netTeams .slot.empty { justify-content: center; background: rgba(0,0,0,.18); border-style: dashed; color: #fff; text-shadow: 1px 1px 0 #151515; box-shadow: none; }
+#netTeams .slot.empty big { font-size: 30px; line-height: 1; }
+#netTeams .slot:disabled { cursor: default; color: #151515; }
+#netTeams .slot.empty:disabled { color: #fff; }
+#netTeams button.slot:not(:disabled):hover { transform: translateY(-4px) rotate(-2deg); }
+#netTeams .vs { font-size: clamp(26px, 6vh, 54px); font-weight: bold; color: #ffe14a; -webkit-text-stroke: 3px #151515; paint-order: stroke fill; transform: rotate(-8deg); }
+@media (max-width: 720px) { #netTeams { grid-template-columns: 1fr; } }
+@media (max-height: 500px) { #netTeams .side { padding: 4px 4px 6px; } .side header { margin-bottom: 4px; } .side h2 { font-size: 13px; } .side .join { font-size: 10px; padding: 1px 6px; } .slot { height: 74px; font-size: 9px; border-width: 2px; } .slot.empty big { font-size: 20px; } #netTeams { gap: 6px; margin: 2px 0; } }
+#netMenu .hidden, #netTeams.hidden { display: none !important; }
 .courts button.choice { padding: 4px 4px 2px; width: min(230px, 30vw); }
 .courts img { display: block; width: 100%; height: clamp(50px, 11vh, 130px); object-fit: cover; border-radius: 7px; border: 2px solid #151515; }
 .rulesRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; }
@@ -169,14 +205,29 @@ details.controls summary { cursor: pointer; font-weight: bold; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
 .actions button.extra, .actions #menuButton { margin-left: 0; }
 #version { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: 6px; z-index: 2; color: #fff; font: bold 12px Arial, sans-serif; text-shadow: 1px 1px 2px #000; opacity: .85; }
-#tourMenu { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; padding: 2vh 4vw; }
-#tourMenu h1 { font-size: clamp(34px, 8vh, 72px); color: #ffe14a; text-shadow: 4px 4px 0 #151515; }
-#tourMenu p { margin: 6px 0; font-weight: bold; }
-#tourMenu .configOptions { align-items: center; }
-#tourMenu .modes .row { flex-direction: row; }
-@media (max-height: 500px) { #tourMenu h1 { font-size: 26px; } #tourMenu p { display: none; } #tourMenu .configOptions { gap: 3px; margin: 3px 0; } #tourStages { margin: 3px 0 6px; } #tourStart { font-size: 17px; padding: 6px 26px; } }
+#tourMenu, #netMenu { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; padding: 2vh 4vw; }
+#tourMenu h1, #netMenu h1 { font-size: clamp(34px, 8vh, 72px); color: #ffe14a; text-shadow: 4px 4px 0 #151515; }
+#tourMenu p, #netMenu p { margin: 6px 0; font-weight: bold; }
+#tourMenu .configOptions, #netMenu .configOptions { align-items: center; }
+#tourMenu .modes .row, #netMenu .modes .row { flex-direction: row; }
+@media (max-height: 500px) { #tourMenu h1, #netMenu h1 { font-size: 26px; } #tourMenu p, #netMenu p { display: none; } #tourMenu .configOptions, #netMenu .configOptions { gap: 3px; margin: 3px 0; } #tourStages { margin: 3px 0 6px; } #tourStart { font-size: 17px; padding: 6px 26px; } }
 #tourStages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 12px; }
 #tourStages span { padding: 6px 12px; border: 3px solid #151515; border-radius: 12px; background: #fff; color: #151515; font: bold 12px Arial, sans-serif; }
+#netStart { font-size: 20px; padding: 8px 30px; }
+#netMenu h1 { font-size: clamp(26px, 6vh, 50px); margin: 0; }
+#netMenu #netOptions { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; align-items: start; gap: 6px 36px; width: auto; max-width: 100%; margin: 4px 0; }
+#netMenu #netOptions button { font-size: 13px; padding: 4px 9px; }
+#netMenu #netOptions { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 22px; }
+#netMenu #netOptions .courtPick button { padding: 4px 14px 4px 4px; }
+@media (max-height: 500px) { #netMenu p { display: none; } #netTabs button { font-size: 11px; padding: 2px 10px; margin: 0; } #netMenu { padding: 4px 2vw; } #netMenu h1 { font-size: 20px; margin-bottom: 8px; } #netMenu #netOptions { grid-template-columns: repeat(3, auto); gap: 0 16px; margin: 0; } #netMenu #netOptions h3 { margin: 2px 0; font-size: 10px; } #netMenu #netOptions button { font-size: 11px; padding: 2px 6px; margin: 0; } #netOptions + * { margin: 0; } #netStart { font-size: 15px; padding: 4px 20px; } }
+#netWait { position: fixed; left: 50%; bottom: 13%; transform: translateX(-50%); z-index: 13; width: max-content; max-width: 90vw; padding: 10px 20px; background: rgba(20,16,40,.85); border: 3px solid #151515; border-radius: 14px; color: #fff; font: bold 16px Arial, sans-serif; text-align: center; pointer-events: none; }
+#netWait b { display: block; color: #ffe14a; font-size: 20px; }
+#netWait.hidden { display: none; }
+#partyAsk { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(10,8,25,.65); }
+#partyAsk.hidden { display: none; }
+#partyAsk div { display: flex; flex-direction: column; gap: 12px; padding: 20px 26px; max-width: 90vw; max-height: 92vh; overflow-y: auto; background: #8673c9; border: 4px solid #151515; border-radius: 18px; color: #fff; text-align: center; font: bold 18px Arial, sans-serif; }
+#partyAsk button { padding: 9px 20px; font: bold 15px Arial, sans-serif; background: #fff; color: #151515; border: 3px solid #151515; border-radius: 14px; cursor: pointer; }
+#partyAsk #partyKeep { background: #ffe14a; }
 #tourStart { font-size: 22px; padding: 10px 34px; }
 #overlay.touring #menu { display: none; }
 button.extra { margin-left: 10px; background: #fff; color: #151515; font-size: 15px; padding: 9px 22px; }
@@ -187,7 +238,7 @@ button.extra:hover { background: #fff3b0; }
 #tutorial.hidden, button.extra.hidden { display: none; }
 #menuButton { margin-left: 10px; background: #fff; color: #151515; font-size: 15px; padding: 9px 22px; }
 #menuButton:hover { background: #fff3b0; }
-.courts button.choice { width: min(230px, 22vw); }
+.courts button.choice { width: min(200px, 18vw); }
 .full .rulesRow { gap: 6px 16px; }
 .full .rulesRow .row { gap: 4px; }
 .full .rulesRow button { padding: 4px 8px; font-size: 13px; }
@@ -271,9 +322,8 @@ button.extra:hover { background: #fff3b0; }
 @keyframes hurry { to { scale: 1.15; } }
 #holdTimer.urgent { animation-name: hurry; }
 #online { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 2px 0 6px; }
-#configOptions.hidden ~ #online { display: none; }
 #online b { font-size: 12px; letter-spacing: 2px; text-shadow: 2px 2px 0 #151515; }
-.full #menu #online button { font-size: 13px; padding: 4px 12px; margin: 0; letter-spacing: 1px; animation: none; }
+.full #online button { font-size: 13px; padding: 4px 12px; margin: 0; letter-spacing: 1px; animation: none; }
 #online input { width: 110px; padding: 4px 8px; font: bold 14px Arial, sans-serif; letter-spacing: 3px; text-align: center; text-transform: uppercase; border: 3px solid #151515; border-radius: 10px; user-select: text; -webkit-user-select: text; }
 #netStatus { flex-basis: 100%; font-size: 14px; font-weight: bold; color: #ffe14a; text-shadow: 2px 2px 0 #151515; user-select: text; -webkit-user-select: text; }
 #netStatus:empty { display: none; }
@@ -302,6 +352,15 @@ button.extra:hover { background: #fff3b0; }
     </div>
 </div>
 
+<div id="netWait" class="hidden"></div>
+<div id="partyAsk" class="hidden">
+    <div>
+        <b>MANTER A SALA COM SEU AMIGO?</b>
+        <button type="button" id="partyKeep">SIM, VOLTAR PARA A SALA</button>
+        <button type="button" id="partyLeave">NÃO, SAIR DA SALA</button>
+        <button type="button" id="partyCancel">CANCELAR</button>
+    </div>
+</div>
 <div id="endScreen" class="hidden">
     <div id="confetti"></div>
     <div class="endBox">
@@ -321,7 +380,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.45</div>
+    <div id="version">v2.51</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -333,6 +392,29 @@ button.extra:hover { background: #fff3b0; }
         <div class="actions">
             <button type="button" id="tourStart">COMEÇAR TORNEIO</button>
             <button type="button" id="tourBack" class="extra">VOLTAR</button>
+        </div>
+    </div>
+    <div id="netMenu" class="hidden">
+        <h1>🌐 MULTIPLAYER</h1>
+        <p id="netHint"></p>
+        <div id="netTabs">
+            <button type="button" id="tabLocal">NO MESMO APARELHO</button>
+            <button type="button" id="tabOnline">ONLINE</button>
+        </div>
+        <div id="online">
+            <b>SALA</b>
+            <button type="button" id="netCreate">CRIAR SALA</button>
+            <input id="netCode" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
+            <button type="button" id="netJoin">ENTRAR</button>
+            <div id="netStatus"></div>
+        </div>
+        <div id="netTeams" class="hidden"></div>
+        <div id="netHost" class="hidden">
+            <div class="configOptions" id="netOptions"></div>
+        </div>
+        <div class="actions">
+            <button type="button" id="netStart" class="hidden">INICIAR PARTIDA</button>
+            <button type="button" id="netBack" class="extra">VOLTAR</button>
         </div>
     </div>
     <div id="menu">
@@ -372,6 +454,9 @@ button.extra:hover { background: #fff3b0; }
             </div>
             <select id="stamina"><option value="normal" selected>Normal</option><option value="infinite">Infinita</option></select>
             <select id="myTeam"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
+            <select id="team2"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
+            <select id="team3"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
+            <select id="team4"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
             <select id="skinBlue"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option></select>
             <select id="skinRed"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option></select>
             <div class="configField">
@@ -409,6 +494,7 @@ button.extra:hover { background: #fff3b0; }
                     <option value="net">Rede Cega (pule para ver e atacar)</option>
                     <option value="hill">Pirâmide Maluca (o chão sobe e afunda)</option>
                     <option value="prison">Prisão (quadra grande)</option>
+                    <option value="boats">Barcos Vikings (dois pêndulos)</option>
                 </select>
             </div>
             <div class="configField">
@@ -430,16 +516,10 @@ button.extra:hover { background: #fff3b0; }
                 </select>
             </div>
         </div>
-        <div id="online">
-            <b>ONLINE (TESTE)</b>
-            <button type="button" id="netCreate">CRIAR SALA</button>
-            <input id="netCode" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
-            <button type="button" id="netJoin">ENTRAR</button>
-            <div id="netStatus"></div>
-        </div>
         <div class="configNote" id="configNote">Você joga no time azul. Escolha até 5 bots para cada equipe.</div>
         <div class="actions">
         <button id="startButton">INICIAR PARTIDA</button>
+        <button type="button" id="netButton" class="extra">🌐 MULTIPLAYER</button>
         <button id="tourButton" class="extra">🏆 TORNEIO</button>
         <button id="tutorialButton" class="extra">🎓 TUTORIAL</button>
         <button id="menuButton" class="hidden">VOLTAR AO MENU</button>
@@ -1071,7 +1151,7 @@ function applySpectatorView() {
 }
 
 function setSpectatorScreen(seat, active) {
-    for (const part of roofParts) part.visible = !active;
+    for (const part of roofParts) part.visible = !active && !isBoatCourt();
     if (netMaterial) netMaterial.opacity = active ? 0.3 : 1;
     seat.ui.crosshairUI.style.display = active ? "none" : "";
 }
@@ -1088,6 +1168,10 @@ function createBall(x, z) {
 }
 
 function spawnInitialBalls() {
+    if (isBoatCourt()) {
+        for (const z of [-2.6, 2.6]) for (const x of [-3, 0, 3]) createBall(x, z);
+        return;
+    }
     for (const x of [-8.5, -5, -1.7, 1.7, 5, 8.5]) {
         createBall(x, 0).opening = true;
     }
@@ -1180,9 +1264,11 @@ function newSeatState() {
     };
 }
 
-function createSecondSeat() {
+const extraSeats = [];    // assentos 2 a 4, criados quando precisa
+
+function createSeat(index) {
     const view = document.getElementById("view0").cloneNode(true);
-    view.id = "view1";
+    view.id = `view${index}`;
     document.getElementById("hud").appendChild(view);
 
     const secondCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 100);
@@ -1194,14 +1280,13 @@ function createSecondSeat() {
     secondCamera.add(ball);
 
     return Object.assign(newSeatState(), {
-        player: { ...player, seat: 1 }, camera: secondCamera, heldBallMesh: ball, ui: getUI(view)
+        player: { ...player, seat: index }, camera: secondCamera, heldBallMesh: ball, ui: getUI(view)
     });
 }
 
 ({ hint, messageUI, chargeHud, chargeFill, damageUI, ouchUI, crosshairUI, statusUI } = getUI(document.getElementById("view0")));
 const seats = [Object.assign(newSeatState(), { ui: getUI(document.getElementById("view0")) })];
 let activeSeat = seats[0];
-let secondSeat = null;
 
 function resizeViews() {
     const split = isSplit();
@@ -1618,11 +1703,17 @@ gymTarget = gymGroup;
 
 // mostra o ginásio do tamanho certo
 function showCourtSize() {
-    const prison = isPrisonCourt();
+    const prison = isPrisonCourt(), sea = isBoatCourt();
     field = prison ? PRISON_FIELD : SMALL_FIELD;
-    gymGroup.visible = !prison;
+    gymGroup.visible = !prison && !sea;
     prisonGroup.visible = prison;
-    for (const part of shellParts) part.visible = !prison && !(isHillCourt() && flatParts.includes(part));
+    for (const part of shellParts) part.visible = !prison && !sea && !(isUneven() && flatParts.includes(part));
+    for (const part of roofParts) part.visible = !sea;
+    if (sea) for (const fan of crowd) fan.person.visible = false;
+    scene.background.copy(sea ? skyColor : hallColor);
+    scene.fog.color.copy(scene.background);
+    scene.fog.near = sea ? 45 : 24;
+    scene.fog.far = sea ? 110 : 60;
 }
 
 // QUADRA "PIRÂMIDE MALUCA": a quadra inteira vira pirâmide e depois buraco
@@ -1650,11 +1741,338 @@ function isHillCourt() {
 }
 
 function groundAt(x, z) {
+    if (isBoatCourt()) return boatGround(x, z);
     if (!isHillCourt() || hillHeight === 0) return 0;
     const distance = Math.max(Math.abs(x) / HILL_HALF_X, Math.abs(z) / HILL_HALF_Z);
     if (distance >= 1) return 0;
     // o buraco tem o fundo plano, onde as bolas se juntam
     return hillHeight * (hillHeight > 0 ? 1 - distance : Math.min(1, (1 - distance) * 1.4));
+}
+
+// QUADRA "BARCOS VIKINGS": dois pêndulos balançando para lados opostos,
+// que só ficam um de frente para o outro quando passam pelo meio
+const BOAT_HALF = 6.2;        // metade do comprimento do convés
+const BOAT_GAP = 1.5;         // água entre os dois barcos (z de -1.5 a 1.5)
+const BOAT_SWING = 5.3;       // quanto cada barco vai para o lado
+const BOAT_PERIOD = 10;       // segundos de um balanço completo
+const BOAT_PIVOT = 15;        // altura do eixo do pêndulo
+const WATER_LEVEL = -2.2;
+let boatTime = 0, boatGroup = null, boatModels = [];
+
+function isBoatCourt() {
+    return selectedCourt === "boats";
+}
+
+// chão que não é plano
+function isUneven() {
+    return isHillCourt() || isBoatCourt();
+}
+
+// centro do barco: azul (z > 0) e vermelho (z < 0) vão para lados opostos
+function boatX(z, time = boatTime) {
+    return (z > 0 ? 1 : -1) * BOAT_SWING * Math.sin(time * Math.PI * 2 / BOAT_PERIOD);
+}
+
+// altura e inclinação do convés para um barco naquela posição
+function boatPose(center) {
+    const drop = Math.sqrt(BOAT_PIVOT * BOAT_PIVOT - center * center);
+    return { y: (BOAT_PIVOT - drop) * 1.6, slope: center / drop };
+}
+
+function onDeck(x, z) {
+    return Math.abs(z) >= BOAT_GAP && Math.abs(x - boatX(z)) <= BOAT_HALF + 0.15;
+}
+
+function boatGround(x, z) {
+    if (!onDeck(x, z)) return WATER_LEVEL;
+    const center = boatX(z), pose = boatPose(center);
+    return pose.y + (x - center) * pose.slope;
+}
+
+function clampToBoat(x, z, margin) {
+    const side = z > 0 ? 1 : -1;
+    const deckZ = side * THREE.MathUtils.clamp(Math.abs(z), BOAT_GAP + margin, field.ballZ);
+    const center = boatX(deckZ);
+    return [THREE.MathUtils.clamp(x, center - BOAT_HALF + margin, center + BOAT_HALF - margin), deckZ];
+}
+
+function buildBoats() {
+    boatGroup = new THREE.Group();
+    scene.add(boatGroup);
+    const depth = field.ballZ - BOAT_GAP;
+    const wood = toon(0xc98a4b), dark = toon(0x7a4a28), gold = toon(0xf2c230);
+
+    buildSea();
+
+    boatModels = [1, -1].map(side => {
+        const teamColor = side > 0 ? 0x168fe0 : 0xd84a4a;
+        const team = toon(teamColor);
+        const boat = new THREE.Group();
+        boatGroup.add(boat);
+        const z = side * (BOAT_GAP + depth / 2);
+        // convés de tábuas (o topo fica em y = 0)
+        for (let i = 0; i < 8; i++) {
+            const plank = part(boat, new THREE.BoxGeometry(BOAT_HALF * 2, 0.3, depth / 8 - 0.04), i % 2 ? wood : toon(0xd99c5c), 0, -0.15, z - depth / 2 + (i + 0.5) * depth / 8);
+            plank.receiveShadow = true;
+        }
+        // casco
+        for (const [width, y] of [[BOAT_HALF * 2 - 0.3, -0.62], [BOAT_HALF * 2 - 1.6, -1.2], [BOAT_HALF * 2 - 3.6, -1.72]]) {
+            part(boat, new THREE.BoxGeometry(width, 0.64, depth - 0.2), dark, 0, y, z);
+        }
+        // faixa do time e escudos na frente do convés
+        part(boat, new THREE.BoxGeometry(BOAT_HALF * 2, 0.16, 0.12), team, 0, -0.12, side * (BOAT_GAP - 0.02));
+        for (let i = -4; i <= 4; i++) {
+            const shield = part(boat, new THREE.CylinderGeometry(0.5, 0.5, 0.12, 20), i % 2 ? team : toon(0xf4f4f4), i * 1.3, -0.65, side * (BOAT_GAP - 0.04));
+            shield.rotation.x = Math.PI / 2;
+            part(boat, new THREE.SphereGeometry(0.13, 10, 8), gold, i * 1.3, -0.65, side * (BOAT_GAP - 0.12));
+        }
+        // pontas curvas com cabeça de dragão, no fundo para não tapar a visão
+        for (const end of [-1, 1]) {
+            const edge = side * (field.ballZ - 0.6);
+            const neck = new THREE.QuadraticBezierCurve3(
+                new THREE.Vector3(end * (BOAT_HALF - 0.6), -0.7, edge),
+                new THREE.Vector3(end * (BOAT_HALF + 1), -0.2, edge),
+                new THREE.Vector3(end * (BOAT_HALF + 1), 3, edge));
+            part(boat, new THREE.TubeGeometry(neck, 20, 0.34, 10), dark, 0, 0, 0);
+            part(boat, new THREE.SphereGeometry(0.55, 14, 12), team, end * (BOAT_HALF + 1), 3.1, edge);
+            part(boat, new THREE.BoxGeometry(0.7, 0.34, 0.45), team, end * (BOAT_HALF + 0.55), 2.95, edge);
+            for (const eye of [-0.3, 0.3]) part(boat, new THREE.SphereGeometry(0.11, 8, 8), gold, end * (BOAT_HALF + 0.75), 3.3, edge + eye);
+        }
+        // braços do pêndulo em "A", saindo das pontas para não tapar o meio
+        for (const end of [-1, 1]) {
+            const reach = BOAT_HALF - 0.5;
+            const arm = part(boat, new THREE.CylinderGeometry(0.16, 0.16, Math.hypot(reach, BOAT_PIVOT), 10), toon(0x8b95a5), end * reach / 2, BOAT_PIVOT / 2, side * (field.ballZ - 0.15));
+            arm.rotation.z = end * Math.atan(reach / BOAT_PIVOT);
+            arm.castShadow = false;
+        }
+        return { boat, side };
+    });
+}
+
+// mar aberto em volta: navios, ilhas, nuvens e os canhões que devolvem as bolas
+let seaShips = [], seaFoam = [], seaCannons = [], seaClock = 0, cannonQueue = [];
+const skyColor = new THREE.Color(0x8fd3ff), hallColor = new THREE.Color(0x2a2350);
+
+function decorShip(color, crewSize) {
+    const ship = new THREE.Group();
+    boatGroup.add(ship);
+    const dark = toon(0x6d4023), team = toon(color), white = toon(0xf4f4f4), gold = toon(0xf2c230);
+    part(ship, new THREE.BoxGeometry(8, 1, 2.8), dark, 0, 0.2, 0, 1.03);
+    part(ship, new THREE.BoxGeometry(6, 0.8, 2.2), dark, 0, -0.6, 0);
+    for (const end of [-1, 1]) {
+        const neck = new THREE.QuadraticBezierCurve3(new THREE.Vector3(end * 3.5, 0, 0), new THREE.Vector3(end * 5.2, 0.4, 0), new THREE.Vector3(end * 5, 2.6, 0));
+        part(ship, new THREE.TubeGeometry(neck, 16, 0.32, 8), dark, 0, 0, 0);
+        part(ship, new THREE.SphereGeometry(0.5, 12, 10), team, end * 5, 2.8, 0, 1.08);
+    }
+    for (let i = -3; i <= 3; i++) {
+        for (const side of [-1, 1]) {
+            const shield = part(ship, new THREE.CylinderGeometry(0.45, 0.45, 0.12, 16), i % 2 ? team : white, i * 1.05, 0.35, side * 1.45);
+            shield.rotation.x = Math.PI / 2;
+        }
+    }
+    part(ship, new THREE.CylinderGeometry(0.13, 0.16, 6, 8), dark, 0, 3.4, 0);
+    for (let i = 0; i < 6; i++) part(ship, new THREE.BoxGeometry(0.62, 3, 0.14), i % 2 ? team : white, -1.55 + i * 0.62, 4.4, 0.18);
+    const crew = [];
+    for (let i = 0; i < crewSize; i++) {
+        const sailor = new THREE.Group();
+        sailor.position.set(-2.6 + i * 5.2 / Math.max(1, crewSize - 1), 0.7, i % 2 ? 0.8 : -0.8);
+        ship.add(sailor);
+        part(sailor, new THREE.CylinderGeometry(0.26, 0.34, 0.7, 10), i % 2 ? team : gold, 0, 0.35, 0);
+        part(sailor, new THREE.SphereGeometry(0.3, 12, 10), toon(0xf0b98d), 0, 0.92, 0, 1.08);
+        part(sailor, new THREE.SphereGeometry(0.31, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(0x8b95a5), 0, 1.0, 0);
+        for (const horn of [-1, 1]) {
+            const tip = part(sailor, new THREE.ConeGeometry(0.08, 0.3, 8), white, horn * 0.34, 1.22, 0);
+            tip.rotation.z = -horn * 0.6;
+        }
+        crew.push(sailor);
+    }
+    return { ship, crew };
+}
+
+function buildSea() {
+    const water = part(boatGroup, new THREE.CircleGeometry(95, 48), toon(0x2b95d6), 0, WATER_LEVEL, 0);
+    water.rotation.x = -Math.PI / 2;
+    const foam = toon(0xd9f3ff);
+    for (let i = 0; i < 90; i++) {
+        const angle = i * 2.4, radius = 6 + (i * 37 % 55);
+        const wave = part(boatGroup, new THREE.TorusGeometry(0.7, 0.07, 6, 12, Math.PI), foam, Math.cos(angle) * radius, WATER_LEVEL + 0.02, Math.sin(angle) * radius);
+        wave.rotation.x = -Math.PI / 2;
+        seaFoam.push({ wave, x: wave.position.x, phase: i });
+    }
+
+    // navios com torcida
+    seaShips = [[0, -26, 0], [0, 26, 0], [-31, -13, 1.2], [31, -13, -1.2], [-31, 14, -1.1], [31, 14, 1.1]].map(([x, z, turn], i) => {
+        const { ship, crew } = decorShip([0xd84a4a, 0x168fe0, 0x3fae5a, 0x8d5bd6, 0xf08a24, 0x222831][i], 5);
+        ship.position.set(x, WATER_LEVEL + 0.8, z);
+        ship.rotation.y = turn;
+        return { ship, crew, phase: i * 1.7 };
+    });
+
+    // navios-canhão, dos lados
+    const iron = toon(0x2f3440);
+    seaCannons = [[-16.5, -5], [16.5, -5], [-16.5, 5], [16.5, 5]].map(([x, z], i) => {
+        const base = new THREE.Group();
+        base.position.set(x, WATER_LEVEL, z);
+        base.rotation.y = x < 0 ? 0 : Math.PI;    // o cano aponta para o meio
+        boatGroup.add(base);
+        part(base, new THREE.CylinderGeometry(1.7, 1.3, 1.2, 14), toon(0x6d4023), 0, 0.5, 0, 1.04);
+        part(base, new THREE.CylinderGeometry(1.75, 1.75, 0.18, 14), toon(z < 0 ? 0xd84a4a : 0x168fe0), 0, 1.15, 0);
+        const gun = new THREE.Group();
+        gun.position.set(0, 1.85, 0);
+        gun.rotation.z = 0.55;
+        base.add(gun);
+        const barrel = part(gun, new THREE.CylinderGeometry(0.42, 0.58, 2.3, 16), iron, 0.55, 0, 0, 1.07);
+        barrel.rotation.z = -Math.PI / 2;
+        const mouth = part(gun, new THREE.TorusGeometry(0.43, 0.13, 8, 18), iron, 1.7, 0, 0);
+        mouth.rotation.y = Math.PI / 2;
+        for (const side of [-1, 1]) part(base, new THREE.TorusGeometry(0.42, 0.15, 8, 16), toon(0x4a2c18), 0, 1.6, side * 0.65);
+        return { base, gun, x, z, recoil: 0 };
+    });
+
+    // ilhas, nuvens e sol
+    for (const [x, z, size] of [[-55, -48, 9], [58, -35, 7], [44, 55, 10], [-60, 35, 6]]) {
+        part(boatGroup, new THREE.ConeGeometry(size, size * 0.9, 9), toon(0x4caf50), x, WATER_LEVEL + size * 0.45, z);
+        part(boatGroup, new THREE.CylinderGeometry(size * 1.15, size * 1.3, 0.8, 14), toon(0xf2d79a), x, WATER_LEVEL + 0.3, z);
+    }
+    const cloud = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+    for (let i = 0; i < 9; i++) {
+        const angle = i * 0.73 + 0.3, radius = 62;
+        for (let k = -1; k <= 1; k++) {
+            const puff = part(boatGroup, new THREE.SphereGeometry(k ? 2.4 : 3.6, 12, 10), cloud,
+                Math.cos(angle) * radius + k * 3.2, 17 + (i % 3) * 5 + (k ? -0.6 : 0), Math.sin(angle) * radius);
+            puff.scale.y = 0.6;
+        }
+    }
+    part(boatGroup, new THREE.SphereGeometry(4, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe14a, fog: false }), 30, 40, -62);
+}
+
+function updateSea(delta) {
+    if (!isBoatCourt() || !boatGroup) return;
+    seaClock += delta;
+    for (const { ship, crew, phase } of seaShips) {
+        ship.position.y = WATER_LEVEL + 0.8 + Math.sin(seaClock * 1.3 + phase) * 0.22;
+        ship.rotation.z = Math.sin(seaClock * 0.9 + phase) * 0.05;
+        crew.forEach((sailor, i) => sailor.position.y = 0.7 + (cheerTimer > 0 ? Math.abs(Math.sin(seaClock * 9 + i)) * 0.5 : 0));
+    }
+    for (const { wave, x, phase } of seaFoam) {
+        wave.position.x = x + Math.sin(seaClock * 0.8 + phase) * 0.6;
+        wave.scale.setScalar(0.7 + 0.3 * Math.sin(seaClock * 1.7 + phase));
+    }
+    for (const cannon of seaCannons) {
+        cannon.recoil = Math.max(0, cannon.recoil - delta * 2.5);
+        cannon.gun.position.x = -cannon.recoil * 0.7;
+        cannon.gun.scale.setScalar(1 + cannon.recoil * 0.25);
+    }
+}
+
+function flashCannon(index) {
+    const cannon = seaCannons[index];
+    if (!cannon) return;
+    cannon.recoil = 1;
+    popWord("BUM!", "#ff8a1f", cannon.x * 0.86, 1.8, cannon.z, 2.4);
+}
+
+// o canhão do lado do barco devolve a bola, mirando onde o convés vai estar
+function fireCannon(side) {
+    const index = seaCannons.findIndex(c => Math.sign(c.z) === side && (Math.random() < 0.5 || c.x > 0));
+    const cannon = seaCannons[index];
+    const start = new THREE.Vector3(cannon.x - Math.sign(cannon.x) * 1.5, WATER_LEVEL + 2.9, cannon.z);
+    const flight = 1.5;
+    const center = boatX(side, boatTime + flight);
+    const target = new THREE.Vector3(center + (Math.random() - 0.5) * 6, boatPose(center).y + 1.4, side * (2.8 + Math.random() * 3.5));
+    const velocity = target.clone().sub(start).divideScalar(flight);
+    velocity.y += GRAVITY * flight / 2;
+    // o ar freia a bola: simula o voo e corrige até acertar o convés
+    for (let attempt = 0; attempt < 6; attempt++) {
+        const position = start.clone(), speed = velocity.clone();
+        for (let i = 0; i < 180; i++) stepFlight(speed, position, flight / 180);
+        velocity.addScaledVector(target.clone().sub(position), 1 / flight);
+    }
+    looseBall(start, velocity);
+    flashCannon(index);
+    netEvent("cannon", index);
+    sounds.boom(0.35);
+}
+
+function shapeBoats() {
+    for (const { boat, side } of boatModels) {
+        const center = boatX(side), pose = boatPose(center);
+        boat.position.set(center, pose.y, 0);
+        boat.rotation.z = Math.atan(pose.slope);
+    }
+}
+
+function resetBoats() {
+    if (!boatGroup) buildBoats();
+    boatTime = 0;
+    cannonQueue = [];
+    boatGroup.visible = isBoatCourt();
+    shapeBoats();
+}
+
+// o barco leva junto quem está em cima dele
+function updateBoats(delta) {
+    if (!isBoatCourt()) return;
+
+    const before = boatTime;
+    boatTime += delta;
+    const shift = z => boatX(z) - boatX(z, before);
+    for (const seat of seats) {
+        const human = playerOf(seat);
+        if (human.alive) human.x += shift(human.z);
+    }
+    for (const bot of bots) if (bot.alive) bot.x += shift(bot.z);
+    for (const ball of balls) if (ball.active && !ball.thrown) ball.x += shift(ball.z);
+    for (const projectile of projectiles) if (projectile.rolling) projectile.position.x += shift(projectile.position.z);
+    for (const shot of cannonQueue) {
+        shot.wait -= delta;
+        if (shot.wait <= 0) fireCannon(shot.side);
+    }
+    cannonQueue = cannonQueue.filter(shot => shot.wait > 0);
+    shapeBoats();
+}
+
+// ninguém cai do convés
+function keepOnBoats() {
+    if (!isBoatCourt()) return;
+
+    eachSeat(() => {
+        if (!player.alive) return;
+        [player.x, player.z] = clampToBoat(player.x, player.z, 0.45);
+        updateCamera();
+    });
+    for (const bot of bots) {
+        if (!bot.alive) continue;
+        [bot.x, bot.z] = clampToBoat(bot.x, bot.z, 0.45);
+        bot.group.position.x = bot.x;
+        bot.group.position.z = bot.z;
+    }
+    for (const ball of balls) {
+        if (!ball.active || ball.thrown) continue;
+        [ball.x, ball.z] = clampToBoat(ball.x, ball.z, 0.4);
+        ball.mesh.position.x = ball.x;
+        ball.mesh.position.z = ball.z;
+    }
+}
+
+// bola: bate na amurada quando rola e, se cair na água, volta atirada por um canhão
+function boatRails(projectile) {
+    const { position, velocity } = projectile;
+    if (!onDeck(position.x, position.z)) {
+        const gone = Math.abs(position.x) > 40 || Math.abs(position.z) > 30;
+        if (!gone && position.y > WATER_LEVEL + 0.4) return;
+        popWord("SPLASH!", "#2fa8ff", position.x, WATER_LEVEL + 1.2, position.z, 1.6);
+        projectile.active = false;
+        scene.remove(projectile.mesh);
+        cannonQueue.push({ wait: 0.9, side: Math.random() < 0.5 ? 1 : -1 });
+        return;
+    }
+    if (!projectile.rolling) return;
+    const [x] = clampToBoat(position.x, position.z, 0.35);
+    if (x !== position.x) {
+        position.x = x;
+        velocity.x *= -0.5;
+    }
 }
 
 function slopeAt(x, z) {
@@ -1762,7 +2180,8 @@ function resetHill() {
     hillMesh.visible = hillEdges.visible = isHillCourt();
     // isHillCourt já vale para a quadra escolhida
     shapeHill();
-    for (const part of flatParts) part.visible = !isHillCourt();
+    for (const part of flatParts) part.visible = !isUneven();
+    resetBoats();
 }
 
 function updateHill(delta) {
@@ -1791,7 +2210,8 @@ function updateHill(delta) {
 
 // bots e bolas paradas acompanham o chão
 function followGround() {
-    if (!isHillCourt()) return;
+    keepOnBoats();
+    if (!isUneven()) return;
 
     for (const bot of bots) {
         if (!bot.alive) continue;
@@ -1805,7 +2225,7 @@ function followGround() {
 
         // numa ladeira íngreme a bola parada começa a rolar
         const push = slopePush(ball.x, ball.z);
-        if (Math.hypot(push.x, push.z) > ROLL_FRICTION + 0.15) {
+        if (!isBoatCourt() && Math.hypot(push.x, push.z) > ROLL_FRICTION + 0.15) {
             const rolling = wakeBall(ball);
             // bola em cima da linha do meio cai para um dos lados
             if (Math.abs(ball.z) < 0.1) rolling.velocity.z = Math.random() < 0.5 ? -0.5 : 0.5;
@@ -1818,6 +2238,7 @@ function followGround() {
 // quique e rolagem num chão inclinado
 function touchTerrain(projectile, delta) {
     const { position, velocity } = projectile;
+    if (isBoatCourt() && !onDeck(position.x, position.z)) return;    // caindo na água
     const floor = groundAt(position.x, position.z) + BALL_RADIUS;
     const gap = position.y - floor;
 
@@ -1854,8 +2275,9 @@ function touchTerrain(projectile, delta) {
         projectile.strong = false;
         projectile.bounced = true;
 
-        velocity.x += push.x * delta;
-        velocity.z += push.z * delta;
+        const grip = isBoatCourt() ? 0.25 : 1;    // a madeira do convés segura a bola
+        velocity.x += push.x * delta * grip;
+        velocity.z += push.z * delta * grip;
         const speed = Math.hypot(velocity.x, velocity.z);
         const next = Math.max(0, speed - ROLL_FRICTION * delta);
         if (next < 0.3 && Math.hypot(push.x, push.z) <= ROLL_FRICTION + 0.15) {
@@ -3235,7 +3657,7 @@ function botThrow(bot) {
 
     const fake = !rushed && !jumping && !bot.noFeint && Math.random() < TEAMPLAY[selectedDifficulty].feint;
     useStamina(bot, fake ? FEINT_COST : THROW_BASE_COST + (power - 0.3) / 0.7 * THROW_CHARGE_COST);
-    const aim = bot.focus && inPlay(bot.focus) ? asTarget(bot.focus) : chooseTarget(bot);
+    const aim = bot.focus && inPlay(bot.focus) ? asTarget(bot.focus, bot) : chooseTarget(bot);
     bot.aimAt = aim ? aim.human || aim.bot : null;
 
     bot.throwAnimation = {
@@ -3255,7 +3677,7 @@ function releaseBotBall(bot) {
     bot.heldBallMesh.visible = false;
 
     const aimed = bot.aimAt;
-    const target = aimed && inPlay(aimed) ? asTarget(aimed) : getNearestOpponent(bot);
+    const target = aimed && inPlay(aimed) ? asTarget(aimed, bot) : getNearestOpponent(bot);
     if (!target) {
         bot.hasBall = false;
         return;
@@ -3265,15 +3687,21 @@ function releaseBotBall(bot) {
     const horizontalSpeed = (bot.throwAnimation ? bot.throwAnimation.speed : skill.speeds[0]) * field.speed;
 
     // antecipa o movimento do alvo
-    const victim = target.type === "player" ? target.human : target.bot;
+    const victim = !target.seen ? { vx: 0, vz: 0, crouch: 0 }
+        : target.type === "player" ? target.human : target.bot;
     const travelTime = Math.hypot(target.x - start.x, target.z - start.z) / horizontalSpeed;
     const lead = skill.lead * travelTime;
 
-    const targetX = THREE.MathUtils.clamp(
+    let targetX = THREE.MathUtils.clamp(
         target.x + victim.vx * lead + (Math.random() - 0.5) * (skill.aimError + (isNetCourt() ? 1.8 : 0)), 0.5 - field.ballX, field.ballX - 0.5
     );
     const targetZ = target.z + victim.vz * lead
         + (isNetCourt() ? (Math.random() - 0.5) * 1.8 : 0);
+    const targetFloor = groundAt(targetX, targetZ);
+    if (isBoatCourt()) {    // o alvo continua balançando enquanto a bola voa
+        const time = Math.hypot(targetX - start.x, targetZ - start.z) / horizontalSpeed;
+        targetX += boatX(targetZ, boatTime + time) - boatX(targetZ);
+    }
     const dx = targetX - start.x;
     const dz = targetZ - start.z;
     const horizontalDistance = Math.hypot(dx, dz);
@@ -3285,7 +3713,7 @@ function releaseBotBall(bot) {
     );
 
     const crouched = victim.crouch > 0.5;
-    const targetY = (crouched ? 0.6 : 1.25) + groundAt(targetX, targetZ);
+    const targetY = (crouched ? 0.6 : 1.25) + targetFloor;
     const verticalSpeed = (targetY - start.y + 4.9 * flightTime * flightTime) / flightTime;
     const velocity = new THREE.Vector3(
         direction.x * horizontalSpeed, verticalSpeed,
@@ -3380,19 +3808,41 @@ function getBotBounds(bot) {
         : { minZ: -field.botZ, maxZ: -0.8 };
 }
 
+// na Rede Cega só aparece quem está perto da rede (pés) ou pulando acima dela
+const NET_SIGHT = 3.5, NET_SIGHT_JUMP = 1.1, NET_MEMORY = 2;
+
+function perceive(bot, c) {
+    const real = { x: c.x, z: c.z, seen: true };
+    if (!isNetCourt() || c.team === bot.team) return real;
+    const now = performance.now() / 1000;
+    const known = c.lastSeen || (c.lastSeen = {});
+    const jump = c.seat !== undefined ? c.jumpHeight : c.jumpY;
+    if (Math.abs(c.z) < NET_SIGHT || jump > NET_SIGHT_JUMP) {
+        known[bot.team] = { x: c.x, z: c.z, at: now };
+        return real;
+    }
+    const memory = known[bot.team];
+    if (memory && now - memory.at < NET_MEMORY) return { x: memory.x, z: memory.z, seen: false };
+    // não viu: chuta um lugar do campo adversário, mudando de vez em quando
+    if (!bot.guess || now > bot.guess.until) {
+        bot.guess = {
+            x: (Math.random() - 0.5) * field.botX * 1.8,
+            depth: NET_SIGHT + Math.random() * (field.botZ - NET_SIGHT),
+            until: now + 2 + Math.random() * 2
+        };
+    }
+    return { x: bot.guess.x, z: sideOf(c.team) * bot.guess.depth, seen: false };
+}
+
 function getNearestOpponent(bot) {
     const targets = [];
 
     for (const seat of seats) {
         const human = playerOf(seat);
-        if (inPlay(human) && human.team !== bot.team) {
-            targets.push({ x: human.x, z: human.z, type: "player", human });
-        }
+        if (inPlay(human) && human.team !== bot.team) targets.push(asTarget(human, bot));
     }
     for (const other of bots) {
-        if (inPlay(other) && other.team !== bot.team) {
-            targets.push({ x: other.x, z: other.z, type: "bot", bot: other });
-        }
+        if (inPlay(other) && other.team !== bot.team) targets.push(asTarget(other, bot));
     }
 
     targets.sort((a, b) =>
@@ -3416,18 +3866,21 @@ function chooseTarget(bot) {
         if (inPlay(other) && other.team !== bot.team) options.push(other);
     }
 
-    const score = c => Math.hypot(c.x - bot.x, c.z - bot.z)
-        - (c.tired ? 3.5 : 0) - (c.flinch > 0 ? 2.5 : 0)
-        + (c.hasBall ? 1.5 : 0) + (c.crouch > 0.5 ? 1.5 : 0)
-        + Math.random() * 3;
+    const score = c => {
+        const at = perceive(bot, c);
+        const state = !at.seen ? 4 : (c.hasBall ? 1.5 : 0) + (c.crouch > 0.5 ? 1.5 : 0)
+            - (c.tired ? 3.5 : 0) - (c.flinch > 0 ? 2.5 : 0);
+        return Math.hypot(at.x - bot.x, at.z - bot.z) + state + Math.random() * 3;
+    };
     const scored = options.map(c => [score(c), c]).sort((a, b) => a[0] - b[0]);
-    return asTarget(scored[0][1]);
+    return asTarget(scored[0][1], bot);
 }
 
-function asTarget(character) {
+function asTarget(character, viewer) {
+    const at = perceive(viewer, character);
     return character.seat !== undefined
-        ? { x: character.x, z: character.z, type: "player", human: character }
-        : { x: character.x, z: character.z, type: "bot", bot: character };
+        ? { ...at, type: "player", human: character }
+        : { ...at, type: "bot", bot: character };
 }
 
 // bot também pode agarrar: mesma regra do jogador (quem arremessou sai)
@@ -3469,7 +3922,9 @@ function claimedByAlly(bot, ball, distance) {
 function holdPosition(bot, delta) {
     const team = bots.filter(other => inPlay(other) && other.team === bot.team);
     const lane = (team.indexOf(bot) + 0.5) / team.length - 0.5;
-    const x = lane * field.botX * 1.6 + Math.sin(bot.clock * 0.7 + bot.index) * 1.4;
+    const x = isBoatCourt()    // no barco a formação acompanha o balanço
+        ? boatX(sideOf(bot.team)) + lane * BOAT_HALF * 1.5 + Math.sin(bot.clock * 0.7 + bot.index)
+        : lane * field.botX * 1.6 + Math.sin(bot.clock * 0.7 + bot.index) * 1.4;
     const z = sideOf(bot.team) * (field.botZ * 0.6 + Math.sin(bot.clock * 0.5 + bot.index * 2) * 1.2);
     const dx = x - bot.x, dz = z - bot.z;
     if (Math.hypot(dx, dz) > 0.7) moveBot(bot, dx, dz, delta, 0.8);
@@ -3605,7 +4060,7 @@ function getBotDodgeDirection(bot) {
             ? projectile.position.y
             : projectile.position.y + projectile.velocity.y * time - 4.9 * time * time;
 
-        if (distance > 1.7 || predictedY - bot.jumpY * (isHillCourt() ? 1 : 0) < 0.15 || predictedY - bot.jumpY * (isHillCourt() ? 1 : 0) > 2.4) continue;
+        if (distance > 1.7 || predictedY - bot.jumpY * (isUneven() ? 1 : 0) < 0.15 || predictedY - bot.jumpY * (isUneven() ? 1 : 0) > 2.4) continue;
 
         if (time < bestTime) {
             bestTime = time;
@@ -3709,6 +4164,7 @@ function updateBots(delta) {
             }
 
             if (bot.throwCooldown <= 0 && target && distanceToTarget < (isPrisonCourt() ? 40 : 20) && !tooClose && !bot.throwAnimation &&
+                (!isBoatCourt() || Math.abs(boatX(1)) < 2.6 || bot.holdTime > 6.5) &&
                 !allyInTheWay(bot, target)) {
                 botThrow(bot);
             }
@@ -4198,7 +4654,7 @@ function blockByBodies(projectile) {
     }
 
     for (const { body, seat, x, z, y, jump, crouch } of bodies) {
-        if (body === projectile.thrower && projectile.age < 0.5) continue;
+        if (body === projectile.thrower && projectile.age < 0.5 && !projectile.bounced) continue;
         if (projectile.passTo && body.team === projectile.owner) continue;
         if (projectile.touched && projectile.touched.has(body)) continue;
         // só quando a bola está indo na direção da pessoa
@@ -4211,7 +4667,7 @@ function blockByBodies(projectile) {
         if (!hit) continue;
 
         // bola que já quicou ainda pode ser agarrada de volta
-        if (seat && projectile.harmless && projectile.bounced && withSeat(seat, () => tryCatch(projectile))) return;
+        if (seat && projectile.bounced && withSeat(seat, () => tryCatch(projectile))) return;
 
         feelHit(body, seat, velocity);
         deflect(projectile, x, z, y);
@@ -4548,8 +5004,9 @@ function stepProjectiles(delta) {
         projectile.mesh.position.copy(projectile.position);
         bounceOnNet(projectile);
 
-        if (isHillCourt()) {
+        if (isUneven()) {
             touchTerrain(projectile, delta);
+            if (projectile.active && isBoatCourt()) boatRails(projectile);
             if (!projectile.active) continue;
         } else if (projectile.position.y <= BALL_RADIUS) {
             projectile.position.y = BALL_RADIUS;
@@ -4592,7 +5049,8 @@ function stepProjectiles(delta) {
             projectile.rolling = false;
         }
 
-        if (Math.abs(projectile.position.x) > field.ballX) {
+        // no mar aberto não existe parede
+        if (!isBoatCourt() && Math.abs(projectile.position.x) > field.ballX) {
             projectile.position.x = THREE.MathUtils.clamp(projectile.position.x, -field.ballX, field.ballX);
             if (projectile.velocity.x * projectile.position.x > 0) {
                 if (Math.abs(projectile.velocity.x) > 2) sounds.bounce(nearness(projectile.position), "wall");
@@ -4604,7 +5062,7 @@ function stepProjectiles(delta) {
             projectile.mesh.position.x = projectile.position.x;
         }
 
-        if (Math.abs(projectile.position.z) > field.ballZ) {
+        if (!isBoatCourt() && Math.abs(projectile.position.z) > field.ballZ) {
             projectile.position.z = THREE.MathUtils.clamp(projectile.position.z, -field.ballZ, field.ballZ);
             if (projectile.velocity.z * projectile.position.z > 0) {
                 if (Math.abs(projectile.velocity.z) > 2) sounds.bounce(nearness(projectile.position), "wall");
@@ -4624,7 +5082,7 @@ function stepProjectiles(delta) {
 
         if (!projectile.active) continue;
 
-        if (projectile.position.y > 8) {
+        if (!isBoatCourt() && projectile.position.y > 8) {
             projectile.position.y = 8;
             projectile.velocity.y = -Math.abs(projectile.velocity.y) * 0.7;
             projectile.mesh.position.y = 8;
@@ -5259,9 +5717,9 @@ function updateHUD() {
 }
 
 function showMessage(text) {
-    if (isHost() && activeSeat === seats[1] && net.lastMessage !== text + countdown.toFixed(0)) {
-        net.lastMessage = text + countdown.toFixed(0);
-        netEvent("message", text);
+    if (isHost() && activeSeat !== seats[0] && activeSeat.lastMessage !== text + countdown.toFixed(0)) {
+        activeSeat.lastMessage = text + countdown.toFixed(0);
+        netEvent("message", text, seats.indexOf(activeSeat));
     }
     messageUI.textContent = text;
     messageUI.style.opacity = 1;
@@ -5334,7 +5792,9 @@ function finishGame(won) {
     const mine = playerOf(seats[0]).team;
     const iWon = won === (mine === "blue");
     const label = team => team === "blue" ? "azul" : "vermelho";
-    const names = isVersus()
+    const names = isVersus() && net
+        ? [`O time ${label(mine)}`, `O time ${label(mine === "blue" ? "red" : "blue")}`]
+        : isVersus()
         ? [`Jogador 1 (${label(mine)})`, `Jogador 2 (${label(mine === "blue" ? "red" : "blue")})`]
         : ["Seu time", `O time ${label(mine === "blue" ? "red" : "blue")}`];
     const winner = iWon ? names[0] : names[1];
@@ -5425,7 +5885,7 @@ document.addEventListener("keyup", event => {
 });
 
 document.addEventListener("mousemove", event => {
-    if (!locked || gameOver) return;
+    if (!locked || !canLookAround()) return;
 
     const mouse = 0.002 * (parseFloat(document.getElementById("mouseSpeed").value) || 1);
     yaw -= event.movementX * mouse;
@@ -5537,7 +5997,12 @@ function resetGame() {
     };
     // "selectedAllyCount" são os bots azuis e "selectedEnemyCount" os vermelhos
     // no meu time já tem você, então pode ser 0; o outro precisa de alguém
-    const botMinimum = team => team === myTeam() || selectedMode === "versus" ? 0 : 1;
+    // quantas pessoas jogam: no online são o anfitrião e os convidados
+    const humans = net ? (isGuest() ? net.count || 2 : 1 + roomGuests().length) : split ? 2 : 1;
+    const teamOf = index => index === 0 ? myTeam()
+        : net || selectedMode === "versus" ? document.getElementById(`team${index + 1}`).value : myTeam();
+    const teams = Array.from({ length: humans }, (_, index) => teamOf(index));
+    const botMinimum = team => teams.includes(team) ? 0 : 1;
     selectedAllyCount = readCount(allyCountSelect, botMinimum("blue"));
     selectedEnemyCount = readCount(enemyCountSelect, botMinimum("red"));
 
@@ -5545,15 +6010,15 @@ function resetGame() {
         if (seat.avatar) scene.remove(seat.avatar.group);
         seat.avatar = null;
     }
-    if (split && seats.length < 2) {
-        secondSeat = secondSeat || createSecondSeat();
-        secondSeat.ui.view.style.display = "";
-        seats.push(secondSeat);
-    } else if (!split && seats.length > 1) {
-        seats.pop();
-        secondSeat.ui.view.style.display = "none";
+    while (seats.length < humans) {
+        const extra = extraSeats[seats.length] || (extraSeats[seats.length] = createSeat(seats.length));
+        extra.ui.view.style.display = "";
+        seats.push(extra);
     }
-    document.getElementById("hud").classList.toggle("split", split && !net);
+    while (seats.length > humans) seats.pop().ui.view.style.display = "none";
+    if (isHost()) net.guests.forEach(guest => guest.seat = null);
+    if (isHost()) roomGuests().forEach((guest, i) => guest.seat = i + 1);
+    document.getElementById("hud").classList.toggle("split", isSplit());
     resizeViews();
 
     selectedDifficulty = document.getElementById("difficulty").value;
@@ -5593,11 +6058,13 @@ function resetGame() {
     createBots();
 
     eachSeat(seat => {
-        const otherTeam = myTeam() === "blue" ? "red" : "blue";
-        player.team = selectedMode === "versus" && seat !== seats[0] ? otherTeam : myTeam();
+        player.team = teams[player.seat];
+        const mates = teams.map((team, i) => team === player.team ? i : -1).filter(i => i >= 0);
+        seat.gone = false;
+        seat.lastMessage = "";
         const side = sideOf(player.team);
         Object.assign(player, {
-            x: selectedMode === "coop" ? (player.seat === 0 ? -1.7 : 1.7) : 0,
+            x: (mates.indexOf(player.seat) - (mates.length - 1) / 2) * 3.4,
             z: field.startZ * side, hasBall: false, alive: true, jailed: false, flinch: 0, shoveX: 0, shoveZ: 0, holdTime: 0, feintTimer: 0, feintWait: 0, viewCrouch: 0, crouchSpeed: 0, breath: 0, stamina: 100, tired: false, restTime: 0, vx: 0, vz: 0,
             health: parseInt(document.getElementById("lives").value, 10) || 1,
             jumpHeight: 0, jumpVelocity: 0, jumpCooldown: 0, grounded: true, crouch: 0
@@ -5615,7 +6082,7 @@ function resetGame() {
         ouchUI.style.opacity = 0;
         setSpectatorScreen(seat, false);
         updateCamera();
-        if (split) seat.avatar = createAvatar(player.team, `P${player.seat + 1}`);
+        if (humans > 1) seat.avatar = createAvatar(player.team, `P${player.seat + 1}`);
     });
     if (net) netViews();
     netRoundStart();
@@ -5826,20 +6293,49 @@ function endTutorial() {
 }
 
 // INICIAR PARTIDA
+document.getElementById("netButton").addEventListener("click", () => showNetMenu(true));
+document.getElementById("netStart").addEventListener("click", () => {
+    applyTeams();
+    startButton.click();
+});
+for (const [id, tab] of [["tabLocal", "local"], ["tabOnline", "online"]]) {
+    document.getElementById(id).addEventListener("click", () => {
+        if (tab === "local") netLeave();    // fecha uma sala que ninguém entrou
+        netTab = tab;
+        showNetRoom();
+    });
+}
+document.getElementById("netBack").addEventListener("click", () => {
+    netLeave();
+    document.getElementById("mode").value = "single";
+    syncMenu();
+    showNetMenu(false);
+});
+// entre as rodadas, um clique devolve a mira ao convidado
+document.addEventListener("click", () => {
+    if (isGuest() && gameStarted && gameOver && !locked && !matchOver && !touchMode && document.getElementById("partyAsk").classList.contains("hidden")) renderer.domElement.requestPointerLock();
+});
+
 startButton.addEventListener("click", () => {
     padMode = false;
     beginGame();
 });
 
 // encerra a partida atual e volta para o menu principal
-function backToMenu() {
+function backToMenu(keepRoom) {
     if (document.pointerLockElement) document.exitPointerLock();
     closePopups();
-    netLeave();
+    showPartyAsk(false);
+    if (keepRoom !== true) netLeave();
     tour = null;
     showTourMenu(false);
+    showNetMenu(false);
     endTutorial();
     restoreSettings();
+    if (keepRoom !== true) {
+        document.getElementById("mode").value = "single";
+        syncMenu();
+    }
     endScreen.classList.add("hidden");
     clearTimeout(endTimeout);
     gameStarted = false;
@@ -5859,7 +6355,7 @@ function backToMenu() {
     syncMenu();
 }
 
-document.getElementById("menuButton").addEventListener("click", backToMenu);
+document.getElementById("menuButton").addEventListener("click", leaveMatch);
 
 const endScreen = document.getElementById("endScreen");
 
@@ -5868,13 +6364,15 @@ function showEndScreen() {
     const winner = blueWins > redWins ? "blue" : "red";
     const mine = playerOf(mySeat()).team;
 
-    document.getElementById("endResult").textContent = isVersus()
+    document.getElementById("endResult").textContent = isVersus() && !net
         ? `JOGADOR ${winner === playerOf(seats[0]).team ? 1 : 2} É O CAMPEÃO`
         : winner === mine ? "★ VITÓRIA! ★" : "DERROTA...";
     document.getElementById("endTitle").textContent = `TIME ${winner === "blue" ? "AZUL" : "VERMELHO"} VENCEU!`;
 
-    const skin = document.getElementById(winner === "blue" ? "skinBlue" : "skinRed").value;
-    const ids = SKINS[skin] ? [skin, skin, skin] : ["capboy", "bunny", "pirate"];
+    const ids = [
+        ...seats.map(playerOf).filter(human => human.team === winner).map(() => teamSkin(winner, 0)),
+        ...bots.filter(bot => bot.team === winner).map(bot => bot.skinId)
+    ];
     document.getElementById("endTeam").replaceChildren(...ids.map(id => {
         const picture = document.createElement("img");
         picture.src = menuPortraits[winner + id];
@@ -5910,7 +6408,48 @@ document.getElementById("againButton").addEventListener("click", () => {
     if (tour) { tour.stage = tour.next; return playStage(); }
     beginGame();
 });
-document.getElementById("endMenuButton").addEventListener("click", backToMenu);
+document.getElementById("endMenuButton").addEventListener("click", leaveMatch);
+
+function showPartyAsk(visible) {
+    document.getElementById("partyAsk").classList.toggle("hidden", !visible);
+    document.querySelectorAll(".padFocus").forEach(item => item.classList.remove("padFocus"));
+}
+
+function leaveMatch() {
+    if (netConnected()) showPartyAsk(true);
+    else backToMenu();
+}
+
+// os dois voltam para o menu de multiplayer sem derrubar a conexão
+function toLobby() {
+    if (isGuest()) {
+        restoreGuestSeat();
+        net.playing = false;
+        net.state = null;
+        net.events = [];
+    }
+    net.lobby = true;
+    backToMenu(true);
+    net.lobby = false;
+    netWaiting("");
+    for (const view of document.querySelectorAll(".view")) view.style.visibility = "";
+    showNetMenu(true);
+    net.shared = isGuest() ? JSON.stringify(lobbyState()) : null;
+    syncMenu();
+    netStatus(isGuest() ? "Sala mantida! Esperando o anfitrião iniciar..." : "Sala mantida! Escolha as opções e clique em INICIAR PARTIDA");
+}
+
+document.getElementById("partyKeep").addEventListener("click", () => {
+    showPartyAsk(false);
+    if (!netConnected()) return backToMenu();
+    netSend({ t: "lobby" });
+    toLobby();
+});
+document.getElementById("partyLeave").addEventListener("click", () => {
+    showPartyAsk(false);
+    backToMenu();
+});
+document.getElementById("partyCancel").addEventListener("click", () => showPartyAsk(false));
 
 function beginGame() {
     closePopups();
@@ -5922,8 +6461,9 @@ function beginGame() {
         netStatus("Esperando o anfitrião iniciar a partida...");
         return;
     }
-    if (isHost() && document.getElementById("mode").value === "single") document.getElementById("mode").value = "versus";
+    if (isHost()) applyTeams();
     endScreen.classList.add("hidden");
+    showNetMenu(false);
     document.getElementById("menuButton").classList.add("hidden");
     initAudio();
     if (!isGuest() && (gameOver || !hasStartedOnce)) {
@@ -6045,7 +6585,7 @@ function resetTouch() {
 
 function updateTouch() {
     if (!touchMode) return;
-    const playing = gameStarted && locked && !gameOver;
+    const playing = gameStarted && locked && canLookAround();
     if (!playing && touchLayer.classList.contains("on")) resetTouch();
     touchLayer.classList.toggle("on", playing);
     if (!playing) return;
@@ -6103,8 +6643,12 @@ function pauseWithPad() {
 }
 
 function menuItems() {
-    const selector = tourMenu.classList.contains("hidden")
-        ? "#gearButton, #settingsPanel .widget, #menu .widget, .subButton, #startButton, #tourButton, #tutorialButton, #menuButton"
+    const asking = !document.getElementById("partyAsk").classList.contains("hidden");
+    const inNet = !document.getElementById("netMenu").classList.contains("hidden");
+    const selector = asking ? "#partyAsk button" : inNet
+        ? "#courtPanel:not(.hidden) .widget, #netMenu .widget, #netMenu .join, #netMenu .slot:not(:disabled), #tabLocal, #tabOnline, #netCreate, #netJoin, #netStart, #netBack"
+        : tourMenu.classList.contains("hidden")
+        ? "#netButton, #courtPanel:not(.hidden) .widget, #gearButton, #settingsPanel .widget, #menu .widget, .subButton, #startButton, #tourButton, #tutorialButton, #menuButton"
         : "#tourMenu .widget, #tourStart, #tourBack";
     return [...document.querySelectorAll(selector)]
         .filter(item => item.offsetParent !== null);
@@ -6154,6 +6698,10 @@ function navigateMenu(pressed, x, y) {
         return;
     }
     if (pressed(1)) closePopups();
+    if (inNet) {
+        if (confirm && item.tagName === "BUTTON") item.click();
+        return;
+    }
     if (confirm && (item.id === "tourButton" || item.id === "tutorialButton" || item.id === "gearButton" || item.classList.contains("subButton"))) {
         item.click();
         return;
@@ -6222,7 +6770,7 @@ function updateGamepad(delta) {
 
         const down = readButtons(device);
         menuPrevious = menuPrevious.length ? menuPrevious.map((v, i) => v || down[i]) : down;
-        if (locked && !gameOver) withSeat(seat, () => playWithPad(device, down, delta));
+        if (locked && canLookAround()) withSeat(seat, () => playWithPad(device, down, delta));
         seat.padPrevious = down;
     });
 }
@@ -6328,6 +6876,7 @@ function animate(time) {
                 updatePlayer(delta);
             });
             updateHill(delta);
+            updateBoats(delta);
             updateBotThrowAnimations(delta);
             updateBots(delta);
             resolveBotCollisions();
@@ -6355,6 +6904,7 @@ function animate(time) {
         if (gameOver) eachSeat(() => updateAvatar(delta));
         updateFalling(delta);
         updateCrowd(delta);
+        updateSea(delta);
         updateEffects(delta);
         if (gameOver) updateProjectiles(delta);
         eachSeat(() => {
@@ -6467,14 +7017,14 @@ function createPictures() {
     aerial.lookAt(0, 0, 0.8);
     renderer.setClearColor(0x2b2350, 1);
     for (const part of roofParts) part.visible = false;
-    for (const id of ["classic", "net", "hill", "prison"]) {
+    for (const id of ["classic", "net", "hill", "prison", "boats"]) {
         selectedCourt = id;
         netGroup.visible = id === "net";
         for (const pillar of pillars) pillar.visible = false;
         resetHill();
         showCourtSize();
         for (const part of roofParts) part.visible = false;
-        aerial.position.set(0, id === "prison" ? 26 : 16, id === "prison" ? 17 : 10.5);
+        aerial.position.set(0, id === "prison" ? 26 : id === "boats" ? 13 : 16, id === "prison" ? 17 : id === "boats" ? 15 : 10.5);
         aerial.lookAt(0, 0, 0.8);
         if (id === "hill") { hillHeight = HILL_TOP; shapeHill(); }
         courts[id] = takePicture(320, 180, () => renderer.render(scene, aerial));
@@ -6501,9 +7051,6 @@ function createMenu() {
         if (!team) {
             const middle = element("div", "middle", versus);
             element("div", "vs", middle, "VS");
-            choices(middle, "mode", "QUEM JOGA", "modes", (button, option) => {
-                button.textContent = { single: "1 JOGADOR", coop: "2 JUNTOS", versus: "1 CONTRA 1" }[option.value];
-            });
             continue;
         }
         const column = element("div", "teamColumn", versus);
@@ -6543,10 +7090,9 @@ function createMenu() {
         });
     }
 
-    choices(area("courtRow"), "court", "ESCOLHA A QUADRA", "courts", (button, option) => {
-        element("img", "", button).src = courts[option.value];
-        element("span", "", button, { classic: "Ginásio", net: "Rede Cega", hill: "Pirâmide Maluca", prison: "Prisão" }[option.value]);
-    });
+    courtPictures = courts;
+    createCourtPanel();
+    courtPicker(area("courtRow"));
 
     const rules = area("rulesRow");
     // vidas e stamina ficam num submenu ao lado de "você joga aqui"
@@ -6571,6 +7117,43 @@ function createMenu() {
         document.getElementById(id).addEventListener("change", syncMenu);
     }
     syncMenu();
+}
+
+// QUADRAS: um card mostra a escolhida e abre um submenu com todas
+const COURT_NAMES = { classic: "Ginásio", net: "Rede Cega", hill: "Pirâmide Maluca", prison: "Prisão", boats: "Barcos Vikings" };
+let courtPictures = {};
+
+function createCourtPanel() {
+    const panel = element("div", "popup hidden configOptions", overlay);
+    panel.id = "courtPanel";
+    choices(panel, "court", "ESCOLHA A QUADRA", "courts", (button, option) => {
+        element("img", "", button).src = courtPictures[option.value];
+        element("span", "", button, COURT_NAMES[option.value]);
+        button.addEventListener("click", () => panel.classList.add("hidden"));
+    });
+}
+
+function courtPicker(parent) {
+    const select = document.getElementById("court");
+    const box = element("div", "widget courtPick", parent);
+    box.dataset.select = "court";
+    const card = element("button", "choice courtOpen", box);
+    card.type = "button";
+    const picture = element("img", "", card);
+    const text = element("span", "", card);
+    element("small", "", text, "QUADRA");
+    const name = element("b", "", text);
+    element("i", "", card, "▾ TROCAR");
+    card.addEventListener("click", () => {
+        const panel = document.getElementById("courtPanel");
+        const opening = panel.classList.contains("hidden");
+        closePopups();
+        panel.classList.toggle("hidden", !opening);
+    });
+    menuSyncs.push(() => {
+        picture.src = courtPictures[select.value];
+        name.textContent = COURT_NAMES[select.value];
+    });
 }
 
 // ENGRENAGEM (configurações) e submenu de vidas e stamina
@@ -6616,7 +7199,7 @@ function createSettings(subMenu) {
 
     // clicar fora fecha
     overlay.addEventListener("click", event => {
-        if (!event.target.closest(".popup, .subButton, #gearButton")) closePopups();
+        if (!event.target.closest(".popup, .subButton, .courtOpen, #gearButton")) closePopups();
     });
 
     // lembra a sensibilidade neste aparelho
@@ -6636,18 +7219,24 @@ function createSettings(subMenu) {
 
 // ---------- MULTIPLAYER ONLINE (primeiro teste, 2 pessoas) ----------
 // Quem cria a sala calcula o jogo inteiro. O convidado só manda os comandos e desenha o que recebe.
-const NET_VERSION = "online-1";
+const NET_VERSION = "online-2";
+const MAX_GUESTS = 3;
 const NET_SETTINGS = ["mode", "allyCount", "enemyCount", "court", "difficulty", "rounds", "lives", "stamina", "myTeam", "skinBlue", "skinRed"];
 let net = null;            // { role: "host" | "guest", peer, conn, ... }
 let netQuiet = 0;          // evita gravar um som que já faz parte de outro evento
 
 const isGuest = () => Boolean(net && net.role === "guest");
-const isHost = () => Boolean(net && net.role === "host" && net.conn && net.conn.open);
+// anfitrião: convidados que já entraram (o jogo de cada um é "seat" na partida)
+const roomGuests = () => net && net.role === "host" ? net.guests.filter(guest => guest.ready && guest.conn.open) : [];
+const netConnected = () => Boolean(net && (net.role === "host" ? roomGuests().length : net.conn && net.conn.open));
+const isHost = () => Boolean(net && net.role === "host" && netConnected());
 const isSplit = () => seats.length > 1 && !net;
-const mySeat = () => (isGuest() && seats[1]) ? seats[1] : seats[0];
+const mySeat = () => (isGuest() && seats[net.index]) || seats[0];
 
 function netSend(message) {
-    if (net && net.conn && net.conn.open) net.conn.send(message);
+    if (!net) return;
+    if (net.role === "host") for (const guest of roomGuests()) guest.conn.send(message);
+    else if (net.conn && net.conn.open) net.conn.send(message);
 }
 
 function netEvent(...event) {
@@ -6666,6 +7255,201 @@ for (const name of Object.keys(sounds)) {
 
 function netStatus(text) {
     document.getElementById("netStatus").textContent = text;
+}
+
+function showNetMenu(visible) {
+    document.getElementById("netMenu").classList.toggle("hidden", !visible);
+    overlay.classList.toggle("touring", visible);
+    document.querySelectorAll(".padFocus").forEach(item => item.classList.remove("padFocus"));
+    showNetRoom();
+}
+
+let netTab = "online";
+
+function showNetRoom() {
+    const local = netTab === "local";
+    const connected = netConnected();
+    const show = (id, visible) => document.getElementById(id).classList.toggle("hidden", !visible);
+
+    show("netTabs", !connected && !touchMode);    // tela dividida não cabe no celular
+    document.getElementById("tabLocal").classList.toggle("on", local);
+    document.getElementById("tabOnline").classList.toggle("on", !local);
+    show("online", !local);
+    for (const id of ["netCreate", "netCode", "netJoin"]) show(id, !connected);
+    show("netTeams", local || connected);
+    show("netHost", local || isHost());
+    show("netStart", local || isHost());
+    document.getElementById("netHint").textContent = local
+        ? "Tela dividida: cada um escolhe o time. Mesmo time joga junto, times diferentes jogam um contra o outro."
+        : connected ? "Cada um escolhe o seu time. Mesmo time joga junto, times diferentes jogam um contra o outro."
+        : "Cada um no seu aparelho: um cria a sala e o outro entra com o código.";
+
+    renderLobby();
+}
+
+// SALA: cinco vagas por time; quem não é jogador vira vaga de bot
+const BOT_SELECT = { blue: "allyCount", red: "enemyCount" };
+let lobbyViews = null;
+
+function lobbyPlayers() {
+    const team = index => document.getElementById(index ? `team${index + 1}` : "myTeam").value;
+    if (netTab === "local") return [0, 1].map(i => ({ name: `JOGADOR ${i + 1}`, team: team(i), mine: true }));
+    const count = !net ? 1 : isGuest() ? (netConnected() ? net.count : 1) : 1 + roomGuests().length;
+    const me = isGuest() ? net.you : 0;
+    return Array.from({ length: count }, (_, i) => ({
+        name: i === me ? "VOCÊ" : i === 0 ? "ANFITRIÃO" : `JOGADOR ${i + 1}`,
+        team: team(i),
+        mine: i === me
+    }));
+}
+
+// no máximo 5 por time, e um time sem jogador precisa de pelo menos um bot
+function fixBotCounts() {
+    const players = lobbyPlayers();
+    for (const team of ["blue", "red"]) {
+        const select = document.getElementById(BOT_SELECT[team]);
+        const humans = players.filter(player => player.team === team).length;
+        const bots = THREE.MathUtils.clamp(Number(select.value), humans ? 0 : 1, 5 - humans);
+        select.value = String(bots);
+    }
+}
+
+function createLobby() {
+    const root = document.getElementById("netTeams");
+    lobbyViews = {};
+    for (const team of ["blue", "red"]) {
+        if (team === "red") element("div", "vs", root, "VS");
+        const side = element("div", `side ${team}`, root);
+        const header = element("header", "", side);
+        element("h2", "", header, team === "blue" ? "TIME AZUL" : "TIME VERMELHO");
+        const joins = [0, 1].map(seat => {
+            const button = element("button", "join", header);
+            button.type = "button";
+            button.dataset.seat = seat;
+            button.dataset.team = team;
+            button.addEventListener("click", () => {
+                // no online o anfitrião usa a primeira escolha e o convidado a segunda
+                const id = netTab === "local" ? (seat ? "team2" : "myTeam") : isGuest() ? `team${net.you + 1}` : "myTeam";
+                document.getElementById(id).value = team;
+                if (!isGuest()) fixBotCounts();
+                syncMenu();
+            });
+            return button;
+        });
+        const row = element("div", "slots", side);
+        const slots = Array.from({ length: 5 }, () => {
+            const slot = element("button", "slot", row);
+            slot.type = "button";
+            slot.addEventListener("click", () => {
+                const select = document.getElementById(BOT_SELECT[team]);
+                select.value = String(Number(select.value) + (slot.dataset.kind === "empty" ? 1 : -1));
+                fixBotCounts();
+                syncMenu();
+            });
+            return slot;
+        });
+        lobbyViews[team] = { joins, slots };
+    }
+}
+
+function renderLobby() {
+    if (!lobbyViews) return;
+    const players = lobbyPlayers();
+    const local = netTab === "local";
+    for (const team of ["blue", "red"]) {
+        const { joins, slots } = lobbyViews[team];
+        joins.forEach((button, seat) => {
+            const mine = local ? players[seat] : players.find(player => player.mine);
+            const here = mine && mine.team === team;
+            button.classList.toggle("hidden", !local && seat > 0);
+            button.classList.toggle("on", Boolean(here));
+            button.textContent = local ? `${here ? "★ " : ""}J${seat + 1} ${here ? "AQUI" : "VEM PARA CÁ"}`
+                : here ? "★ VOCÊ ESTÁ AQUI" : "ENTRAR NESTE TIME";
+        });
+
+        const humans = players.filter(player => player.team === team);
+        const bots = Number(document.getElementById(BOT_SELECT[team]).value);
+        const skin = document.getElementById(team === "blue" ? "skinBlue" : "skinRed").value;
+        const face = index => menuPortraits[team + (SKINS[skin] ? skin : SKIN_IDS[index % SKIN_IDS.length])];
+        const canEdit = !isGuest();
+        slots.forEach((slot, i) => {
+            const human = humans[i];
+            const kind = human ? "human" : i < humans.length + bots ? "bot" : "empty";
+            const label = human ? human.name : kind === "bot" ? (canEdit ? "BOT ✕" : "BOT") : canEdit ? "BOT" : "VAGO";
+            slot.disabled = Boolean(human) || !canEdit;
+            const key = [kind, label, kind === "empty" ? "" : face(i)].join("|");
+            if (slot.dataset.key === key) return;
+            slot.dataset.key = key;
+            slot.dataset.kind = kind;
+            slot.className = `slot ${kind}`;
+            slot.replaceChildren();
+            if (kind === "empty") element("big", "", slot, canEdit ? "+" : "…");
+            else element("img", "", slot).src = face(i);
+            element("span", "", slot, label);
+        });
+    }
+}
+
+// mesmo time joga junto; times diferentes, um contra o outro
+function applyTeams() {
+    fixBotCounts();
+    const same = new Set(lobbyPlayers().map(player => player.team)).size === 1;
+    document.getElementById("mode").value = same ? "coop" : "versus";
+    syncMenu();
+}
+
+// o convidado manda o time dele; o anfitrião manda a sala toda (times e bots)
+function lobbyState() {
+    const value = id => document.getElementById(id).value;
+    if (isGuest()) return { t: "team", team: value(`team${net.you + 1}`) };
+    return { t: "teams", teams: lobbyPlayers().map(player => player.team), blue: value("allyCount"), red: value("enemyCount") };
+}
+
+function shareTeams() {
+    if (!netConnected() || netTab === "local") return;
+    const message = lobbyState(), key = JSON.stringify(message);
+    if (net.shared === key) return;
+    net.shared = key;
+    if (isGuest()) netSend(message);
+    else roomGuests().forEach((guest, i) => guest.conn.send({ ...message, you: i + 1 }));
+}
+
+function receiveTeams(message) {
+    const set = (id, value) => document.getElementById(id).value = value;
+    message.teams.forEach((team, i) => set(i ? `team${i + 1}` : "myTeam", team));
+    set("allyCount", message.blue);
+    set("enemyCount", message.red);
+    net.you = message.you;
+    net.count = message.teams.length;
+    net.shared = JSON.stringify(lobbyState());    // o que chegou não precisa voltar
+    syncMenu();
+}
+
+
+// aviso para o convidado quando o jogo está parado esperando o anfitrião
+function netWaiting(title, text = "") {
+    const box = document.getElementById("netWait");
+    box.classList.toggle("hidden", !title);
+    if (!title || box.dataset.key === title + text) return;
+    box.dataset.key = title + text;
+    box.replaceChildren(element("b", "", null, title), text);
+}
+
+// entre uma rodada e outra o convidado continua podendo olhar em volta
+function canLookAround() {
+    return !gameOver || isGuest() && !matchOver;
+}
+
+function createNetMenu() {
+    const root = document.getElementById("netOptions");
+    const text = (button, option) => button.textContent = option.textContent;
+    createLobby();
+    courtPicker(root);
+    choices(root, "rounds", "RODADAS", "rounds", text);
+    choices(root, "difficulty", "DIFICULDADE", "rounds", text);
+    choices(root, "lives", "VIDAS", "rounds", (button, option) => button.textContent = option.value);
+    menuSyncs.push(renderLobby, shareTeams);
+    syncMenu();
 }
 
 function loadPeerLibrary() {
@@ -6695,7 +7479,7 @@ async function openRoom(role, code) {
         return;
     }
 
-    const session = { role, events: [], lastSend: 0, lastMessage: "", nextId: 1 };
+    const session = { role, events: [], lastSend: 0, nextId: 1, guests: [], index: 1, you: 1, count: 2 };
     net = session;
     session.peer = role === "host"
         ? new window.Peer("queimada-" + code, window.PEER_OPTIONS)
@@ -6704,7 +7488,7 @@ async function openRoom(role, code) {
     session.peer.on("error", error => {
         if (net !== session) return;
         // depois de conectados, uma queda do servidor de encontro não atrapalha
-        if (session.conn && session.conn.open) return;
+        if (netConnected()) return;
         netLeave();
         netStatus(NET_ERRORS[error.type] || "Não deu para conectar. Tente de novo.");
     });
@@ -6712,10 +7496,12 @@ async function openRoom(role, code) {
     session.peer.on("open", () => {
         if (net !== session) return;
         if (role === "host") {
-            netStatus(`CÓDIGO DA SALA: ${code} — passe para o seu amigo e espere ele entrar`);
+            session.code = code;
+            netStatus(`CÓDIGO DA SALA: ${code} — passe para até 3 amigos e espere entrarem`);
             session.peer.on("connection", conn => {
-                if (session.conn && session.conn.open) conn.on("open", () => conn.close());
-                else wire(session, conn);
+                if (session.guests.length >= MAX_GUESTS) {
+                    conn.on("open", () => { conn.send({ t: "full" }); setTimeout(() => conn.close(), 500); });
+                } else wireGuest(session, conn);
             });
         } else {
             wire(session, session.peer.connect("queimada-" + code, { reliable: true }));
@@ -6723,56 +7509,177 @@ async function openRoom(role, code) {
     });
 }
 
+function roomReady(status) {
+    netStatus(status);
+    netTab = "online";
+    showNetRoom();
+    syncMenu();
+}
+
+function hostStatus() {
+    const count = roomGuests().length;
+    return count ? `SALA ${net.code} — ${count + 1}/4 jogadores. Clique em INICIAR PARTIDA quando quiser`
+        : `CÓDIGO DA SALA: ${net.code} — esperando os amigos entrarem`;
+}
+
+// um novo convidado entra no time com menos gente
+function wireGuest(session, conn) {
+    const guest = { conn, ready: false, seat: null, team: "red" };
+    session.guests.push(guest);
+    conn.on("open", () => conn.send({ t: "hello", version: NET_VERSION }));
+    conn.on("data", message => {
+        if (net !== session) return;
+        guest.seen = performance.now();
+        if (message.t === "ping") return;
+        if (message.t === "hello") {
+            if (message.version !== NET_VERSION) return conn.close();
+            const teams = [document.getElementById("myTeam").value, ...roomGuests().map(g => g.team)];
+            guest.team = teams.filter(team => team === "red").length > teams.length / 2 ? "blue" : "red";
+            guest.ready = true;
+            syncRoster();
+            roomReady(hostStatus());
+        } else if (message.t === "team") {
+            guest.team = message.team;
+            syncRoster();
+            syncMenu();
+        } else if (message.t === "lobby") {
+            // com mais gente na sala, só quem pediu sai da partida
+            if (roomGuests().length > 1) dropFromMatch(guest);
+            else toLobby();
+        } else if (guest.seat) {
+            hostReceive(message, guest.seat);
+        }
+    });
+    guest.leave = () => {
+        if (net !== session || !session.guests.includes(guest)) return;
+        session.guests.splice(session.guests.indexOf(guest), 1);
+        if (!guest.ready) return;
+        dropFromMatch(guest);
+        if (roomGuests().length) {
+            syncRoster();
+            showNetRoom();
+            syncMenu();
+            if (gameStarted) broadcast("UM JOGADOR SAIU");
+            else netStatus(hostStatus());
+        } else {
+            if (gameStarted || gameOver) {
+                backToMenu(true);
+                showNetMenu(true);
+            }
+            roomReady(hostStatus());
+            netStatus("O outro jogador saiu. " + hostStatus());
+        }
+    };
+    conn.on("close", guest.leave);
+}
+
+// quem saiu no meio da partida é eliminado, os outros continuam
+function dropFromMatch(guest) {
+    const seat = guest.seat ? seats[guest.seat] : null;
+    guest.seat = null;
+    if (!seat || !gameStarted) return;
+    seat.gone = true;
+    Object.assign(seat.input, { forward: 0, side: 0, crouch: false, sprint: false });
+    withSeat(seat, () => {
+        if (!player.alive) return;
+        dropPlayerBall();
+        player.alive = false;
+        player.health = 0;
+    });
+    if (!gameOver) checkRound();
+}
+
+function syncRoster() {
+    roomGuests().forEach((guest, i) => document.getElementById(`team${i + 2}`).value = guest.team);
+    fixBotCounts();
+    net.shared = null;    // devolve como ficou, com os bots ajustados
+}
+
+// convidado: uma conexão só, com o anfitrião
 function wire(session, conn) {
     session.conn = conn;
     conn.on("open", () => conn.send({ t: "hello", version: NET_VERSION }));
     conn.on("data", message => {
         if (net !== session) return;
+        session.seen = performance.now();
+        if (message.t === "ping") return;
         if (message.t === "hello") {
             if (message.version !== NET_VERSION) {
                 netLeave();
                 netStatus("As versões do jogo são diferentes. Usem o mesmo arquivo.");
             } else {
-                netStatus(session.role === "host"
-                    ? "AMIGO CONECTADO! Escolha as opções e clique em INICIAR PARTIDA"
-                    : "CONECTADO! Esperando o anfitrião iniciar...");
-                const mode = document.getElementById("mode");
-                if (session.role === "host" && mode.value === "single") mode.value = "versus";
-                syncMenu();
+                session.shared = JSON.stringify(lobbyState());
+                roomReady("CONECTADO! Esperando o anfitrião iniciar...");
             }
-        } else if (session.role === "host") {
-            hostReceive(message);
+        } else if (message.t === "full") {
+            netLeave();
+            netStatus("A sala já está cheia (4 jogadores).");
+        } else if (message.t === "teams") {
+            receiveTeams(message);
+        } else if (message.t === "lobby") {
+            toLobby();
         } else {
             guestReceive(message);
         }
     });
-    conn.on("close", () => {
+    session.lost = () => {
         if (net !== session) return;
         netLeave();
         backToMenu();
-        netStatus("O outro jogador saiu.");
-    });
+        showNetMenu(true);
+        netStatus("A sala foi fechada.");
+    };
+    conn.on("close", session.lost);
+}
+
+// quem fecha a aba de repente nem sempre avisa: um sinal a cada 2s mostra quem continua lá
+let lastBeat = performance.now();
+setInterval(() => {
+    const now = performance.now(), stalled = now - lastBeat > 6000;    // este aparelho é que estava parado
+    lastBeat = now;
+    if (!net) return;
+    netSend({ t: "ping" });
+    const alive = other => {
+        if (stalled || other.seen === undefined) other.seen = now;
+        return now - other.seen < 15000;
+    };
+    if (net.role === "host") {
+        for (const guest of roomGuests()) {
+            if (alive(guest)) continue;
+            guest.leave();
+            guest.conn.close();
+        }
+    } else if (net.conn && net.conn.open && !alive(net)) net.lost();
+}, 2000);
+addEventListener("pagehide", () => {
+    if (net && net.peer) net.peer.destroy();    // avisa os outros na hora de fechar
+});
+
+function restoreGuestSeat() {
+    if (activeSeat !== seats[0]) {
+        saveSeat(activeSeat);
+        loadSeat(seats[0]);
+    }
 }
 
 function netLeave() {
     if (!net) return;
     const session = net;
-    if (session.role === "guest" && activeSeat !== seats[0]) {
-        saveSeat(activeSeat);
-        loadSeat(seats[0]);
-    }
+    if (session.role === "guest") restoreGuestSeat();
     net = null;
     if (session.role === "guest") document.getElementById("mode").value = "single";
     for (const view of document.querySelectorAll(".view")) view.style.visibility = "";
     document.getElementById("againButton").classList.remove("hidden");
     if (session.peer) session.peer.destroy();
     netStatus("");
+    netWaiting("");
+    showNetRoom();
 }
 
 // ---- lado do anfitrião ----
-function hostReceive(message) {
-    const seat = seats[1];
-    if (!seat) return;
+function hostReceive(message, index) {
+    const seat = seats[index];
+    if (!seat || seat.gone) return;
     if (message.t === "input") {
         Object.assign(seat.input, message.input);
         withSeat(seat, () => { yaw = message.yaw; pitch = message.pitch; });
@@ -6783,10 +7690,11 @@ function hostReceive(message) {
 }
 
 function netRoundStart() {
-    if (!isHost()) return;
+    if (!isHost() || net.lobby) return;    // voltando para a sala, a partida ainda não começou
     net.events = [];
-    net.lastMessage = "";
-    netSend({ t: "start", settings: Object.fromEntries(NET_SETTINGS.map(id => [id, document.getElementById(id).value])), blueWins, redWins });
+    const settings = Object.fromEntries(NET_SETTINGS.map(id => [id, document.getElementById(id).value]));
+    const teams = seats.map(seat => playerOf(seat).team);
+    for (const guest of roomGuests()) guest.conn.send({ t: "start", settings, teams, you: guest.seat, blueWins, redWins });
 }
 
 const PLAYER_FIELDS = ["x", "z", "jumpHeight", "hasBall", "alive", "jailed", "health", "stamina", "tired", "crouch", "viewCrouch", "crouchSpeed",
@@ -6815,6 +7723,7 @@ function netHostFrame() {
         t: "state",
         go: gameOver, countdown: round2(countdown), paused: !locked && !gameOver, blueWins, redWins,
         hill: hillHeight,
+        boat: boatTime,
         players: seats.map(seatSnapshot),
         bots: bots.map(bot => {
             const th = bot.throwAnimation;
@@ -6839,7 +7748,7 @@ function netRoundEnd() {
 // ---- lado do convidado ----
 function guestReceive(message) {
     if (message.t === "start") guestStart(message);
-    else if (message.t === "state") {
+    else if (message.t === "state" && net.playing) {
         // guarda os acontecimentos de todos os pacotes, mesmo se chegarem juntos
         net.events.push(...message.events);
         net.state = message;
@@ -6847,8 +7756,15 @@ function guestReceive(message) {
 }
 
 function guestStart(message) {
+    restoreGuestSeat();
     for (const id of NET_SETTINGS) document.getElementById(id).value = message.settings[id];
+    message.teams.forEach((team, i) => i && (document.getElementById(`team${i + 1}`).value = team));
+    net.index = net.you = message.you;
+    net.count = message.teams.length;
+    net.playing = true;
     syncMenu();
+    showNetMenu(false);
+    netWaiting("");
     endScreen.classList.add("hidden");
     clearTimeout(endTimeout);
     gameStarted = false;
@@ -6856,12 +7772,14 @@ function guestStart(message) {
     blueWins = message.blueWins;
     redWins = message.redWins;
     resetGame();
-    if (activeSeat !== seats[1]) {
+    if (activeSeat !== mySeat()) {
         saveSeat(activeSeat);
-        loadSeat(seats[1]);
+        loadSeat(mySeat());
     }
     netViews();
     net.state = null;
+    net.applied = false;
+    for (const shot of net.shots ? net.shots.values() : []) scene.remove(shot.mesh);
     net.events = [];
     net.shots = new Map();
     gameStarted = true;
@@ -6876,7 +7794,7 @@ function guestStart(message) {
         startButton.textContent = "ENTRAR NA QUADRA";
         document.getElementById("menuButton").classList.remove("hidden");
         showExtras(false);
-        menuDescription.textContent = "A partida começou! Você é o jogador 2.";
+        menuDescription.textContent = `A partida começou! Você é o jogador ${net.index + 1}.`;
     }
 }
 
@@ -6891,7 +7809,7 @@ function netViews() {
 function sendInput() {
     const down = key => keys[key] || keys[key.toUpperCase()];
     const sum = (a, b) => THREE.MathUtils.clamp(a + b, -1, 1);
-    const pad = seats[1].input, touch = seats[0].input;
+    const pad = mySeat().input, touch = seats[0].input;
     netSend({
         t: "input",
         yaw, pitch,
@@ -6907,7 +7825,8 @@ function sendInput() {
 function applyEvent([type, ...data]) {
     if (type === "sound") sounds[data[0]](...data[1]);
     else if (type === "word") popWord(...data);
-    else if (type === "message") showMessage(data[0]);
+    else if (type === "cannon") flashCannon(data[0]);
+    else if (type === "message") { if (data[1] === net.index) showMessage(data[0]); }
     else if (type === "boom") {
         const [index, info] = data;
         const bot = bots[index];
@@ -6976,7 +7895,7 @@ function guestBot(bot, data, delta, fresh) {
 
 function guestPlayer(seat, data, delta, fresh) {
     withSeat(seat, () => {
-        const x = player.x, z = player.z, mine = seat === seats[1];
+        const x = player.x, z = player.z, mine = seat === mySeat();
         const wasKick = player.kickTimer || 0;
         PLAYER_FIELDS.forEach((key, i) => player[key] = data.p[i]);
         player.kickTimer = Math.max(wasKick, data.kick);
@@ -7057,7 +7976,16 @@ function guestFrame(delta) {
         shapeHill();
     }
 
+    if (isBoatCourt()) {
+        boatTime = state.boat;
+        shapeBoats();
+    }
+
     for (const event of net.events.splice(0)) applyEvent(event);
+    if (state.go) netWaiting(matchOver ? "FIM DE JOGO" : "RODADA ENCERRADA",
+        matchOver ? "Esperando o anfitrião começar outra partida..."
+            : "Esperando o anfitrião começar a próxima. " + (locked ? "Pode olhar em volta." : "Clique na tela para olhar em volta."));
+    else netWaiting(state.paused ? "O ANFITRIÃO PAUSOU" : "", "Espere um instante, o jogo já volta.");
     seats.forEach((seat, i) => state.players[i] && guestPlayer(seat, state.players[i], delta, fresh));
     state.bots.forEach((data, i) => bots[i] && guestBot(bots[i], data, delta, fresh));
     guestBalls(state, delta);
@@ -7066,7 +7994,7 @@ function guestFrame(delta) {
         updateHUD();
         chargeHud.style.opacity = chargeStartedAt !== null ? 1 : 0;
         chargeFill.style.width = `${currentCharge * 100}%`;
-        if (seat !== seats[1]) {
+        if (seat !== mySeat()) {
             updateAvatar(delta);
             return;
         }
@@ -7080,15 +8008,13 @@ function guestFrame(delta) {
         }
         damageUI.style.opacity = damageFlash;
         ouchUI.style.opacity = Math.min(1, ouchTimer * 3);
-        if (state.paused) {
-            showMessage("O ANFITRIÃO PAUSOU");
-        }
     });
 
     if (!gameOver) updateFaces(delta);
     animateBots(delta);
     updateFalling(delta);
     updateCrowd(delta);
+    updateSea(delta);
     updateEffects(delta);
     for (const shot of projectiles) {
         animateBallShape(shot, delta);
@@ -7134,6 +8060,7 @@ if (touchMode) {
 }
 createMenu();
 createTourMenu();
+createNetMenu();
 saveSeat(activeSeat);
 resetGame();
 requestAnimationFrame(animate);
