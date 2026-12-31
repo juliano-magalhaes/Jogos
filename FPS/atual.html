@@ -179,7 +179,11 @@ button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #151515; }
 #netTeams .slot.empty { justify-content: center; background: rgba(0,0,0,.18); border-style: dashed; color: #fff; text-shadow: 1px 1px 0 #151515; box-shadow: none; }
 #netTeams .slot.empty big { font-size: 30px; line-height: 1; }
 #netTeams .slot:disabled { cursor: default; color: #151515; }
+#netTeams .slot .ready { font-style: normal; margin-top: 2px; padding: 1px 4px; max-width: 100%; white-space: nowrap; font-size: .9em; border: 2px solid #151515; border-radius: 7px; background: #e8e6f2; }
+#netTeams .slot .ready.mine { background: #ff5d47; color: #fff; }
+#netTeams .slot .ready.on { background: #3fd45c; color: #151515; }
 #netTeams .slot.empty:disabled { color: #fff; }
+@media (max-height: 500px) { #netTeams .slot { height: 96px; font-size: 9px; } #netTeams .slot.human span { white-space: nowrap; letter-spacing: -.3px; font-size: 8px; } #netTeams .slot .ready { margin-top: 1px; padding: 0 3px; font-size: 8px; } }
 #netTeams button.slot:not(:disabled):hover { transform: translateY(-4px) rotate(-2deg); }
 #netTeams .vs { font-size: clamp(26px, 6vh, 54px); font-weight: bold; color: #ffe14a; -webkit-text-stroke: 3px #151515; paint-order: stroke fill; transform: rotate(-8deg); }
 @media (max-width: 720px) { #netTeams { grid-template-columns: 1fr; } }
@@ -380,7 +384,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.51</div>
+    <div id="version">v2.52</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -413,8 +417,7 @@ button.extra:hover { background: #fff3b0; }
             <div class="configOptions" id="netOptions"></div>
         </div>
         <div class="actions">
-            <button type="button" id="netStart" class="hidden">INICIAR PARTIDA</button>
-            <button type="button" id="netBack" class="extra">VOLTAR</button>
+                        <button type="button" id="netBack" class="extra">VOLTAR</button>
         </div>
     </div>
     <div id="menu">
@@ -4571,7 +4574,7 @@ function checkHits(projectile) {
 
             const ground = groundAt(player.x, player.z);
             if (!(projectile.low ? lowHit(projectile, player.x, player.z, player.jumpHeight)
-                : hitsHuman(projectile, player.x, player.z, player.jumpHeight + ground, player.crouch))) {
+                : hitsHuman(projectile, player.x, player.z, player.jumpHeight + ground, player.crouch, yaw + Math.PI))) {
                 return false;
             }
             deflect(projectile, player.x, player.z, player.jumpHeight + ground);
@@ -4610,7 +4613,12 @@ function checkHits(projectile) {
 }
 
 // corpo do jogador: tronco e cabeça em cima, pernas embaixo; agachado fica bem menor
-function hitsHuman(projectile, x, z, base, crouch) {
+function hitsHuman(projectile, x, z, base, crouch, heading) {
+    // no multiplayer os outros veem o boneco, então vale o corpo dele (com a cabeça grande)
+    if (seats.length > 1) {
+        const body = { x, z, jumpY: base, group: { rotation: { y: heading } } };
+        return crouch > 0.5 ? hitsCrouchedBot(projectile, body) : hitsBot(projectile, x, z, base);
+    }
     return touches(projectile, x, z, 1.25 - crouch * 0.7 + base) < 0.72 - crouch * 0.22 ||
         touches(projectile, x, z, 0.7 - crouch * 0.3 + base) < 0.52 ||
         touches(projectile, x, z, 0.35 - crouch * 0.1 + base) < 0.5;
@@ -4662,7 +4670,7 @@ function blockByBodies(projectile) {
 
         const hit = projectile.low
             ? lowHit(projectile, x, z, jump)
-            : seat ? hitsHuman(projectile, x, z, y, crouch)
+            : seat ? hitsHuman(projectile, x, z, y, crouch, (seat === activeSeat ? yaw : seat.yaw) + Math.PI)
             : crouch > 0.5 ? hitsCrouchedBot(projectile, body) : hitsBot(projectile, x, z, y);
         if (!hit) continue;
 
@@ -6294,10 +6302,6 @@ function endTutorial() {
 
 // INICIAR PARTIDA
 document.getElementById("netButton").addEventListener("click", () => showNetMenu(true));
-document.getElementById("netStart").addEventListener("click", () => {
-    applyTeams();
-    startButton.click();
-});
 for (const [id, tab] of [["tabLocal", "local"], ["tabOnline", "online"]]) {
     document.getElementById(id).addEventListener("click", () => {
         if (tab === "local") netLeave();    // fecha uma sala que ninguém entrou
@@ -6431,12 +6435,13 @@ function toLobby() {
     net.lobby = true;
     backToMenu(true);
     net.lobby = false;
+    clearReady();
     netWaiting("");
     for (const view of document.querySelectorAll(".view")) view.style.visibility = "";
     showNetMenu(true);
     net.shared = isGuest() ? JSON.stringify(lobbyState()) : null;
     syncMenu();
-    netStatus(isGuest() ? "Sala mantida! Esperando o anfitrião iniciar..." : "Sala mantida! Escolha as opções e clique em INICIAR PARTIDA");
+    netStatus(isGuest() ? "Sala mantida! Esperando o anfitrião iniciar..." : "Sala mantida! Escolha as opções e aperte PRONTO");
 }
 
 document.getElementById("partyKeep").addEventListener("click", () => {
@@ -6451,7 +6456,18 @@ document.getElementById("partyLeave").addEventListener("click", () => {
 });
 document.getElementById("partyCancel").addEventListener("click", () => showPartyAsk(false));
 
+function showEnterCourt(text) {
+    overlay.classList.remove("hidden", "full");
+    configOptions.classList.add("hidden");
+    configNote.classList.add("hidden");
+    startButton.textContent = "ENTRAR NA QUADRA";
+    document.getElementById("menuButton").classList.remove("hidden");
+    showExtras(false);
+    menuDescription.textContent = text;
+}
+
 function beginGame() {
+    const fromLobby = !document.getElementById("netMenu").classList.contains("hidden");
     closePopups();
     if (net && net.role === "host" && !isHost()) {
         netStatus("Espere o seu amigo entrar na sala (ou volte a jogar sozinho recarregando a página).");
@@ -6472,6 +6488,7 @@ function beginGame() {
     }
 
     gameStarted = true;
+    if (fromLobby && !locked) showEnterCourt("Todos prontos! A partida vai começar.");
 
     if (touchMode) {
         // tela cheia e deitada, quando o navegador deixa
@@ -7219,7 +7236,7 @@ function createSettings(subMenu) {
 
 // ---------- MULTIPLAYER ONLINE (primeiro teste, 2 pessoas) ----------
 // Quem cria a sala calcula o jogo inteiro. O convidado só manda os comandos e desenha o que recebe.
-const NET_VERSION = "online-2";
+const NET_VERSION = "online-3";
 const MAX_GUESTS = 3;
 const NET_SETTINGS = ["mode", "allyCount", "enemyCount", "court", "difficulty", "rounds", "lives", "stamina", "myTeam", "skinBlue", "skinRed"];
 let net = null;            // { role: "host" | "guest", peer, conn, ... }
@@ -7258,6 +7275,7 @@ function netStatus(text) {
 }
 
 function showNetMenu(visible) {
+    localReady = [false, false];
     document.getElementById("netMenu").classList.toggle("hidden", !visible);
     overlay.classList.toggle("touring", visible);
     document.querySelectorAll(".padFocus").forEach(item => item.classList.remove("padFocus"));
@@ -7278,10 +7296,9 @@ function showNetRoom() {
     for (const id of ["netCreate", "netCode", "netJoin"]) show(id, !connected);
     show("netTeams", local || connected);
     show("netHost", local || isHost());
-    show("netStart", local || isHost());
     document.getElementById("netHint").textContent = local
-        ? "Tela dividida: cada um escolhe o time. Mesmo time joga junto, times diferentes jogam um contra o outro."
-        : connected ? "Cada um escolhe o seu time. Mesmo time joga junto, times diferentes jogam um contra o outro."
+        ? "Tela dividida: cada um escolhe o time e aperta PRONTO no seu card."
+        : connected ? "Escolha o time e aperte PRONTO no seu card. Quando todos estiverem prontos, a partida começa."
         : "Cada um no seu aparelho: um cria a sala e o outro entra com o código.";
 
     renderLobby();
@@ -7291,15 +7308,51 @@ function showNetRoom() {
 const BOT_SELECT = { blue: "allyCount", red: "enemyCount" };
 let lobbyViews = null;
 
+// PRONTO: quando todos apertam, a partida começa
+let localReady = [false, false];
+
+function clearReady() {
+    localReady = [false, false];
+    if (!net) return;
+    net.ready = false;
+    net.readyList = null;
+    for (const guest of net.guests) guest.isReady = false;
+    net.shared = null;
+}
+
+function toggleReady(index) {
+    const player = lobbyPlayers()[index];
+    if (!player || !player.mine) return;
+    initAudio();
+    if (netTab === "local") localReady[index] = !localReady[index];
+    else if (isGuest()) return netSend({ t: "ready", on: !player.ready });
+    else net.ready = !net.ready;
+    syncMenu();
+    startIfAllReady();
+}
+
+function startIfAllReady() {
+    if (isGuest() || document.getElementById("netMenu").classList.contains("hidden")) return;
+    const players = lobbyPlayers();
+    if (players.length < 2 || !players.every(player => player.ready)) return;
+    clearReady();
+    applyTeams();
+    startButton.click();
+}
+
 function lobbyPlayers() {
     const team = index => document.getElementById(index ? `team${index + 1}` : "myTeam").value;
-    if (netTab === "local") return [0, 1].map(i => ({ name: `JOGADOR ${i + 1}`, team: team(i), mine: true }));
+    if (netTab === "local") return [0, 1].map(i => ({ name: `JOGADOR ${i + 1}`, team: team(i), mine: true, ready: localReady[i], index: i }));
+    const guests = net && !isGuest() ? roomGuests() : [];
+    const ready = i => Boolean(!net ? false : isGuest() ? net.readyList && net.readyList[i] : i ? guests[i - 1].isReady : net.ready);
     const count = !net ? 1 : isGuest() ? (netConnected() ? net.count : 1) : 1 + roomGuests().length;
     const me = isGuest() ? net.you : 0;
     return Array.from({ length: count }, (_, i) => ({
         name: i === me ? "VOCÊ" : i === 0 ? "ANFITRIÃO" : `JOGADOR ${i + 1}`,
         team: team(i),
-        mine: i === me
+        mine: i === me,
+        ready: ready(i),
+        index: i
     }));
 }
 
@@ -7341,6 +7394,7 @@ function createLobby() {
             const slot = element("button", "slot", row);
             slot.type = "button";
             slot.addEventListener("click", () => {
+                if (slot.dataset.kind === "human") return toggleReady(Number(slot.dataset.player));
                 const select = document.getElementById(BOT_SELECT[team]);
                 select.value = String(Number(select.value) + (slot.dataset.kind === "empty" ? 1 : -1));
                 fixBotCounts();
@@ -7376,8 +7430,10 @@ function renderLobby() {
             const human = humans[i];
             const kind = human ? "human" : i < humans.length + bots ? "bot" : "empty";
             const label = human ? human.name : kind === "bot" ? (canEdit ? "BOT ✕" : "BOT") : canEdit ? "BOT" : "VAGO";
-            slot.disabled = Boolean(human) || !canEdit;
-            const key = [kind, label, kind === "empty" ? "" : face(i)].join("|");
+            slot.disabled = human ? !human.mine : !canEdit;
+            if (human) slot.dataset.player = human.index;
+            const status = !human ? "" : human.ready ? "✓ PRONTO" : human.mine ? "PRONTO" : "ESPERANDO";
+            const key = [kind, label, status, human && human.mine, kind === "empty" ? "" : face(i)].join("|");
             if (slot.dataset.key === key) return;
             slot.dataset.key = key;
             slot.dataset.kind = kind;
@@ -7386,6 +7442,7 @@ function renderLobby() {
             if (kind === "empty") element("big", "", slot, canEdit ? "+" : "…");
             else element("img", "", slot).src = face(i);
             element("span", "", slot, label);
+            if (human) element("em", `ready${human.ready ? " on" : ""}${human.mine ? " mine" : ""}`, slot, status);
         });
     }
 }
@@ -7402,7 +7459,7 @@ function applyTeams() {
 function lobbyState() {
     const value = id => document.getElementById(id).value;
     if (isGuest()) return { t: "team", team: value(`team${net.you + 1}`) };
-    return { t: "teams", teams: lobbyPlayers().map(player => player.team), blue: value("allyCount"), red: value("enemyCount") };
+    return { t: "teams", teams: lobbyPlayers().map(player => player.team), ready: lobbyPlayers().map(player => player.ready), blue: value("allyCount"), red: value("enemyCount") };
 }
 
 function shareTeams() {
@@ -7421,6 +7478,7 @@ function receiveTeams(message) {
     set("enemyCount", message.red);
     net.you = message.you;
     net.count = message.teams.length;
+    net.readyList = message.ready;
     net.shared = JSON.stringify(lobbyState());    // o que chegou não precisa voltar
     syncMenu();
 }
@@ -7518,7 +7576,7 @@ function roomReady(status) {
 
 function hostStatus() {
     const count = roomGuests().length;
-    return count ? `SALA ${net.code} — ${count + 1}/4 jogadores. Clique em INICIAR PARTIDA quando quiser`
+    return count ? `SALA ${net.code} — ${count + 1}/4 jogadores. a partida começa quando todos estiverem PRONTOS`
         : `CÓDIGO DA SALA: ${net.code} — esperando os amigos entrarem`;
 }
 
@@ -7536,8 +7594,14 @@ function wireGuest(session, conn) {
             const teams = [document.getElementById("myTeam").value, ...roomGuests().map(g => g.team)];
             guest.team = teams.filter(team => team === "red").length > teams.length / 2 ? "blue" : "red";
             guest.ready = true;
+            clearReady();
             syncRoster();
             roomReady(hostStatus());
+        } else if (message.t === "ready") {
+            guest.isReady = message.on;
+            net.shared = null;
+            syncMenu();
+            startIfAllReady();
         } else if (message.t === "team") {
             guest.team = message.team;
             syncRoster();
@@ -7788,13 +7852,7 @@ function guestStart(message) {
 
     if (!locked) {
         // o navegador só libera o mouse com um clique
-        overlay.classList.remove("hidden", "full");
-        configOptions.classList.add("hidden");
-        configNote.classList.add("hidden");
-        startButton.textContent = "ENTRAR NA QUADRA";
-        document.getElementById("menuButton").classList.remove("hidden");
-        showExtras(false);
-        menuDescription.textContent = `A partida começou! Você é o jogador ${net.index + 1}.`;
+        showEnterCourt(`A partida começou! Você é o jogador ${net.index + 1}.`);
     }
 }
 
@@ -7918,6 +7976,13 @@ function guestPlayer(seat, data, delta, fresh) {
     });
 }
 
+function insideBody(point) {
+    const inside = (x, base, z) => [0.7, 1.15, 1.85].some(height => Math.hypot(point.x - x, point.y - base - height, point.z - z) < 0.55);
+    return bots.some(bot => bot.alive && inside(bot.x, bot.jumpY, bot.z)) ||
+        seats.some(seat => seat !== mySeat() && playerOf(seat).alive &&
+            inside(playerOf(seat).x, groundAt(playerOf(seat).x, playerOf(seat).z) + playerOf(seat).jumpHeight, playerOf(seat).z));
+}
+
 function guestBalls(state, delta) {
     while (balls.length < state.balls.length) createBall(0, 0);
     while (balls.length > state.balls.length) scene.remove(balls.pop().mesh);
@@ -7941,8 +8006,9 @@ function guestBalls(state, delta) {
         shot.position.set(x, y, z);
         shot.velocity.set(vx, vy, vz);
         // o desenho da bola segue a posição e continua andando até chegar o próximo pacote
-        shot.age = state === net.drawn ? Math.min((shot.age || 0) + delta, 0.08) : 0;
+        shot.age = state === net.drawn ? Math.min((shot.age || 0) + delta, 0.05) : 0;
         shot.mesh.position.copy(shot.position).addScaledVector(shot.velocity, rolling ? 0 : shot.age);
+        if (insideBody(shot.mesh.position)) shot.mesh.position.copy(shot.position);
         Object.assign(shot, { harmless, owner, strong, bounced, rolling, squash, low });
     }
     for (const [id, shot] of net.shots) {
