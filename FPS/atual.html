@@ -392,7 +392,7 @@ button.extra:hover { background: #fff3b0; }
 
 <div id="tutorial" class="hidden"><small></small><span></span></div>
 <div id="overlay" class="full">
-    <div id="version">v2.63</div>
+    <div id="version">v2.64</div>
     <div id="tourMenu" class="hidden">
         <h1>🏆 TORNEIO</h1>
         <p>4 fases em melhor de 3. A escolha abaixo vale até a final.</p>
@@ -468,6 +468,10 @@ button.extra:hover { background: #fff3b0; }
             <select id="team2"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
             <select id="team3"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
             <select id="team4"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
+            <select id="team5"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
+            <select id="team6"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
+            <select id="team7"><option value="blue" selected>Azul</option><option value="red">Vermelho</option></select>
+            <select id="team8"><option value="blue">Azul</option><option value="red" selected>Vermelho</option></select>
             <select id="skinBlue"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option><option value="curly">Laura</option></select>
             <select id="skinRed"><option value="mix" selected>Misturado</option><option value="capboy">Boné</option><option value="gamer">Gamer</option><option value="basket">Basquete</option><option value="urban">Mascarado</option><option value="chicken">Galinha</option><option value="coach">Vovô</option><option value="bunny">Coelho</option><option value="disco">Disco</option><option value="knight">Cavaleiro</option><option value="astro">Astronauta</option><option value="ninja">Ninja</option><option value="pirate">Pirata</option><option value="curly">Laura</option></select>
             <div class="configField">
@@ -1316,7 +1320,7 @@ function newSeatState() {
     };
 }
 
-const extraSeats = [];    // assentos 2 a 4, criados quando precisa
+const extraSeats = [];    // assentos 2 a 8, criados quando precisa
 
 function createSeat(index) {
     const view = document.getElementById("view0").cloneNode(true);
@@ -10413,8 +10417,9 @@ function createSettings(subMenu) {
 
 // ---------- MULTIPLAYER ONLINE (primeiro teste, 2 pessoas) ----------
 // Quem cria a sala calcula o jogo inteiro. O convidado só manda os comandos e desenha o que recebe.
-const NET_VERSION = "online-6";
-const MAX_GUESTS = 3;
+const NET_VERSION = "online-7";
+const MAX_GUESTS = 7;     // anfitrião + 7
+const TEAM_MAX = 5;       // lugares (gente + bots) por time
 const NET_SETTINGS = ["mode", "allyCount", "enemyCount", "court", "difficulty", "rounds", "lives", "stamina", "myTeam", "skinBlue", "skinRed"];
 let net = null;            // { role: "host" | "guest", peer, conn, ... }
 let netQuiet = 0;          // evita gravar um som que já faz parte de outro evento
@@ -10533,13 +10538,18 @@ function lobbyPlayers() {
     }));
 }
 
+// time lotado de gente (sem contar quem está pedindo para entrar)
+function teamFull(team, asking) {
+    return lobbyPlayers().filter(player => player.team === team && player.index !== asking).length >= TEAM_MAX;
+}
+
 // no máximo 5 por time, e um time sem jogador precisa de pelo menos um bot
 function fixBotCounts() {
     const players = lobbyPlayers();
     for (const team of ["blue", "red"]) {
         const select = document.getElementById(BOT_SELECT[team]);
         const humans = players.filter(player => player.team === team).length;
-        const bots = THREE.MathUtils.clamp(Number(select.value), humans ? 0 : 1, 5 - humans);
+        const bots = THREE.MathUtils.clamp(Number(select.value), humans ? 0 : 1, TEAM_MAX - humans);
         select.value = String(bots);
     }
 }
@@ -10560,6 +10570,7 @@ function createLobby() {
             button.addEventListener("click", () => {
                 // no online o anfitrião usa a primeira escolha e o convidado a segunda
                 const id = netTab === "local" ? (seat ? "team2" : "myTeam") : isGuest() ? `team${net.you + 1}` : "myTeam";
+                if (netTab !== "local" && teamFull(team, isGuest() ? net.you : 0)) return;
                 document.getElementById(id).value = team;
                 if (!isGuest()) fixBotCounts();
                 syncMenu();
@@ -10594,6 +10605,7 @@ function renderLobby() {
             const here = mine && mine.team === team;
             button.classList.toggle("hidden", !local && seat > 0);
             button.classList.toggle("on", Boolean(here));
+            button.disabled = !local && !here && players.filter(player => player.team === team).length >= TEAM_MAX;
             button.textContent = local ? `${here ? "★ " : ""}J${seat + 1} ${here ? "AQUI" : "VEM PARA CÁ"}`
                 : here ? "★ VOCÊ ESTÁ AQUI" : "ENTRAR NESTE TIME";
         });
@@ -10732,7 +10744,7 @@ async function openRoom(role, code) {
         if (net !== session) return;
         if (role === "host") {
             session.code = code;
-            netStatus(`CÓDIGO DA SALA: ${code} — passe para até 3 amigos e espere entrarem`);
+            netStatus(`CÓDIGO DA SALA: ${code} — passe para até 7 amigos e espere entrarem`);
             session.peer.on("connection", conn => {
                 if (session.guests.length >= MAX_GUESTS) {
                     conn.on("open", () => { conn.send({ t: "full" }); setTimeout(() => conn.close(), 500); });
@@ -10753,7 +10765,7 @@ function roomReady(status) {
 
 function hostStatus() {
     const count = roomGuests().length;
-    return count ? `SALA ${net.code} — ${count + 1}/4 jogadores. a partida começa quando todos estiverem PRONTOS`
+    return count ? `SALA ${net.code} — ${count + 1}/8 jogadores. a partida começa quando todos estiverem PRONTOS`
         : `CÓDIGO DA SALA: ${net.code} — esperando os amigos entrarem`;
 }
 
@@ -10780,7 +10792,8 @@ function wireGuest(session, conn) {
             syncMenu();
             startIfAllReady();
         } else if (message.t === "team") {
-            guest.team = message.team;
+            const taken = [document.getElementById("myTeam").value, ...roomGuests().filter(g => g !== guest).map(g => g.team)];
+            if (taken.filter(team => team === message.team).length < TEAM_MAX) guest.team = message.team;
             syncRoster();
             syncMenu();
         } else if (message.t === "lobby") {
@@ -10883,7 +10896,7 @@ function wire(session, conn) {
             }
         } else if (message.t === "full") {
             netLeave();
-            netStatus("A sala já está cheia (4 jogadores).");
+            netStatus("A sala já está cheia (8 jogadores).");
         } else if (message.t === "teams") {
             receiveTeams(message);
         } else if (message.t === "lobby") {
@@ -10962,6 +10975,7 @@ function hostReceive(message, index) {
 function netRoundStart() {
     if (!isHost() || net.lobby) return;    // voltando para a sala, a partida ainda não começou
     net.events = [];
+    for (const guest of net.guests) guest.pending = [];
     const settings = Object.fromEntries(NET_SETTINGS.map(id => [id, document.getElementById(id).value]));
     const teams = seats.map(seat => playerOf(seat).team);
     for (const guest of roomGuests()) guest.conn.send({ t: "start", settings, teams, you: guest.seat, blueWins, redWins });
@@ -10986,10 +11000,10 @@ function seatSnapshot(seat) {
 function netHostFrame() {
     if (!isHost() || !gameStarted && !gameOver) return;
     const now = performance.now();
-    if (now - net.lastSend < 33) return;
+    if (now - net.lastSend < (roomGuests().length > 3 ? 42 : 33)) return;
     net.lastSend = now;
 
-    netSend({
+    sendState({
         t: "state",
         go: gameOver, countdown: round2(countdown), paused: !locked && !gameOver, blueWins, redWins,
         hill: hillHeight,
@@ -11009,6 +11023,21 @@ function netHostFrame() {
         ]),
         events: net.events.splice(0)
     });
+}
+
+// quem está com a conexão atrasada pula pacotes; os acontecimentos ficam guardados para ele
+const NET_BACKLOG = 48000;
+function sendState(state) {
+    for (const guest of roomGuests()) {
+        const events = (guest.pending || []).concat(state.events);
+        const channel = guest.conn.dataChannel;
+        if (channel && channel.bufferedAmount > NET_BACKLOG) {
+            guest.pending = events.slice(-200);
+            continue;
+        }
+        guest.pending = [];
+        guest.conn.send({ ...state, events });
+    }
 }
 
 function netRoundEnd() {
